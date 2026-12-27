@@ -586,7 +586,8 @@ add('<g id="realms">'); edges = []
 for name, ring, col in (("jin", jin, CINNABAR), ("western-xia", xia, "#1f6358")):
     g = Polygon(pts(ring)).buffer(0).intersection(WINDOW.buffer(60)); e = g.difference(sea.buffer(3))
     add(f'<clipPath id="in-{name}"><path d="{d_geom(e)}" clip-rule="evenodd"/></clipPath><g id="realm-{name}" fill="{col}" clip-path="url(#in-{name})">')
-    path(d_geom(WINDOW.buffer(60).difference(g).buffer(5)), col, extra=f'fill-rule="evenodd" {soft("realm")}')     # what lies outside, blurred, shows as a glow along the border
+    if NAME == "scroll" and name == "jin": main.append(f'<path d="{d_geom(e)}" fill="#b27a2c" opacity=".30" fill-rule="evenodd"/>')       # the whole land a little warmer: part of the ground, under water and scenery
+    path(d_geom(WINDOW.buffer(60).difference(g).buffer(5)), col, extra=f'fill-rule="evenodd" opacity="{.55 if NAME == "scroll" else 1}" {soft("realm")}')     # what lies outside, blurred, shows as a glow along the border
     edges.append(e.difference(g.buffer(-32)))
     add("</g>")
 b = L["xia"]; path(d_line(b.coords, True), "none", "#1f6358", 3, 'stroke-dasharray="1 9" stroke-linecap="round"')
@@ -598,7 +599,7 @@ add('<g id="water" stroke-linejoin="round" stroke-linecap="round">')
 path(d_geom(sea.buffer(5).simplify(1)), "#6d8468", extra=soft("sea"))
 path(d_geom(sea), "url(#sea)", COAST, 1.1); path(d_geom(sea.buffer(-9).simplify(1)), "url(#scales)", extra='opacity=".5"')
 if LOOK != "peaks":
-    path("".join(d_smooth(k.coords) for w, k in rivers), "none", "#6d8468", 36, f'opacity=".3" {soft("river")}')
+    path("".join(d_smooth(k.coords) for w, k in rivers), "none", "#6d8468", 36, f'opacity="{.13 if NAME == "scroll" else .3}" {soft("river")}')
 add("@RIVERS@")
 for g in lakes:
     path(d_geom(g), "url(#sea)", COAST, 1.1)
@@ -922,7 +923,9 @@ for i, (a, z) in enumerate(((2, 2 + E), (B - 2, B - 2 - E))):     # dark outside
                                                  (a, 0, z, 0, ((lo, lo), (hi, hi), (hi, H - hi), (lo, H - lo))), (W - a, 0, W - z, 0, ((W - lo, lo), (W - hi, hi), (W - hi, H - hi), (W - lo, H - lo))))):
         fade(f"edge{i}{j}", zip((0, .33, .7, 1), AZ), f'gradientUnits="userSpaceOnUse" x1="{n(x0)}" y1="{n(y0)}" x2="{n(x1)}" y2="{n(y1)}"')
         path("M" + "L".join(f"{n(x)} {n(y)}" for x, y in shape) + "Z", f"url(#edge{i}{j})")
-fade("green", ((0, MA[2]), (.2, MA[1]), (.8, MA[1]), (1, MA[2])), 'x1="0" y1="0" x2="0" y2="1"')
+RED = NAME == "scroll"                    # gold and red on dark green, the colours of the first painted version
+rim = MA[3] if RED else MA[2]
+fade("green", ((0, rim), (.2, MA[1]), (.8, MA[1]), (1, rim)), 'x1="0" y1="0" x2="0" y2="1"')
 add('<radialGradient id="petal">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in ((.42, AZ[3]), (.6, AZ[2]), (.78, AZ[1]), (1, AZ[0]))) + "</radialGradient>")
 ring(0, 2, INK); ring(B - 2, 2, INK); ring(2 + E, .9, INK); ring(B - 3 - E, .9, INK)
 I = 2 + E + 3                             # where the pattern begins
@@ -947,7 +950,7 @@ q = 7 * C / 2
 def calyx(r): return d_smooth([(r * k * math.cos(a), r * k * math.sin(a)) for j in range(4) for t, k in ((-.62, .80), (-.42, .93), (-.18, .94), (0, 1.05), (.18, .94), (.42, .93), (.62, .80)) for a in (j * math.pi / 2 + t,)], True)
 for cx in (I + q, W - I - q):             # in the corners, a flower in the shape of a persimmon calyx
     for cy in (I + q, H - I - q):
-        add(f'<g transform="translate({n(cx)} {n(cy)})">'); path(f"M{n(-q)} {n(-q)}H{n(q)}V{n(q)}H{n(-q)}Z", MA[0], INK, 1.4); path(f"M{n(-q+4)} {n(-q+4)}H{n(q-4)}V{n(q-4)}H{n(-q+4)}Z", MA[1], MA[2], 1.2)
+        add(f'<g transform="translate({n(cx)} {n(cy)})">'); path(f"M{n(-q)} {n(-q)}H{n(q)}V{n(q)}H{n(-q)}Z", MA[0], INK, 1.4); path(f"M{n(-q+4)} {n(-q+4)}H{n(q-4)}V{n(q-4)}H{n(-q+4)}Z", CINNABAR if RED else MA[1], MA[2], 1.2)
         for r, c in ((.93, POWDER), (.88, "url(#petal)")): path(calyx(q * r), c)
         for m, r0, c in ((8, .33, MA[0]), (8, .27, MA[1])): path("".join(f"M0 0C{n(q*r0*1.3*math.cos(a-.5))} {n(q*r0*1.3*math.sin(a-.5))} {n(q*r0*1.5*math.cos(a-.12))} {n(q*r0*1.5*math.sin(a-.12))} {n(q*r0*1.5*math.cos(a))} {n(q*r0*1.5*math.sin(a))}C{n(q*r0*1.5*math.cos(a+.12))} {n(q*r0*1.5*math.sin(a+.12))} {n(q*r0*1.3*math.cos(a+.5))} {n(q*r0*1.3*math.sin(a+.5))} 0 0Z" for a in np.arange(m) * math.pi / 4), c, POWDER, .8)
         add(f'<circle r="{n(q*.13)}" fill="{GOLD}" stroke="{INK}" stroke-width=".8"/></g>')
