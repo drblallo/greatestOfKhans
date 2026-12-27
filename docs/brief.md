@@ -18,7 +18,7 @@ Status: the board is built, but no rules have been agreed yet. `src/` holds the 
 - *Undaunted*'s "fog of war" cards are called **exhaustion** here.
 - **Officials rise in rank**: each player who is eliminated becomes a higher-ranked official than the one before, and starts with better cards. The first one out holds the lowest rank.
 - The warlords the players control stay **unnamed** for now.
-- **Board**: the map on old silk, with a grid of hexes on top.
+- **Board**: the map on old silk. First with a grid of hexes (branch `main`), then as a trial with regions of any shape, based on historical ones (branch `regions`). Not decided yet.
 - The map should be historically accurate. See [map/](map/README.md).
 - **Sources**: record where each historical claim comes from. Whatever we make up is listed and told to the designer. For the map, see [What we made up](map/sources.md#what-we-made-up).
 - The game needs plenty of military units of the time and area. The pool is in [units.md](units.md).
@@ -32,7 +32,7 @@ Status: the board is built, but no rules have been agreed yet. `src/` holds the 
 - **Undaunted**: are casualties also paid by losing cards of the army that was hit? How does a deck gain exhaustion cards?
 - **The beaten warlord's cards**: the player takes a new deck as an official. *Proposed, not agreed:* the winner takes some of the old cards and the rest return to the steppe.
 - **Carry-over**: what does the last khan bring from the steppe to the siege?
-- **Map in play**: how far does an army move? What do mountains, desert, walls, roads and trails do? Can armies enter Western Xia or Koryo? Can two armies share a hex?
+- **Map in play**: how far does an army move? What do mountains, desert, walls, roads and trails do? Can armies enter Western Xia or Koryo? Can two armies share a region?
 - **Setup, information, one turn, chance, limits**: all open.
 - **Presentation**: open.
 

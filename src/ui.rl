@@ -1,27 +1,22 @@
 import game
 import ui.scene
 
-# images/board.jpg is docs/map/board.svg, 3340 by 2015 map units, shown 1600 pixels wide.
+# images/board.jpg is docs/map/board-regions.svg, shown 1600 pixels wide. board_data.rl has the places of the armies on it.
 cls Pixel:
     Int x
     Int y
 
-# The middle of a hex. In map units the first one is at 183.75, 191.2, a hex is 145 wide, and rows are 125.57 apart.
-fun hex_pixel(Int hex) -> Pixel:
+fun region_pixel(Int region) -> Pixel:
     let pixel : Pixel
-    let column = hex % COLUMNS
-    let row = hex / COLUMNS
-    let x = 18375 + (column * 14500) + ((row % 2) * 7250)
-    let y = 19120 + (row * 12557)
-    pixel.x = (x * 16) / 3340
-    pixel.y = (y * 16) / 3340
+    pixel.x = BOARD.x[region]
+    pixel.y = BOARD.y[region]
     return pixel
 
-fun target_at(Game game, Int hex) -> Pixel:
-    return hex_pixel(hex)
+fun target_at(Game game, Int region) -> Pixel:
+    return region_pixel(region)
 
 fun army_at(Game game, Int army) -> Pixel { game.acting != -1, army < game.players.value }:
-    return hex_pixel(game.armies[army].value)
+    return region_pixel(game.armies[army].value)
 
 cls Army:
     Int player
@@ -71,11 +66,8 @@ fun status(Game game) -> String:
     if game.acting < 0:
         return "Test of the board: how many warlords?"s
     let here = game.armies[game.acting].value
-    let text = "Test of the board, round "s + to_string(game.round.value + 1) + " of 10.  Warlord "s + to_string(game.acting + 1) + ", "s + ground_name(here)
-    let name = hex_name(here)
-    if name.size() != 0:
-        text = text + " ("s + name + ")"s
-    return text + ". Click a hex beside your army, or rest."s
+    let text = "Test of the board, round "s + to_string(game.round.value + 1) + " of 10.  Warlord "s + to_string(game.acting + 1) + " in "s + region_name(here) + " ("s + ground_name(here) + ")"s
+    return text + ". Click a region beside your army, or rest."s
 
 using Token = Tinted<halo_color, Disc<halo_radius, Circle{color: tint},
     Tinted<army_color, Disc<token_radius, Circle{color: tint}, WithSizes<Sizes{color: Rgb{r: 255, g: 255, b: 255}}, Computed<number_of, Label<Text{}>>>>>>>

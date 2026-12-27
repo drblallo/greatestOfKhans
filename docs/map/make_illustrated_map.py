@@ -33,12 +33,15 @@ from skimage.graph import route_through_array
 from shapely.prepared import prep
 import contourpy
 import make_map as M
-import hexes
+import json
+import hexes, regions
+from shapely.ops import linemerge
 from styles import STYLES, recolour
 
 NAME = sys.argv[2] if len(sys.argv) > 2 else "scroll"
 TEXTURE = sys.argv[3] if len(sys.argv) > 3 else "plain" if len(sys.argv) > 2 else "silk"       # "silk" lays the look of old silk over the whole picture
 HEX = "hex" in sys.argv[4:]                # lay the hexes of the board over the picture, and write hexes.csv
+REGIONS = "regions" in sys.argv[4:]        # the same with regions in place of hexes, and write regions.json
 STYLE = STYLES[NAME]
 LOOK = "ridges" if STYLE.get("ridges") else "crags" if STYLE.get("crags") else "peaks"   # how the mountains are drawn
 hide = lambda c: "%" + c.lstrip("#")       # a colour that is already final, which recolour leaves alone
@@ -969,16 +972,44 @@ if TEXTURE == "silk":
     a = rest.index('<g id="key">'); b = next(k for k in range(a, len(rest)) if rest[k].startswith('<g id="frame"')) - 1
     assert rest[b] == "</g></g>"; key = ['<g clip-path="url(#window)">', *rest[a:b], "</g></g>"]; rest[a:b + 1] = ["</g>"]
     on(rest); silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4))
-    if HEX:                              # over the painting, but under the names and the key
+    if HEX or REGIONS:                   # over the painting, but under the names and the key
         kinds_of = {name: "town" if sym == "city" else sym for name, _, sym, *_ in PLACES}; icons = {}
         for k, g in labels:
             if k.startswith("icon "): icons.setdefault(k[5:], []).append(g)
         icons = [(k, kinds_of.get(k, "people"), *unary_union(g).centroid.coords[0]) for k, g in icons.items()]
         korea = box(*to_map(124.4, 39.9), W, H)
-        cells, left, top = hexes.survey(WINDOW, sea, card, [box(x - w / 2, y - h, x + w / 2, y) for x, y, w, h in placed], lambda x, y: grid(dry, x, y),
+        hills = [box(x - w / 2, y - h, x + w / 2, y) for x, y, w, h in placed]
+    if HEX:
+        cells, left, top = hexes.survey(WINDOW, sea, card, hills, lambda x, y: grid(dry, x, y),
                                         realm_jin, Polygon(pts(xia)).buffer(0), korea.difference(realm_jin), wall, [L["outer"], *lines(L["north"])], list(zip(kinds, ways)), icons, lonlat)
         hexes.save(cells, os.path.join(M.HERE, "hexes.csv")); d = hexes.lines(cells, left, top); add('<g id="hexes" stroke-linecap="round">')
         path(d, "none", "#f3e0ae", 6.5, 'opacity=".34"'); path(d, "none", "#241c14", 2.8, 'opacity=".78"'); add("</g>")
+    if REGIONS:
+        rows = regions.read(M.HERE); spot = {k: (x, y) for k, _, x, y in icons}; tangut = Polygon(pts(xia)).buffer(0).difference(realm_jin); korea = box(to_map(124.1, 40)[0], to_map(124.4, 40.6)[1], W, H).difference(realm_jin)
+        drawn = {k: unary_union([g for q, g in labels if q in (k, "icon " + k)]).buffer(9) for k in {q for q, _ in labels if q[:4] != "dot "}}
+        beyond = max(polys(box(0, 1650, 1200, H).difference(unary_union([tangut, realm_jin]))), key=lambda g: g.bounds[2])   # south of Western Xia, not part of the game
+        lands = dict(jin=realm_jin, xia=tangut, koryo=korea, steppe=box(-200, -200, W + 200, H + 200).difference(unary_union([realm_jin, tangut, korea])))
+        corner = unary_union([box(0, card[1] - 11, card[0] + card[2] + 24, H), beyond]); old = unary_union([L["outer"], *lines(L["north"])])
+        cells, inside = regions.grow(rows, gx, gy, relief, sea, lakes, rivers, [wall, L["outer"]], lands, corner, WINDOW, to_map, drawn)
+        arcs, cells = regions.trace(cells, inside, gx, gy, len(rows)); found = regions.survey(rows, cells, arcs, gx, gy, dry, hills, lands, wall, old, rivers, lakes, list(zip(kinds, ways)), spot)
+        # the lines: between realms the border itself, between others the one that grew. A wall is border enough
+        borders = unary_union([lands[k].boundary for k in ("jin", "xia", "koryo")]).intersection(WINDOW.difference(unary_union([sea, corner]))).difference(wall.buffer(14))
+        inner = [g.difference(L["outer"].buffer(9)) for a, b, g in arcs if a >= 0 and rows[a]["land"] == rows[b]["land"]]
+        edge = [g for g in lines(linemerge([q for g in inner for q in lines(g)])) if g.length > 12] + lines(linemerge(lines(borders)) if hasattr(borders, "geoms") else borders)
+        d = "".join(d_line(g.coords) for g in edge); add('<g id="regions" stroke-linecap="round" stroke-linejoin="round">')
+        path(d, "none", "#f3e0ae", 11, 'opacity=".36"'); path(d, "none", hide("#3a1f12"), 4.6, 'opacity=".88"'); add("</g>")
+        cut = lambda s: s.split(" ", 1) if len(s) > 13 and " " in s else [s]; NS = 29
+        width = lambda s: sum(advance(CAPS, c, s[i + 1:i + 2]) * NS + 1.5 for i, c in enumerate(s))
+        free = regions.spots(rows, cells, gx, gy, [g for _, g in labels] + [sea], cut, lambda ws: (max(map(width, ws)), 24 * len(ws) + 8 * (len(ws) - 1)), sea)
+        whole, out, add = out, [], None; on(out)
+        for q, f, (name, army) in zip(rows, found, free):
+            f["army"] = [round(v, 1) for v in army]
+            if name:
+                ws = cut(q["name"])
+                for i, s in enumerate(ws): letters(s, name[1], name[2] + 10 + (i - (len(ws) - 1) / 2) * 32, CAPS, NS, hide("#4a1f3a"), track=1.5, hw=.24)
+        text += out; on(whole)
+        with open(os.path.join(M.HERE, "regions.json"), "w", encoding="utf-8") as f: json.dump(found, f, ensure_ascii=False, indent=1); f.write("\n")
+        regions.describe(rows, found, os.path.join(M.HERE, "regions.md"))
     out.extend(key); add('<g id="lettering">'); add("\n".join(text)); add("</g>")
 add("</svg>")
 LATER["@SHADOWS@"] = shadow_layer([unary_union(SHADOWS).difference(sea).intersection(WINDOW)]) if SHADOWS else ""
@@ -991,7 +1022,7 @@ for k in ("land-relief land-coast land-yellow-river land-lakes wall-line wall-fo
 if USED != set(SOURCES): sys.exit(f"sources.csv: no row for {sorted(USED - set(SOURCES))}, nothing drawn for {sorted(set(SOURCES) - USED)}")
 loose = [i for i, q in SOURCES.items() if (q["basis"] in ("guess", "invented") or q["position"] == "guess") and not q["made_up"] and i not in ("land-yellow-river",)]
 if loose: sys.exit(f"sources.csv: say what is made up for {loose}")
-if NAME == "scroll" and TEXTURE == "silk" and not HEX:
+if NAME == "scroll" and TEXTURE == "silk" and not HEX and not REGIONS:
     GROUPS = [("place", "Places"), ("people", "Peoples"), ("state", "States"), ("water", "Waters"), ("range", "Mountains and desert"), ("land", "The land"), ("wall", "Walls"), ("realm", "Borders"), ("road", "Roads"), ("symbol", "Symbols"), ("herd", "Pastures"), ("scenery", "Scenery"), ("style", "Style"), ("title", "Title"), ("hexes", "Hexes of the board")]
     with open(os.path.join(M.HERE, "sources_intro.md"), encoding="utf-8") as f: md = f.read()
     count = {b: sum(q["basis"] == b for q in SOURCES.values()) for b in ("checked", "measured", "seen", "general", "guess", "invented")}
@@ -1003,7 +1034,7 @@ if NAME == "scroll" and TEXTURE == "silk" and not HEX:
     with open(os.path.join(M.HERE, "sources.md"), "w", encoding="utf-8") as f: f.write(md)
     print("sources:", count)
 MAIN = NAME == "scroll" and TEXTURE == "silk"
-name = "board.svg" if HEX else "illustrated-map.svg" if MAIN else f"candidates/{NAME}.svg" if TEXTURE == "plain" else f"candidates/{NAME}-{TEXTURE}.svg"
+name = "board.svg" if HEX else "board-regions.svg" if REGIONS else "illustrated-map.svg" if MAIN else f"candidates/{NAME}.svg" if TEXTURE == "plain" else f"candidates/{NAME}-{TEXTURE}.svg"
 os.makedirs(os.path.join(M.HERE, "candidates"), exist_ok=True)
 with open(os.path.join(M.HERE, name), "w") as f: f.write(svg)
 print(name, len(svg) // 1024, "KB", W, "x", H)

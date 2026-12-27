@@ -12,7 +12,7 @@ Three or four people play. Each has one army.
 
 Do one of these:
 
-- March: move your army to a hex beside it. It can't enter the sea or a hex with another army.
+- March: move your army to a region beside it. It can't enter a region with another army.
 - Rest: leave it where it is.
 
 ## End

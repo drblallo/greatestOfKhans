@@ -1,4 +1,4 @@
-"""Click through a whole test game without a display: march, rest, and hexes that can't be reached."""
+"""Click through a whole test game without a display: march, rest, and regions that can't be reached."""
 from pathlib import Path
 
 import pygame
@@ -37,19 +37,18 @@ with compile([ui], rlc_includes=[str(src)]) as program:
 
     surface, spots, buttons = targets()
     pygame.image.save(surface, str(build / "board.png"))
-    assert len(spots) == 6 and len(buttons) == 1, "Open land on six sides of the Mongols"
+    assert len(spots) == 7 and len(buttons) == 1, "Seven neighbours"
     before = state.state.armies[0].value
     east = max(spots)
-    assert not click((east[0] + 200, east[1])), "Too far"
+    assert not click((east[0] + 300, east[1])), "Too far"
     assert state.state.armies[0].value == before
     assert click(east)
-    assert state.state.armies[0].value == before + 1, "The hex to the east"
-    assert state.state.acting == 1
+    assert state.state.armies[0].value != before and state.state.acting == 1, "The region to the east"
 
     moves = 1
     while not state.is_done():
         _, spots, buttons = targets()
-        assert click(min(spots) if moves % 3 else buttons[0])
+        assert click(min(spots) if spots and moves % 3 else buttons[0])   # an army can be shut in
         moves += 1
     assert moves == 40
     surface, spots, buttons = targets()

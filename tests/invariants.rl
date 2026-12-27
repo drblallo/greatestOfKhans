@@ -9,10 +9,9 @@ fun check_state(Game g):
     assert(g.is_done() or can g.rest(), "Stuck game")
     let i = 0
     while i != g.players.value:
-        assert(is_land(g.armies[i].value), "Armies stand on land")
         let k = i + 1
         while k != g.players.value:
-            assert(g.armies[i].value != g.armies[k].value, "One army in a hex")
+            assert(g.armies[i].value != g.armies[k].value, "One army in a region")
             k = k + 1
         i = i + 1
 
@@ -22,7 +21,7 @@ fun check_transition(Game before, Game after):
         while i != before.players.value:
             let from = before.armies[i].value
             let to = after.armies[i].value
-            assert(from == to or (i == before.acting and are_neighbours(from, to)), "Only the acting army moves, by one hex")
+            assert(from == to or (i == before.acting and are_neighbours(from, to)), "Only the acting army moves, by one region")
             i = i + 1
     check_state(after)
 

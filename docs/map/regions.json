@@ -1,0 +1,2982 @@
+[
+ {
+  "id": "kirgisut",
+  "name": "Kirgisut",
+  "realm": "steppe",
+  "ground": "forest",
+  "size": 133,
+  "holds": [
+   "Kirgisut"
+  ],
+  "borders": {
+   "shishgit": {
+    "km": 418,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "uluq-taq": {
+    "km": 351,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "naiman": {
+    "km": 232,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   515.0,
+   300.0
+  ]
+ },
+ {
+  "id": "shishgit",
+  "name": "Oyirat",
+  "realm": "steppe",
+  "ground": "forest",
+  "size": 152,
+  "holds": [
+   "Oyirat"
+  ],
+  "borders": {
+   "kirgisut": {
+    "km": 418,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "tumat": {
+    "km": 223,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "talqun": {
+    "km": 181,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "naiman": {
+    "km": 130,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "khangai": {
+    "km": 301,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "orqon": {
+    "km": 106,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   970.0,
+   315.0
+  ]
+ },
+ {
+  "id": "tumat",
+  "name": "Tumat",
+  "realm": "steppe",
+  "ground": "forest",
+  "size": 68,
+  "holds": [
+   "Tumat"
+  ],
+  "borders": {
+   "shishgit": {
+    "km": 223,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "talqun": {
+    "km": 211,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1375.0,
+   170.0
+  ]
+ },
+ {
+  "id": "barqujin",
+  "name": "Barqujin Lowland",
+  "realm": "steppe",
+  "ground": "forest",
+  "size": 68,
+  "holds": [
+   "Barqun"
+  ],
+  "borders": {
+   "buura": {
+    "km": 237,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onan": {
+    "km": 321,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "jalayir": {
+    "km": 57,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1600.0,
+   180.0
+  ]
+ },
+ {
+  "id": "talqun",
+  "name": "Talqun Aral",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 68,
+  "holds": [
+   "Merkit"
+  ],
+  "borders": {
+   "shishgit": {
+    "km": 181,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "tumat": {
+    "km": 211,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "buura": {
+    "km": 281,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "orqon": {
+    "km": 283,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1235.0,
+   375.0
+  ]
+ },
+ {
+  "id": "buura",
+  "name": "Bu'ura Steppe",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 69,
+  "holds": [
+   "Bu'ura Steppe"
+  ],
+  "borders": {
+   "barqujin": {
+    "km": 237,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "talqun": {
+    "km": 281,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "black-forest": {
+    "km": 163,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "burqan": {
+    "km": 240,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onan": {
+    "km": 147,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1590.0,
+   365.0
+  ]
+ },
+ {
+  "id": "uluq-taq",
+  "name": "Uluq Taq",
+  "realm": "steppe",
+  "ground": "mountain",
+  "size": 128,
+  "holds": [],
+  "borders": {
+   "kirgisut": {
+    "km": 351,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "naiman": {
+    "km": 330,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "urunggu": {
+    "km": 201,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   275.0,
+   250.0
+  ]
+ },
+ {
+  "id": "naiman",
+  "name": "Naiman",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 179,
+  "holds": [
+   "Naiman"
+  ],
+  "borders": {
+   "kirgisut": {
+    "km": 232,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "shishgit": {
+    "km": 130,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "uluq-taq": {
+    "km": 330,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "urunggu": {
+    "km": 448,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "khangai": {
+    "km": 147,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "bayidaraq": {
+    "km": 345,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "beshbaliq": {
+    "km": 170,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   510.0,
+   615.0
+  ]
+ },
+ {
+  "id": "urunggu",
+  "name": "Ürünggü River",
+  "realm": "steppe",
+  "ground": "mountain",
+  "size": 77,
+  "holds": [],
+  "borders": {
+   "uluq-taq": {
+    "km": 201,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "naiman": {
+    "km": 448,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "beshbaliq": {
+    "km": 413,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   305.0,
+   875.0
+  ]
+ },
+ {
+  "id": "khangai",
+  "name": "Tamir River",
+  "realm": "steppe",
+  "ground": "mountain",
+  "size": 63,
+  "holds": [],
+  "borders": {
+   "shishgit": {
+    "km": 301,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "naiman": {
+    "km": 147,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "bayidaraq": {
+    "km": 454,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "orqon": {
+    "km": 286,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1120.0,
+   685.0
+  ]
+ },
+ {
+  "id": "bayidaraq",
+  "name": "Bayidaraq",
+  "realm": "steppe",
+  "ground": "mountain",
+  "size": 129,
+  "holds": [
+   "Bayidaraq"
+  ],
+  "borders": {
+   "naiman": {
+    "km": 345,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "khangai": {
+    "km": 454,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kereyit": {
+    "km": 219,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-west": {
+    "km": 498,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   855.0,
+   840.0
+  ]
+ },
+ {
+  "id": "orqon",
+  "name": "Orqon Valley",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 62,
+  "holds": [],
+  "borders": {
+   "shishgit": {
+    "km": 106,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "talqun": {
+    "km": 283,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "khangai": {
+    "km": 286,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-forest": {
+    "km": 211,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kereyit": {
+    "km": 223,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1345.0,
+   555.0
+  ]
+ },
+ {
+  "id": "black-forest",
+  "name": "Black Forest",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 59,
+  "holds": [
+   "Black Forest",
+   "Uriangqai"
+  ],
+  "borders": {
+   "buura": {
+    "km": 163,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "orqon": {
+    "km": 211,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kereyit": {
+    "km": 301,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "burqan": {
+    "km": 365,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kodoe-aral": {
+    "km": 120,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   }
+  },
+  "army": [
+   1450.0,
+   640.0
+  ]
+ },
+ {
+  "id": "kereyit",
+  "name": "Kereyit",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 139,
+  "holds": [
+   "Kereyit"
+  ],
+  "borders": {
+   "bayidaraq": {
+    "km": 219,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "orqon": {
+    "km": 223,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-forest": {
+    "km": 301,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "kodoe-aral": {
+    "km": 195,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-east": {
+    "km": 69,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi": {
+    "km": 534,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-west": {
+    "km": 109,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1225.0,
+   925.0
+  ]
+ },
+ {
+  "id": "burqan",
+  "name": "Burqan Qaldun",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 112,
+  "holds": [
+   "Burqan Qaldun",
+   "Great Assembly 1206",
+   "Blue Lake",
+   "Dalan Baljut"
+  ],
+  "borders": {
+   "buura": {
+    "km": 240,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-forest": {
+    "km": 365,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kodoe-aral": {
+    "km": 202,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kelurun": {
+    "km": 352,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onan": {
+    "km": 280,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "jalayir": {
+    "km": 123,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1910.0,
+   550.0
+  ]
+ },
+ {
+  "id": "kodoe-aral",
+  "name": "Ködö'e Aral",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 55,
+  "holds": [
+   "Ködö'e Aral"
+  ],
+  "borders": {
+   "black-forest": {
+    "km": 120,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "kereyit": {
+    "km": 195,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "burqan": {
+    "km": 202,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kelurun": {
+    "km": 128,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "tatars": {
+    "km": 164,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-east": {
+    "km": 140,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1740.0,
+   895.0
+  ]
+ },
+ {
+  "id": "kelurun",
+  "name": "Kelüren",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 94,
+  "holds": [
+   "Mongols"
+  ],
+  "borders": {
+   "burqan": {
+    "km": 352,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kodoe-aral": {
+    "km": 128,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "jalayir": {
+    "km": 177,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "baljuna": {
+    "km": 233,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "nemurges": {
+    "km": 36,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "tatars": {
+    "km": 346,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "northeast": {
+    "km": 49,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2170.0,
+   625.0
+  ]
+ },
+ {
+  "id": "onan",
+  "name": "Onan",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 67,
+  "holds": [
+   "Tayichi'ut"
+  ],
+  "borders": {
+   "barqujin": {
+    "km": 321,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "buura": {
+    "km": 147,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "burqan": {
+    "km": 280,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "jalayir": {
+    "km": 301,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2005.0,
+   245.0
+  ]
+ },
+ {
+  "id": "jalayir",
+  "name": "Jalayir",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 115,
+  "holds": [
+   "Jalayir"
+  ],
+  "borders": {
+   "barqujin": {
+    "km": 57,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "burqan": {
+    "km": 123,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kelurun": {
+    "km": 177,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onan": {
+    "km": 301,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "ergune": {
+    "km": 392,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onggirat": {
+    "km": 103,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2195.0,
+   315.0
+  ]
+ },
+ {
+  "id": "ergune",
+  "name": "Ergüne",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 127,
+  "holds": [],
+  "borders": {
+   "jalayir": {
+    "km": 392,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onggirat": {
+    "km": 629,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2515.0,
+   175.0
+  ]
+ },
+ {
+  "id": "onggirat",
+  "name": "Onggirat",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 163,
+  "holds": [
+   "Onggirat"
+  ],
+  "borders": {
+   "jalayir": {
+    "km": 103,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "ergune": {
+    "km": 629,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "baljuna": {
+    "km": 457,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "ugu-dilie": {
+    "km": 245,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "puyu": {
+    "km": 550,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2720.0,
+   385.0
+  ]
+ },
+ {
+  "id": "baljuna",
+  "name": "Lake Baljuna",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 63,
+  "holds": [
+   "Lake Baljuna",
+   "Qalaqaljit Sands"
+  ],
+  "borders": {
+   "kelurun": {
+    "km": 233,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onggirat": {
+    "km": 457,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "nemurges": {
+    "km": 350,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "taizhou": {
+    "km": 126,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "ugu-dilie": {
+    "km": 72,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2570.0,
+   710.0
+  ]
+ },
+ {
+  "id": "nemurges",
+  "name": "Dalan Nemürges",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 48,
+  "holds": [
+   "Dalan Nemürges"
+  ],
+  "borders": {
+   "kelurun": {
+    "km": 36,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "baljuna": {
+    "km": 350,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "northeast": {
+    "km": 320,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "linhuang": {
+    "km": 68,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "taizhou": {
+    "km": 133,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2400.0,
+   800.0
+  ]
+ },
+ {
+  "id": "tatars",
+  "name": "Tatars",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 75,
+  "holds": [
+   "Tatars"
+  ],
+  "borders": {
+   "kodoe-aral": {
+    "km": 164,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kelurun": {
+    "km": 346,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "huanzhou": {
+    "km": 43,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "northeast": {
+    "km": 129,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onggut": {
+    "km": 209,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-east": {
+    "km": 197,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1970.0,
+   1020.0
+  ]
+ },
+ {
+  "id": "huanzhou",
+  "name": "Huanzhou",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 68,
+  "holds": [
+   "Huanzhou"
+  ],
+  "borders": {
+   "tatars": {
+    "km": 43,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "northeast": {
+    "km": 233,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "onggut": {
+    "km": 323,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "fuzhou": {
+    "km": 282,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "northern-capital": {
+    "km": 152,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2200.0,
+   1170.0
+  ]
+ },
+ {
+  "id": "northeast",
+  "name": "Northeast March",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 56,
+  "holds": [],
+  "borders": {
+   "kelurun": {
+    "km": 49,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "nemurges": {
+    "km": 320,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "tatars": {
+    "km": 129,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "huanzhou": {
+    "km": 233,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "linhuang": {
+    "km": 263,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2340.0,
+   1070.0
+  ]
+ },
+ {
+  "id": "onggut",
+  "name": "Önggüt",
+  "realm": "steppe",
+  "ground": "plain",
+  "size": 92,
+  "holds": [
+   "Önggüt"
+  ],
+  "borders": {
+   "tatars": {
+    "km": 209,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "huanzhou": {
+    "km": 323,
+    "wall": false,
+    "old_wall": true,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-east": {
+    "km": 326,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 328,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "left-wing": {
+    "km": 39,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "fuzhou": {
+    "km": 187,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "western-capital": {
+    "km": 116,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1965.0,
+   1165.0
+  ]
+ },
+ {
+  "id": "gobi-east",
+  "name": "Eastern Gobi",
+  "realm": "steppe",
+  "ground": "desert",
+  "size": 52,
+  "holds": [],
+  "borders": {
+   "kereyit": {
+    "km": 69,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kodoe-aral": {
+    "km": 140,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "tatars": {
+    "km": 197,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "onggut": {
+    "km": 326,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi": {
+    "km": 197,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 47,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1785.0,
+   1025.0
+  ]
+ },
+ {
+  "id": "gobi",
+  "name": "Gobi",
+  "realm": "steppe",
+  "ground": "desert",
+  "size": 125,
+  "holds": [],
+  "borders": {
+   "kereyit": {
+    "km": 534,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-east": {
+    "km": 197,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-west": {
+    "km": 162,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-water": {
+    "km": 216,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 356,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1380.0,
+   1250.0
+  ]
+ },
+ {
+  "id": "gobi-west",
+  "name": "Western Gobi",
+  "realm": "steppe",
+  "ground": "desert",
+  "size": 142,
+  "holds": [],
+  "borders": {
+   "bayidaraq": {
+    "km": 498,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "kereyit": {
+    "km": 109,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi": {
+    "km": 162,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "beshbaliq": {
+    "km": 416,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-water": {
+    "km": 684,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   775.0,
+   1005.0
+  ]
+ },
+ {
+  "id": "beshbaliq",
+  "name": "Uighurs",
+  "realm": "steppe",
+  "ground": "mountain",
+  "size": 168,
+  "holds": [],
+  "borders": {
+   "naiman": {
+    "km": 170,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "urunggu": {
+    "km": 413,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-west": {
+    "km": 416,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   305.0,
+   1065.0
+  ]
+ },
+ {
+  "id": "black-water",
+  "name": "Black Water",
+  "realm": "xia",
+  "ground": "desert",
+  "size": 191,
+  "holds": [
+   "Qara Qoto"
+  ],
+  "borders": {
+   "gobi": {
+    "km": 216,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-west": {
+    "km": 684,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "white-horse": {
+    "km": 436,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 32,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "right-wing": {
+    "km": 119,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   935.0,
+   1335.0
+  ]
+ },
+ {
+  "id": "white-horse",
+  "name": "White Horse",
+  "realm": "xia",
+  "ground": "desert",
+  "size": 101,
+  "holds": [],
+  "borders": {
+   "black-water": {
+    "km": 436,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 330,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "zhongxing": {
+    "km": 417,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "right-wing": {
+    "km": 133,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1265.0,
+   1630.0
+  ]
+ },
+ {
+  "id": "black-mountain",
+  "name": "Black Mountain",
+  "realm": "xia",
+  "ground": "plain",
+  "size": 107,
+  "holds": [],
+  "borders": {
+   "onggut": {
+    "km": 328,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi-east": {
+    "km": 47,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "gobi": {
+    "km": 356,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-water": {
+    "km": 32,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "white-horse": {
+    "km": 330,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "zhongxing": {
+    "km": 39,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "left-wing": {
+    "km": 358,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1670.0,
+   1310.0
+  ]
+ },
+ {
+  "id": "zhongxing",
+  "name": "Zhongxing",
+  "realm": "xia",
+  "ground": "plain",
+  "size": 83,
+  "holds": [
+   "Zhongxing"
+  ],
+  "borders": {
+   "white-horse": {
+    "km": 417,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 39,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "left-wing": {
+    "km": 50,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "youzhou": {
+    "km": 315,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "right-wing": {
+    "km": 340,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1405.0,
+   1810.0
+  ]
+ },
+ {
+  "id": "left-wing",
+  "name": "Left Wing",
+  "realm": "xia",
+  "ground": "plain",
+  "size": 65,
+  "holds": [],
+  "borders": {
+   "onggut": {
+    "km": 39,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "black-mountain": {
+    "km": 358,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "zhongxing": {
+    "km": 50,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "youzhou": {
+    "km": 293,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "western-capital": {
+    "km": 204,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "taiyuan": {
+    "km": 115,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1810.0,
+   1650.0
+  ]
+ },
+ {
+  "id": "youzhou",
+  "name": "Youzhou",
+  "realm": "xia",
+  "ground": "plain",
+  "size": 50,
+  "holds": [],
+  "borders": {
+   "zhongxing": {
+    "km": 315,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "left-wing": {
+    "km": 293,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "taiyuan": {
+    "km": 411,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1650.0,
+   1690.0
+  ]
+ },
+ {
+  "id": "right-wing",
+  "name": "Right Wing",
+  "realm": "xia",
+  "ground": "mountain",
+  "size": 53,
+  "holds": [],
+  "borders": {
+   "black-water": {
+    "km": 119,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "white-horse": {
+    "km": 133,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "zhongxing": {
+    "km": 340,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1085.0,
+   1715.0
+  ]
+ },
+ {
+  "id": "fuzhou",
+  "name": "Fuzhou",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 44,
+  "holds": [
+   "Yehu Ridge"
+  ],
+  "borders": {
+   "huanzhou": {
+    "km": 282,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": true
+   },
+   "onggut": {
+    "km": 187,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "western-capital": {
+    "km": 294,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "zhongdu": {
+    "km": 268,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "northern-capital": {
+    "km": 51,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2015.0,
+   1355.0
+  ]
+ },
+ {
+  "id": "western-capital",
+  "name": "Western Capital",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 52,
+  "holds": [
+   "Western Capital"
+  ],
+  "borders": {
+   "onggut": {
+    "km": 116,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "left-wing": {
+    "km": 204,
+    "wall": false,
+    "old_wall": false,
+    "river": true,
+    "road": false,
+    "trail": false
+   },
+   "fuzhou": {
+    "km": 294,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "zhongdu": {
+    "km": 155,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "hebei-west": {
+    "km": 46,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "taiyuan": {
+    "km": 240,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2005.0,
+   1605.0
+  ]
+ },
+ {
+  "id": "zhongdu",
+  "name": "Zhongdu",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 74,
+  "holds": [
+   "Zhongdu",
+   "Juyong Pass"
+  ],
+  "borders": {
+   "fuzhou": {
+    "km": 268,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "western-capital": {
+    "km": 155,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "pingzhou": {
+    "km": 211,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "northern-capital": {
+    "km": 145,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "hebei-west": {
+    "km": 70,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "hebei-east": {
+    "km": 250,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   }
+  },
+  "army": [
+   2420.0,
+   1365.0
+  ]
+ },
+ {
+  "id": "pingzhou",
+  "name": "Pingzhou",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 29,
+  "holds": [],
+  "borders": {
+   "zhongdu": {
+    "km": 211,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "northern-capital": {
+    "km": 168,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "guangning": {
+    "km": 73,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   }
+  },
+  "army": [
+   2535.0,
+   1540.0
+  ]
+ },
+ {
+  "id": "northern-capital",
+  "name": "Northern Capital",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 73,
+  "holds": [
+   "Northern Capital"
+  ],
+  "borders": {
+   "huanzhou": {
+    "km": 152,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "fuzhou": {
+    "km": 51,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "zhongdu": {
+    "km": 145,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "pingzhou": {
+    "km": 168,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "guangning": {
+    "km": 389,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "linhuang": {
+    "km": 333,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   }
+  },
+  "army": [
+   2485.0,
+   1235.0
+  ]
+ },
+ {
+  "id": "guangning",
+  "name": "Guangning",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 49,
+  "holds": [],
+  "borders": {
+   "pingzhou": {
+    "km": 73,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "northern-capital": {
+    "km": 389,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "linhuang": {
+    "km": 248,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "xianping": {
+    "km": 174,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "eastern-capital": {
+    "km": 193,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   }
+  },
+  "army": [
+   2800.0,
+   1105.0
+  ]
+ },
+ {
+  "id": "linhuang",
+  "name": "Linhuang",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 65,
+  "holds": [
+   "Linhuang"
+  ],
+  "borders": {
+   "nemurges": {
+    "km": 68,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "northeast": {
+    "km": 263,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "northern-capital": {
+    "km": 333,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "guangning": {
+    "km": 248,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "taizhou": {
+    "km": 246,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2700.0,
+   1055.0
+  ]
+ },
+ {
+  "id": "taizhou",
+  "name": "Taizhou",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 75,
+  "holds": [
+   "Taizhou"
+  ],
+  "borders": {
+   "baljuna": {
+    "km": 126,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "nemurges": {
+    "km": 133,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "linhuang": {
+    "km": 246,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "ugu-dilie": {
+    "km": 156,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "supreme-capital": {
+    "km": 284,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "xianping": {
+    "km": 85,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2680.0,
+   810.0
+  ]
+ },
+ {
+  "id": "ugu-dilie",
+  "name": "Ugu-Dilie",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 60,
+  "holds": [],
+  "borders": {
+   "onggirat": {
+    "km": 245,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "baljuna": {
+    "km": 72,
+    "wall": true,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "taizhou": {
+    "km": 156,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "puyu": {
+    "km": 367,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "supreme-capital": {
+    "km": 163,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2785.0,
+   645.0
+  ]
+ },
+ {
+  "id": "puyu",
+  "name": "Puyu",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 142,
+  "holds": [],
+  "borders": {
+   "onggirat": {
+    "km": 550,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "ugu-dilie": {
+    "km": 367,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "supreme-capital": {
+    "km": 359,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   3065.0,
+   335.0
+  ]
+ },
+ {
+  "id": "supreme-capital",
+  "name": "Supreme Capital",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 127,
+  "holds": [
+   "Supreme Capital"
+  ],
+  "borders": {
+   "taizhou": {
+    "km": 284,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "ugu-dilie": {
+    "km": 163,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "puyu": {
+    "km": 359,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "xianping": {
+    "km": 353,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   }
+  },
+  "army": [
+   3065.0,
+   835.0
+  ]
+ },
+ {
+  "id": "xianping",
+  "name": "Xianping",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 83,
+  "holds": [
+   "Xianping"
+  ],
+  "borders": {
+   "guangning": {
+    "km": 174,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "taizhou": {
+    "km": 85,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "supreme-capital": {
+    "km": 353,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "eastern-capital": {
+    "km": 200,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "posu": {
+    "km": 213,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   3045.0,
+   1090.0
+  ]
+ },
+ {
+  "id": "eastern-capital",
+  "name": "Eastern Capital",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 47,
+  "holds": [
+   "Eastern Capital"
+  ],
+  "borders": {
+   "guangning": {
+    "km": 193,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "xianping": {
+    "km": 200,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "posu": {
+    "km": 349,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2880.0,
+   1370.0
+  ]
+ },
+ {
+  "id": "posu",
+  "name": "Posu",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 45,
+  "holds": [],
+  "borders": {
+   "xianping": {
+    "km": 213,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "eastern-capital": {
+    "km": 349,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "koryo": {
+    "km": 208,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   3165.0,
+   1255.0
+  ]
+ },
+ {
+  "id": "hebei-west",
+  "name": "Zhending",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 46,
+  "holds": [
+   "Zhending"
+  ],
+  "borders": {
+   "western-capital": {
+    "km": 46,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "zhongdu": {
+    "km": 70,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "hebei-east": {
+    "km": 304,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "taiyuan": {
+    "km": 257,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2155.0,
+   1720.0
+  ]
+ },
+ {
+  "id": "hebei-east",
+  "name": "Hejian",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 46,
+  "holds": [],
+  "borders": {
+   "zhongdu": {
+    "km": 250,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "hebei-west": {
+    "km": 304,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "shandong": {
+    "km": 304,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   }
+  },
+  "army": [
+   2360.0,
+   1665.0
+  ]
+ },
+ {
+  "id": "taiyuan",
+  "name": "Taiyuan",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 81,
+  "holds": [],
+  "borders": {
+   "left-wing": {
+    "km": 115,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "youzhou": {
+    "km": 411,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "western-capital": {
+    "km": 240,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   },
+   "hebei-west": {
+    "km": 257,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   1935.0,
+   1725.0
+  ]
+ },
+ {
+  "id": "shandong",
+  "name": "Yidu",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 46,
+  "holds": [],
+  "borders": {
+   "hebei-east": {
+    "km": 304,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": true,
+    "trail": false
+   },
+   "dengzhou": {
+    "km": 200,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2440.0,
+   1850.0
+  ]
+ },
+ {
+  "id": "dengzhou",
+  "name": "Dengzhou",
+  "realm": "jin",
+  "ground": "plain",
+  "size": 30,
+  "holds": [],
+  "borders": {
+   "shandong": {
+    "km": 200,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   2745.0,
+   1845.0
+  ]
+ },
+ {
+  "id": "koryo",
+  "name": "Koryo",
+  "realm": "koryo",
+  "ground": "plain",
+  "size": 28,
+  "holds": [],
+  "borders": {
+   "posu": {
+    "km": 208,
+    "wall": false,
+    "old_wall": false,
+    "river": false,
+    "road": false,
+    "trail": false
+   }
+  },
+  "army": [
+   3185.0,
+   1465.0
+  ]
+ }
+]

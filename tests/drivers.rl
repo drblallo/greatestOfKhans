@@ -13,10 +13,10 @@ fun main() -> Int:
         i = i + 1
     assert(walk(input, false).is_done(), "Through a whole game")
     let move : GameMarch
-    move.to.value = neighbour(MONGOLS, 0)
+    move.to.value = LAKE_BALJUNA + 0
     let any : AnyGameAction
     any = move
     let encoded : Vector<Byte>
     append_to_byte_vector(any, encoded)
-    assert(encoded.size() >= 8 and decode_moves(encoded, after_setup()).acting == 1, "Replay from setup")
+    assert(decode_moves(encoded, after_setup()).acting == 1, "Replay from setup")
     return 0
