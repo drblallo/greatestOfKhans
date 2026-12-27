@@ -50,8 +50,9 @@ fun main() -> Int:
 TAIL = """        games = games + 1
     return 0
 """
-FIELD = dict(Percentage="labels", Distribution="values", Heatmap="rows", WinRate="choices", Lines="names")
+FIELD = dict(Percentage="labels", Distribution="values", Heatmap="rows", PictureHeatmap="counts", WinRate="choices", Lines="names")
 SHOW = dict(Percentage="@.labels.get(i) + \"|\"s + to_string(@.counts.get(i))", Distribution="to_string(@.values.get(i))", Heatmap="to_string(@.columns.get(i)) + \"|\"s + to_string(@.rows.get(i)) + \"|\"s + to_string(@.counts.get(i))",
+            PictureHeatmap="to_string(@.xs.get(i)) + \"|\"s + to_string(@.ys.get(i)) + \"|\"s + @.names.get(i) + \"|\"s + to_string(@.counts.get(i))",
             WinRate="@.choices.get(i) + \"|\"s + to_string(@.wins.get(i))", Lines="@.names.get(i) + \"|\"s + to_string(@.xs.get(i)) + \"|\"s + to_string(@.ys.get(i))")
 def summary(lines, only):
     D=C.defaultdict(list)
@@ -65,6 +66,8 @@ def summary(lines, only):
         elif k=='Distribution': x=[float(a[0]) for a in v]; q=st.quantiles(x,n=10); print(f'mean {st.mean(x):.1f}, 10-50-90%: {q[0]:.0f} {q[4]:.0f} {q[8]:.0f}, max {max(x):.0f}')
         elif k=='Heatmap':
             d=C.Counter(); [d.update({(int(a),int(b)):float(w)}) for a,b,w in v]; t=sum(d.values()); print(len(d),'cells, top',[(c,f'{w/t:.0%}') for c,w in d.most_common(6)])
+        elif k=='PictureHeatmap':
+            names={(x,y):n for x,y,n,_ in v if n}; d=C.Counter(); [d.update({(x,y):float(w)}) for x,y,_,w in v]; t=sum(d.values()); print(len(names),'places,',sum(p not in names for p in d),'without a name, top',', '.join(f'{names.get(p,p)} {w/t:.0%}' for p,w in d.most_common(8)),'; never',', '.join(names[p] for p in names if not d[p]) or '-')
         else:
             d=C.defaultdict(list); [d[a,int(float(x))].append(float(y)) for a,x,y in v]; print()
             for name in sorted({a for a,_ in d}): print('   ',name,[(r,round(st.mean(d[name,r]),1)) for r in (1,3,5,8,12,16,20,25) if d.get((name,r))])

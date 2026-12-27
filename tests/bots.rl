@@ -6,6 +6,13 @@ import rng
 
 # Every experiment counts something, and those that count the same things agree.
 # Returns how many orders were counted, because a short game may have none.
+# Every region is on a map with nothing counted yet, so the counts are added up.
+fun total(PictureHeatmap map_of) -> Float:
+    let sum = 0.0
+    for count in map_of.counts:
+        sum = sum + count
+    return sum
+
 fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start) -> Int:
     let attacks = 0
     for move in moves:
@@ -17,7 +24,7 @@ fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start) -> Int:
     assert(peoples == 1.0, "One winner to count")
     assert(experiment_margins(g, moves, start).values.size() == attacks, "Every attack has a margin")
     assert(experiment_attackers(g, moves, start).choices.size() == attacks and experiment_defenders(g, moves, start).choices.size() == attacks, "Two sides of each fight")
-    assert(experiment_fight_map(g, moves, start).rows.size() == attacks, "Every fight is on the map")
+    assert(total(experiment_fight_map(g, moves, start)) == float(attacks), "Every fight is on the map")
     assert(experiment_waiting(g, moves, start).values.size() == g.t.players - 1 or g.t.round == LAST_ROUND, "Everybody else has fallen")
     let lost = 0
     let i = 0
@@ -31,7 +38,7 @@ fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start) -> Int:
     assert(experiment_played(g, moves, start).choices.size() != 0, "experiment_played")
     assert(experiment_new_cards(g, moves, start).labels.size() != 0, "experiment_new_cards")
     assert(experiment_fights(g, moves, start).choices.size() != 0, "experiment_fights")
-    assert(experiment_disc_map(g, moves, start).rows.size() != 0, "experiment_disc_map")
+    assert(total(experiment_disc_map(g, moves, start)) > 0.0, "experiment_disc_map")
     assert(experiment_deck(g, moves, start).names.size() >= g.t.round * 4, "Two khans or more in every round, each on two lines")
     let left = experiment_khan_cards(g, moves, start)
     assert(left.names.size() == g.t.round * g.t.players * 2, "Every player in every round, also on two lines")

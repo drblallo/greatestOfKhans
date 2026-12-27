@@ -23,7 +23,7 @@
 
 ## Balance
 
-`src/experiments.rl` has 20 experiments and 2 other starts. The website shows them as charts, and `python tools/experiments.py 1000 4` prints the same here. These are 1000 games of the warlord bot against itself, for each number of players. They say what happens when these bots play, not what good players do.
+`src/experiments.rl` has 20 experiments and 2 other starts. The website shows them as charts, and `python tools/experiments.py 1000 4` prints the same here. Fights and discs are counted on the map itself, at the pixels of `src/places.rl` where the screen puts the discs. These are 1000 games of the warlord bot against itself, for each number of players. They say what happens when these bots play, not what good players do.
 
 | Players | Mongols win | Kereyit | Naiman | Merkit | Even | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |

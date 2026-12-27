@@ -1,6 +1,6 @@
 import game
 import texts
-import outlines
+import places
 import rng
 import experiment_types
 
@@ -64,25 +64,22 @@ fun tired_of(Game now, Int seat) -> Int:
         i = i + 1
     return count
 
-# The map as a chart: 31 by 14 cells, each 40 pixels of the map on the screen
-fun start_map(Heatmap result):
-    result.width = 31
-    result.height = 14
+# The map of the game, as large as on the screen, with the name of every region where the steppe is played
+fun start_map(PictureHeatmap result):
+    result.picture = "steppe.jpg"s
+    result.width = 1371
+    result.height = 827
+    result.radius = 40
+    let region = 0
+    while region != REGIONS:
+        if realm_of(region) == STEPPE:
+            let at = region_pixel(region)
+            result.place(at.x, at.y, region_name(region))
+        region = region + 1
 
-fun map_number(Int at) -> Int:
-    let text = center_text()
-    let number = 0
-    let i = 0
-    while i != 4:
-        number = (number * 10) + int(text.get(at + i)) - 48
-        i = i + 1
-    return number
-
-fun add_region(Heatmap result, Int region, Float count):
-    let column = map_number(region * 8) / 40
-    let row = map_number((region * 8) + 4) / 40
-    if column < 31 and row < 14:
-        result.add(column, row, count)
+fun add_region(PictureHeatmap result, Int region, Float count):
+    let at = region_pixel(region)
+    result.add(at.x, at.y, count)
 
 # ---- who wins
 
@@ -376,9 +373,9 @@ fun experiment_lost_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Pe
     return result
 
 # Where fights happen
-# On the map, with north at the top: the Naiman are at the left, and the Mongols at the right. Counts attacks and shots.
-fun experiment_fight_map(Game g, Vector<AnyGameAction> moves, Game start) -> Heatmap:
-    let result : Heatmap
+# On the map of the game. Counts attacks and shots, in the region of whoever is attacked.
+fun experiment_fight_map(Game g, Vector<AnyGameAction> moves, Game start) -> PictureHeatmap:
+    let result : PictureHeatmap
     start_map(result)
     result.unit = "fights"s
     let now = start
@@ -389,9 +386,9 @@ fun experiment_fight_map(Game g, Vector<AnyGameAction> moves, Game start) -> Hea
     return result
 
 # Where discs stand
-# On the map, with north at the top, at the start of each round. Empty places are regions that nobody has a reason to visit.
-fun experiment_disc_map(Game g, Vector<AnyGameAction> moves, Game start) -> Heatmap:
-    let result : Heatmap
+# On the map of the game. Counts the discs in each region at the start of each round. Dim regions are those that nobody has a reason to visit.
+fun experiment_disc_map(Game g, Vector<AnyGameAction> moves, Game start) -> PictureHeatmap:
+    let result : PictureHeatmap
     start_map(result)
     result.unit = "discs"s
     let now = start
