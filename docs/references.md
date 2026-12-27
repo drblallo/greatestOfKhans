@@ -22,7 +22,7 @@ It is a Mongol epic told from Chinggis's side, not a neutral record.
 | §123 | Kinsmen make Temüjin qan and promise him the best of the booty | A khan's power rests on followers who expect spoils |
 | §128–129 | A stolen horse herd and a killing lead to war. Jamuqa's 30,000 beat Temüjin at Dalan Baljut | Raids that escalate. A lost battle does not end a khan |
 | §130 | After the battle, the Uru'ut, the Mangqut and Father Mönglik's family leave the winner, Jamuqa, for Temüjin | Clans that change sides, even away from a victor |
-| §132–134 | The Jin court turns on the Tatars. Temüjin and To'oril help, and a Jin minister gives both of them titles. "Ong Qan" comes from the title *ong* | The Jin already reward steppe leaders with offices, which supports the eliminated player's new role |
+| §132–134 | The Jin court turns on the Tatars. Temüjin and To'oril help, and a Jin minister gives both of them titles. "Ong Qan" comes from the title *ong* | The Jin meddle in steppe wars with armies and titles |
 | §141 | In 1201 a coalition of tribes swears an oath and raises Jamuqa as *gür qan*, "Universal Ruler" | Weaker players uniting against the leader, and a rival claim to the top title |
 | §153–154 | Temüjin destroys the Tatars | Total elimination of a rival people |
 | §182–183 | At his lowest point, Temüjin camps at Lake Baljuna with few followers | A comeback for a nearly beaten khan |
@@ -37,24 +37,34 @@ It is a Mongol epic told from Chinggis's side, not a neutral record.
 
 The Secret History differs from other accounts on dates and on how the capital fell. Use it for scenes and motives, and use the works below for the siege.
 
+## The History of Jin (金史)
+
+The official history of the dynasty, compiled in the 1340s under Toqto'a from Jin records. **Read** in part, in classical Chinese: the military treatise (juan 44), the annals of 1211–1213 (juan 13), and parts of the biographies in juan 93, 99, 101–103, 106, 113, 121, 123 and 132.
+
+- Text used: <https://github.com/garychowcmu/daizhigev20>, file `史藏/正史/金史.txt`. It is an uncorrected digital copy in simplified characters and has errors. For example, it prints 飐 for 糺 (*jüyin*). Check a proper edition before quoting it in print.
+- The translations in our notes are our own.
+- It is the main source for the units and officials in [units.md](units.md), and for the siege below.
+
 ## The Jin frontier and steppe people in Jin service
 
 - Johannes Lotze and Zhidong Zhang, *The Önggüd and the Wall: Frontier Tribes in Comparative Perspective*, extended conference abstract, Hebrew University of Jerusalem, 2022. **Read.** <https://thewall.huji.ac.il/node/3136716>
   - The Jin walls were guarded by *jüyin*, a mix of Mongolic, Turkic, Tibeto-Burman, Kitan and Tangut nomads and semi-nomads.
   - The Jin gave Temüjin himself a frontier-guarding title in 1196, *zhaotao*, "Pacification Commissioner". The Secret History (§134) disagrees: there he gets a lower title, and the higher one is only proposed.
   - The Önggüd, who guarded the wall, later joined the Mongols.
-  - This is the best support found so far for beaten warlords becoming defenders of the Jin.
+  - They are recruitable troops for the Jin side, with doubtful loyalty.
 - Asia for Educators, Columbia University, *Mongol Unity under Chinggis Khan*. **Read.** <https://afe.easia.columbia.edu/mongols/figures/figu_geng_unity.htm>. A short introduction to the 1206 assembly.
 
 ## The siege of Beijing (Zhongdu), 1213–1215
 
-**Summary only**, and the sources disagree on names and details:
+From the History of Jin, juan 13, 101, 106 and 132. **Read:**
 
-- The Jin court left for Kaifeng in mid-1214. Officials stayed behind to hold the city.
-- The city was blockaded, a relief force failed, and it fell around 31 May or 1 June 1215.
-- One commander, Wanyan Fuxing, is said to have poisoned himself. Another, Moran (or Monian) Jinzhong, is said to have fled.
+- 1211: the field army is destroyed at Huihe Fort, and Juyong Pass falls. Riders reach the capital.
+- 1213: General Hushahu overthrows the emperor. Zhuhu Gaoqi then kills Hushahu.
+- 1214: the court moves south. Wanyan Chenghui (also called Fuxing) and Moran Jinzhong stay to hold the city.
+- Early 1215: a relief army and grain train are broken near Bazhou. No soldier reaches the city.
+- 1215, second day of the fifth month (31 May, according to search results): Jinzhong flees, Chenghui takes poison, and the city falls.
 
-Start from [Siege of Zhongdu](https://en.wikipedia.org/wiki/Siege_of_Zhongdu), [Mongol conquest of the Jin dynasty](https://en.wikipedia.org/wiki/Mongol_conquest_of_the_Jin_dynasty) and [History Today](https://www.historytoday.com/node/53657), then check against the books below.
+For other views (**summary only**), start from [Siege of Zhongdu](https://en.wikipedia.org/wiki/Siege_of_Zhongdu), [Mongol conquest of the Jin dynasty](https://en.wikipedia.org/wiki/Mongol_conquest_of_the_Jin_dynasty) and [History Today](https://www.historytoday.com/node/53657), then check against the books below.
 
 ## Books and papers to consult
 
@@ -71,4 +81,3 @@ Start from [Siege of Zhongdu](https://en.wikipedia.org/wiki/Siege_of_Zhongdu), [
 - **"Beijing"** was then Zhongdu ("Jungdu" in the Secret History), the Jin capital.
 - **"China"** was divided. The defenders served the Jin, whose rulers were Jurchen. The Southern Song ruled the south. "Jin official" would be more exact than "Chinese official".
 - **"Khan of khans"**: the Secret History says Chinggis got the title of *qan* in 1206. The grandest title in its account of the rivalry is Jamuqa's *gür qan*, "Universal Ruler".
-- **Beaten rivals** in the Secret History mostly die, flee or are absorbed. The officials' role fits Jin practice in general, but no source read so far shows one of Temüjin's main rivals taking it.
