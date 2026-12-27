@@ -12,7 +12,7 @@ const types = { '.mjs': 'text/javascript', '.html': 'text/html', '.wasm': 'appli
   let found = false;
   for (let game = 0; game < 25 && !found; game++) {
     await page.goto(`http://localhost:${server.address().port}/index.html`); await page.waitForFunction(() => window.test, null, { timeout: 20000 });
-    found = await page.evaluate(async () => { const { rl, state } = test, end = new rl.GameKeepNoMore();
+    found = await page.evaluate(async () => { const { rl, state } = test, end = new rl.GameKeepNoMore(); state.before_step = null; // nothing is shown while the bots hurry
       for (let n = 0; n < 1500 && !state.is_done(); n++) {
         for (let w = 0; Number(state.game.acting) < 0 && w < 200 && !state.is_done(); w++) await new Promise(r => setTimeout(r, 5));
         if (state.is_done()) break;

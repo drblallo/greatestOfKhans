@@ -1,34 +1,13 @@
 import game
 import texts
 import outlines
+import places
+import effects
 import ui.scene
 
 # The screen is 1616 by 822 pixels: the question and its buttons on top, the map, the hand under it, and at the right the
 # warlords, the last fight and the news. The pictures come from docs/cards/make_cards.py and tools/make_images.js.
 
-
-cls Pixel:
-    Int x
-    Int y
-
-fun pixel(Int x, Int y) -> Pixel:
-    let place : Pixel
-    place.x = x
-    place.y = y
-    return place
-
-fun digits(String text, Int start) -> Int:
-    let number = 0
-    let i = start + 0
-    while i != start + 4:
-        number = (number * 10) + int(text.get(i)) - 48
-        i = i + 1
-    return number
-
-# Where armies stand in a region, on the map of the screen. outlines.rl is made by tools/make_board.py.
-fun region_pixel(Int region) -> Pixel:
-    let text = center_text()
-    return pixel(digits(text, region * 8), digits(text, (region * 8) + 4))
 
 # ---- the regions where the player can go
 
@@ -100,17 +79,6 @@ using PileLook = Layers<
 >
 
 # ---- discs
-
-# Discs in the same region stand side by side, in rows of three. A number says how many cards the unit has, if it is more than one.
-fun disc_at(Game game, Int disc) -> Pixel { game.t.players != 0, game.t.discs[disc].count != 0 }:
-    let before = 0
-    let i = disc - (disc % EACH)
-    while i != disc:
-        if game.t.discs[i].count != 0 and game.t.discs[i].region == game.t.discs[disc].region:
-            before = before + 1
-        i = i + 1
-    let place = region_pixel(game.t.discs[disc].region)
-    return pixel(place.x + 16 + ((before % 3) * 38), place.y + ((before / 3) * 38))
 
 fun people_color(Int people) -> Rgb:
     if people == 0:
@@ -566,6 +534,100 @@ fun fallen_at(Game game, Int kind) -> Pixel { can game.keep_no_more(), kind >= P
 using FallenPanel = InputBlocking<Boxed<Area{width: 1232, height: 595, color: Rgb{r: 24, g: 35, b: 31, transparency: 14}}, Caption<"">>>
 using KeepFrame = Boxed<Area{width: 228, height: 174, radius: 8, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 224, height: 170, radius: 7, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>
 
+# ---- what happens after a move. effects.rl says what, where and when.
+
+fun is_disc(Effect e) -> Bool:
+    return e.look == SHOW_DISC_THERE or e.look == SHOW_DISC_BACK
+fun is_arrow(Effect e) -> Bool:
+    return e.look == SHOW_ARROW
+fun is_trail(Effect e) -> Bool:
+    return e.look == SHOW_TRAIL
+fun is_clash(Effect e) -> Bool:
+    return e.look == SHOW_CLASH
+fun is_arrival(Effect e) -> Bool:
+    return e.look == SHOW_ARRIVAL
+fun is_note(Effect e) -> Bool:
+    return e.look == SHOW_NOTE
+fun is_played(Effect e) -> Bool:
+    return e.look == SHOW_PLAYED_CARD
+
+fun effect_file(Effect e) -> String:
+    return card_file(e.card)
+
+fun effect_people(Effect e) -> Rgb:
+    return people_color(e.people)
+
+fun effect_tone(Effect e) -> Rgb:
+    if e.tone == SHOW_GOOD:
+        return rgb(34, 110, 62)
+    if e.tone == SHOW_BAD:
+        return rgb(168, 44, 30)
+    return rgb(120, 84, 22)
+
+# The frame around the action that is played, on a card at three quarters of its size
+fun chosen_at(Effect e, Int progress) -> Pixel { action_of(e.card, e.choice) != 0, ((progress * SHOW_MOMENT) / 1000) >= e.wait, ((progress * SHOW_MOMENT) / 1000) < (e.wait + e.time) }:
+    let middle = effect_at(e, progress)
+    return pixel(middle.x + 42, middle.y - 41 + ((e.choice * 47) / 2) + 17)
+
+using NoteLook = Tinted<effect_tone, Boxed<Area{width: 30, height: 28, padding: 5, radius: 8, centered: true, color: tint, border: Rgb{r: 248, g: 237, b: 208}, shadow: 6}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 250, b: 232}}, Field<"text", Label<Text{}>>>>>
+using BigNoteLook = Boxed<Area{width: 200, height: 70, padding: 18, radius: 12, centered: true, color: Rgb{r: 24, g: 35, b: 31, transparency: 12}, border: Rgb{r: 255, g: 206, b: 84}, shadow: 14}, WithSizes<Sizes{font: 58, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<"text", Label<Text{}>>>>
+using TurnedUpLook = WithSizes<Sizes{gap: 3}, Column<Computed<effect_file, PictureOf<"hand/{}.webp", 190, 145>>, NoteLook>>
+using PlayedLook = WithSizes<Sizes{gap: 0}, Column<
+    Tinted<effect_people, Boxed<Area{width: 228, height: 32, radius: 7, centered: true, color: tint, border: Rgb{r: 255, g: 206, b: 84}}, WithSizes<Sizes{font: 27, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 250, b: 232}}, Field<"text", Label<Text{}>>>>>,
+    Computed<effect_file, PictureOf<"hand/{}.webp", 228, 174>>
+>>
+using ChosenFrame = Boxed<Area{width: 136, height: 28, padding: 2, radius: 5, border: Rgb{r: 236, g: 100, b: 20}}, Boxed<Area{width: 132, height: 24, radius: 4, border: Rgb{r: 236, g: 100, b: 20}}, Caption<"">>>
+using ClashLook = Layers<
+    Delayed<450, Lasts<380, Expands<"end", Circle{radius: 40, width: 9, color: Rgb{r: 255, g: 206, b: 84}}>>>,
+    Delayed<520, Lasts<420, Expands<"end", Circle{radius: 52, width: 5, color: Rgb{r: 214, g: 58, b: 30}}>>>
+>
+# On the map, where it is zoomed with it
+using EffectLook = Lasts<2600,
+    When<is_disc, Follows<effect_at, Field<"disc">>,
+    When<is_trail, Follows<effect_at, Tinted<effect_people, Ring<Circle{radius: 5, color: tint}>>>,
+    When<is_note, Follows<effect_at, NoteLook>,
+    When<is_clash, ClashLook,
+    When<is_arrival, Layers<
+        Lasts<600, Expands<"end", Circle{radius: 40, width: 6, color: Rgb{r: 255, g: 244, b: 190}}>>,
+        Delayed<350, Lasts<600, Expands<"end", Circle{radius: 40, width: 4, color: Rgb{r: 255, g: 206, b: 84}}>>>
+    >,
+    When<is_arrow, Follows<effect_at, Layers<Ring<Circle{radius: 6, color: Rgb{r: 40, g: 26, b: 16}}>, Ring<Circle{radius: 4, color: Rgb{r: 255, g: 226, b: 110}}>>>,
+    Follows<effect_at, TurnedUpLook>>>>>>>
+>
+# Beside the map, and over it
+using BesideLook = Lasts<2600,
+    When<is_note, Follows<effect_at, NoteLook>,
+    When<is_clash, ClashLook,
+    When<is_played, Layers<Follows<effect_at, PlayedLook>, Follows<chosen_at, ChosenFrame>>,
+    Follows<effect_at, BigNoteLook>>>>
+>
+
+using MapEffects = Layers<
+    Animation<GamePlayCard, map_play_card>,
+    Animation<GameBuyCard, map_buy_card>,
+    Animation<GameMoveTo, map_move_to>,
+    Animation<GameKeepNoMore, map_keep_no_more>,
+    Animation<GameRecallUnit, map_recall_unit>,
+    Animation<GameAttack, map_attack>,
+    Animation<GameBuyOff, map_buy_off>,
+    Animation<GamePickRegion, map_pick_region>,
+    Animation<GameRetreatTo, map_retreat_to>,
+    Animation<GameKeepCard, map_keep_card>
+>
+using SideEffects = Layers<
+    Animation<GameDrawCards, side_draw_cards>,
+    Animation<GameCommit, side_commit>,
+    Animation<GamePlayCard, side_play_card>,
+    Animation<GameBuyCard, side_buy_card>,
+    Animation<GameMoveTo, side_move_to>,
+    Animation<GameRetreatTo, side_retreat_to>,
+    Animation<GameAttack, side_attack>,
+    Animation<GameBuyOff, side_buy_off>,
+    Animation<GamePickRegion, side_pick_region>,
+    Animation<GameKeepCard, side_keep_card>,
+    Animation<GamePickWarlord, side_pick_warlord>
+>
+
 # ---- the last fight
 
 cls Fight:
@@ -698,7 +760,8 @@ using MapWindow = Viewport<View{width: 1600, height: 827, max_zoom: 400}, Layers
         ActionSpotsAt<GamePickWarlord, khan_spot, Foe>,
         ActionSpotsAt<GameBuyOff, disc_spot, Foe>,
         ActionSpotsAt<GameAttack, disc_spot, Foe>
-    >>
+    >>,
+    MapEffects
 >>
 
 map to_theme:
@@ -774,7 +837,8 @@ map to_scene:
                     >
             >
         >>,
-        Tooltip<"looked", ComputedFor<disc_card, PictureOf<"cards/{}.webp", 280, 391>, Selected<"looked">>>
+        Tooltip<"looked", ComputedFor<disc_card, PictureOf<"cards/{}.webp", 280, 391>, Selected<"looked">>>,
+        SideEffects
     >>
     Land -> LandLook
     Pile -> PileLook
@@ -782,6 +846,8 @@ map to_scene:
     CardShown -> CardLook
     Plaque -> PlaqueLook
     Discarded -> DiscardedLook
+    Effect -> EffectLook
+    Beside -> Field<"effect", BesideLook>
     ActionRow -> When<is_off, Filled<Rectangle{width: 173, height: 29, radius: 4, color: Rgb{r: 196, g: 178, b: 140, transparency: 28}}>, Boxed<Area{width: 173, height: 29}, Caption<"">>>
     KhanCard -> When<card_left, Field<"file", PictureOf<"tokens/{}.webp", 20, 20>>, Boxed<Area{width: 20, height: 20, radius: 10, border: Rgb{r: 200, g: 185, b: 150}}, Caption<"">>>
     NewsLine -> NewsLook

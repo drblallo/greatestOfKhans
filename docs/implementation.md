@@ -8,7 +8,7 @@
 | 59 cards of the steppe and exhaustion, with 168 copies | `src/cards.rl`, and `src/cards_data.rl` made by `tools/make_cards.py` from `docs/cards` | `tests/invariants.rl`: every copy is always in exactly one place that makes sense |
 | The rules, with 25 orders and the texts of units | `src/table.rl` does things, `src/game.rl` asks the players | `tests/rules.rl` for setup, order, fights, khans, piles, moves and orders. River Hunters, Smiths, Storm Callers and Oyirat Guides only ran in whole games |
 | Two bots, `warlord` and `gatherer` | `src/bot.rl` | `tests/bots.rl`: 60 whole games, each played again from its moves |
-| The screen | `src/ui.rl`, `src/texts.rl`, pictures from `tools/make_images.js` | `tests/browser.js` plays a whole game in Chromium with the mouse |
+| The screen | `src/ui.rl`, `src/places.rl`, `src/effects.rl`, `src/texts.rl`, pictures from `tools/make_images.js` | `tests/browser.js` plays a whole game in Chromium with the mouse |
 
 ## Choices made while building
 
@@ -64,6 +64,28 @@ With 4 players:
 - Discs show their Strength, and how many cards they stand for. The ring has the colour of the warlord, and khans have a golden edge.
 - The mouse shows the card of a disc, and what an action does. Actions that can't be used are pale, and the tooltip says why. There is one function for each place in the hand, because only those know who looks.
 - Titles and numbers are in Marcellus, other text in Alegreya, from `images/fonts`. Both are under the SIL Open Font License, which is there too.
+
+### What moves
+
+`src/effects.rl` says what is shown for a moment after a move, and `src/ui.rl` how it looks. It makes the move on a copy of the game and shows what differs, so the rules know nothing about it, and new rules that move discs or silver are shown without more work. Nothing waits for it, and it can be clicked through. Everything is over after 2.6 seconds. What the end of a round did, paying the hordes, is shown when the next round begins, apart from the last move.
+
+The website stops compiling after 60 seconds, and an animation for every kind of move took 72. So only moves that can show something have one, 21 in all, and the screen compiles in about 35.
+
+| What happened | What is shown |
+| --- | --- |
+| A card is played | The card with the chosen action framed, and whose it is, at the right above the hand |
+| Attack | The disc rides at the enemy and back, a burst, then the result, such as "9 to 8: a card is lost" |
+| Shoot | Three arrows instead of the ride |
+| Move or retreat | The disc glides, and leaves a dotted line |
+| Buy, recruit, pillage | The card rises from the pile, with what became of it |
+| A new disc | Two rings around it |
+| Silver or cards change | The change on the warlord's plaque |
+| A card of the khan is lost | A burst on his plaque |
+| Bids turned over, a new round, a horde not paid, a khan fallen | A sentence in the middle |
+
+These looks, times and sentences are our own. The designer only asked that it is clear what happens. The names of constants begin with `SHOW_`, because Rulebook takes two constants of the same name in two files without an error.
+
+`tests/effects.js` plays matches and checks that every kind of effect comes up, that no move lacks its animation, and that all is over in time.
 
 ## Browser
 
