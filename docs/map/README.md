@@ -62,7 +62,7 @@ The same map in five styles. `sources.md` describes the chosen one. `styles.py` 
 | --- | --- | --- | --- |
 | C, `mist`, chosen for now | [illustrated-map.svg](illustrated-map.svg) | *A Diplomatic Mission to the Jin*, about the late 1150s | From a picture of the whole scroll |
 | A, `scroll` | [candidates/scroll.svg](candidates/scroll.svg) | *A Thousand Li of Rivers and Mountains*, 1113: tall summits, falling ranges, domes, knolls and pale far hills, each drawn anew, and low green banks | From a small picture |
-| A on old silk, `scroll silk` | [candidates/scroll-silk.svg](candidates/scroll-silk.svg) | The same map, with uneven silk threads, stains and worn paint | Invented, made from random noise |
+| A on old silk, `scroll silk` | [candidates/scroll-silk.svg](candidates/scroll-silk.svg) | The same map, with uneven silk threads, stains and worn paint. The lettering lies above the texture | Invented, made from random noise |
 | `ink` | [candidates/ink.svg](candidates/ink.svg) | *The Shu River*, 13th century | From detailed pictures |
 | `gold` | [candidates/gold.svg](candidates/gold.svg) | Sutras in gold and silver on indigo. Dated 12th century examples found so far are Japanese | From a Ming album in the Freer Gallery (F1917.132) with the same technique |
 | `stone` | [candidates/stone.svg](candidates/stone.svg) | Rubbings of the stone maps of 1136, *Hua yi tu* and *Yu ji tu*. Not a scroll | From descriptions. The squares are about 100 li (56 km), as on the *Yu ji tu* |
