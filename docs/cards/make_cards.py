@@ -157,8 +157,7 @@ path("M24 48h42v42h-30v-22h16", "none", "#6f9583", 5); screen("pile", 108, 140) 
 w, h = 1056, 822                                                                                                       # the place for the last fight
 add(f'<rect width="{w}" height="{h}" rx="24" fill="#1d2b26"/><rect x="6" y="6" width="{w-12}" height="{h-12}" rx="19" fill="url(#paper)" stroke="{GOLD}" stroke-width="6"/><path d="M12 92H{w-12}V30Q{w-12} 12 {w-30} 12H30Q12 12 12 30Z" fill="#8a2f23"/>'); silk(w, h, 24); path(f"M{w/2} 110V{h-120}", "none", INK, 3, 'opacity=".25"'); add(f'<g transform="translate({w/2} 200) scale(1.7)">'); icon("strength", 0, 0); add("</g>"); screen("duel", w, h)
 w, h = 1600, 1200                                                                                                      # the picture of the game on the website
-random.seed(11); add('<g transform="scale(2.24)">'); F.scene(dict(khan="", robe="#1f5a78"), "plain", 716, 536, "#1f5a78"); add("</g>")
-add(f'<defs>{gradient("top", (0, "#1a1008"), (1, "#1a1008"))}</defs><path d="M0 60H{w}V330H0Z" fill="#8a2f23"/><path d="M0 60H{w}M0 330H{w}" stroke="{GOLD}" stroke-width="12"/>'); silk(w, h, 0, .55); text("The Greatest of", w / 2, 165, CAPS, 104, "#f6e0a8"); text("Khans", w / 2, 306, CAPS, 172, "#fff3d0", track=16); add(f'<rect x="10" y="10" width="{w-20}" height="{h-20}" fill="none" stroke="{GOLD}" stroke-width="20"/>'); screen("cover", w, h)
+import cover; cover.draw(text, CAPS); silk(w, h, 0, .3); cover.title(text, CAPS); screen("cover", w, h)
 
 def table(kind):
     t = "| Card | Origin | Met in | Bid | Strength | Silver | Actions | Source | What we made up |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
