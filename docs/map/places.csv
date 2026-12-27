@@ -1,0 +1,25 @@
+name,lon,lat,kind,map,dx,dy,ha,certain,source
+Zhongdu (Beijing),116.34,39.88,capital,main,14,-4,left,yes,History of Jin; modern Beijing
+Western Capital (Datong),113.29,40.09,city,main,-10,-20,center,yes,Modern Datong
+Northern Capital (Daming),119.13,41.57,city,main,-4,-22,center,yes,Ruins near Ningcheng
+Eastern Capital (Liaoyang),123.17,41.27,city,main,12,0,left,yes,Modern Liaoyang
+Supreme Capital (Huining),126.97,45.49,city,main,-12,-22,right,yes,Ruins near Acheng
+Linhuang,119.39,43.95,city,main,13,-3,left,yes,Ruins near Lindong
+Taizhou,122.70,45.40,city,main,12,0,left,approx,Usually placed at Chengsijiazi near Taonan
+Xianping,124.04,42.53,city,main,12,0,left,yes,Modern Kaiyuan
+Zhongxing (Yinchuan),106.27,38.47,capital,main,12,0,left,yes,Modern Yinchuan; capital of Western Xia
+Qara Qoto,101.14,41.76,city,main,12,0,left,yes,Ruins; Secret History map 1
+Zhending,114.57,38.14,city,main,12,0,left,yes,Modern Zhengding
+Huanzhou,115.98,42.28,city,main,12,4,left,yes,Near Zhenglan Banner
+Fuzhou,114.71,41.15,city,main,-12,8,right,yes,Modern Zhangbei
+Yehu Ridge 1211,114.72,41.03,battle,main,12,-6,left,approx,Northwest of Wanquan
+Juyong Pass,116.07,40.29,pass,main,-10,8,right,yes,Standing today
+Burqan Qaldun,109.01,48.76,sacred,main,0,16,center,yes,Usually identified with Khentii Khan peak; Secret History map 1
+Blue Lake,108.99,47.91,site,main,-10,6,right,approx,Köke Na'ur; Secret History map 1
+Dalan Baljut,109.15,47.73,battle,main,12,2,left,approx,Secret History map 1
+Ködö'e Aral,109.56,46.99,site,main,-10,-12,right,approx,Secret History map 1
+Lake Baljuna,118.61,47.41,site,main,-12,-4,right,disputed,Secret History map 1; scholars disagree
+Qalaqaljit Sands 1203,119.61,46.86,battle,main,-12,2,right,approx,Secret History map 1
+Dalan Nemürges 1202,119.64,46.50,battle,main,-12,-6,right,approx,Secret History map 1
+Merkit raid (Bu'ura Steppe),106.20,49.95,battle,main,-12,0,right,approx,Talqun Aral on Secret History map 1
+Bayidaraq,99.31,46.93,battle,main,12,0,left,approx,Secret History map 1

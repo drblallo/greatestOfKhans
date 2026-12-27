@@ -11,19 +11,26 @@ Status: concept. No rules have been agreed yet. Nothing under `src/` belongs to 
 - The khan of khans must then conquer Beijing to win. The other players defend it together, as allies.
 
 - The game works in the spirit of *Undaunted: Stalingrad*: each player acts through a deck of cards.
-- Khans travel the steppes and meet local people. Those people are cards, and can join the player's deck.
+- Warlords travel the steppes and meet local people. Those people are cards, and can join the player's deck.
 - Jin officials gather cards in the same way, in China. They cannot enter the steppes until a khan of khans is proclaimed.
+- **People met on the way** are either bought or forced into submission.
+- **Initiative**: each player bids a card. Each card belongs to an army, and it moves that army.
+- *Undaunted*'s "fog of war" cards are called **exhaustion** here.
+- **Officials rise in rank**: each player who is eliminated becomes a higher-ranked official than the one before, and starts with better cards. The first one out holds the lowest rank.
+- The warlords the players control stay **unnamed** for now.
+- The map should be historically accurate. See [map/](map/README.md).
 - The game needs plenty of military units of the time and area. The pool is in [units.md](units.md).
 
 ## Undecided
 
 - **Goal**: do the officials win together if Beijing holds? What makes it hold: a number of rounds, or something else?
 - **Elimination**: what eliminates a khan?
-- **Between the phases**: officials gather cards in China while khans still fight. Does an earlier start make a stronger official, and is that wanted?
-- **Recruiting**: does a person met on the way join for free, for a price, or after a test? What happens if you refuse or fail?
-- **Undaunted**: which parts are kept? Candidates: bidding a card for initiative, soldiers on the map tied to cards in the deck, losing cards as casualties, and useless "fog of war" cards.
-- **Old deck**: what happens to the cards of an eliminated khan? Do they go to the victor, back to the steppe, or out of the game?
+- **Between the phases**: officials gather cards in China while warlords still fight. The later ones start with better cards, which may balance the time they missed. To be tested.
+- **Recruiting**: what is the price paid in? How is someone forced, and what happens if it fails? Do forced people behave differently from bought ones?
+- **Undaunted**: are casualties also paid by losing cards of the army that was hit? How does a deck gain exhaustion cards?
+- **The beaten warlord's cards**: the player takes a new deck as an official. *Proposed, not agreed:* the winner takes some of the old cards and the rest return to the steppe.
 - **Carry-over**: what does the last khan bring from the steppe to the siege?
+- **Map in play**: is the board divided into areas, hexes or tiles, and how large is a move?
 - **Setup, information, one turn, chance, limits**: all open.
 - **Presentation**: open.
 

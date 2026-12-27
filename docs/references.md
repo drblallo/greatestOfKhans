@@ -66,6 +66,13 @@ From the History of Jin, juan 13, 101, 106 and 132. **Read:**
 
 For other views (**summary only**), start from [Siege of Zhongdu](https://en.wikipedia.org/wiki/Siege_of_Zhongdu), [Mongol conquest of the Jin dynasty](https://en.wikipedia.org/wiki/Mongol_conquest_of_the_Jin_dynasty) and [History Today](https://www.historytoday.com/node/53657), then check against the books below.
 
+## The map
+
+The map and everything it was made from are described in [map/README.md](map/README.md).
+
+- Igor de Rachewiltz, *The Secret History of the Mongols* (above), Map 1, "Mongolia ca. 1200", and Map 2, "Eurasia ca. AD 1210". **Read.**
+- Gideon Shelach-Lavi and others, *Medieval long-wall construction on the Mongolian Steppe during the eleventh to thirteenth centuries AD*, Antiquity, 2020. **Read** (Figures 1 and 2, for the walls and state borders).
+
 ## Books and papers to consult
 
 **Summary only**: none of these has been read for this project.
