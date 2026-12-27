@@ -77,9 +77,9 @@ fun action_text(Int kind, Int code, Int count) -> String:
     if code == MOVE:
         return actor(kind) + " moves up to "s + some(count, "region"s, "regions"s) + ", but not into or through enemies. You get an exhaustion card for each region of mountains or desert."s
     if code == ATTACK:
-        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. If you win, the enemy loses a card. If nobody is left there, you move in. If you fail, nothing happens."s
+        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. If you win, the enemy loses a card, and you get the price of a unit and "s + number(LOOT) + " more in silver. If nobody is left there, you move in. If you fail, nothing happens."s
     if code == SHOOT:
-        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. The enemy turns over only one card. If you win, the enemy loses a card. You don't move in."s
+        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. The enemy turns over only one card. If you win, the enemy loses a card, and you get the price of a unit and "s + number(LOOT) + " more in silver. You don't move in."s
     if code == BUY:
         if count == 1:
             return "Look at the top card"s + place_text(kind) + ". You may buy it. If you don't, it goes to the bottom."s
@@ -88,8 +88,8 @@ fun action_text(Int kind, Int code, Int count) -> String:
         return "Fight the top card"s + place_text(kind) + ", with +"s + number(count) + " Strength. If you win, it joins you. You get an exhaustion card either way."s
     if code == PILLAGE:
         if count == 1:
-            return "The top card"s + place_text(kind) + " leaves the game. You get its price in silver, at least 1."s
-        return "The top "s + number(count) + " cards"s + place_text(kind) + " leave the game. You get their prices in silver, at least 1 for each."s
+            return "The top card"s + place_text(kind) + " leaves the game. You get its price and "s + number(LOOT) + " more in silver."s
+        return "The top "s + number(count) + " cards"s + place_text(kind) + " leave the game. You get their prices in silver, and "s + number(LOOT) + " more for each."s
     if code == REST:
         return "Give back "s + some(count, "exhaustion card"s, "exhaustion cards"s) + " from your hand or discard pile."s
     return "Take "s + number(count) + " silver."s
@@ -216,9 +216,11 @@ fun news_text(News news) -> String:
     if what == NEWS_TOOK:
         return people + card_name(news.a) + " serves a new khan"s
     if what == NEWS_BEATEN and news.b == 1:
-        return people + "a third lost unit costs a card of the khan"s + left_text(news.a)
+        return people + "no silver for the horde, which costs a card of the khan"s + left_text(news.a)
     if what == NEWS_BEATEN:
         return people + "the khan was beaten, and lost a card"s + left_text(news.a)
+    if what == NEWS_PAID:
+        return people + "paid the horde "s + number(news.a) + " silver"s
     if what == NEWS_BRIBED:
         return people + "bought off "s + card_name(news.a) + " for "s + number(news.b) + " silver"s
     if what == NEWS_WARNED:

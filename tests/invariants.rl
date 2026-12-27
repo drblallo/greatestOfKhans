@@ -58,7 +58,6 @@ fun check_state(Game g):
         assert(hands[i] == 0, "The hand, and what is committed")
         assert(w.silver >= 0, "No debts")
         assert(w.playing == (khan_cards(t, i) > 0), "Cards of the khan keep him in the game")
-        assert(!w.playing or khan_cards(t, i) + (w.lost / ROUT) <= KHAN_CARDS, "Three lost units cost one")
         i = i + 1
     let standing : Int[58]
     i = 0

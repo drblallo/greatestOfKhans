@@ -7,8 +7,8 @@ import cards
 const PLAYERS = 4
 # How many cards of their khan everybody starts with. Whoever loses the last of them is out.
 const KHAN_CARDS = 3
-# Every third unit card that a khan loses costs a card of the khan too.
-const ROUT = 3
+# What a pillaged card or a beaten unit brings on top of its price
+const LOOT = 5
 # Each player has a disc for their khan and one for each kind of unit, on the map or not. All cards of a kind share it.
 const EACH = 34
 const DISCS = 136
@@ -66,6 +66,7 @@ const NEWS_BEATEN = 18
 const NEWS_BRIBED = 19
 const NEWS_WARNED = 20
 const NEWS_TIRED = 21
+const NEWS_PAID = 22
 
 cls News:
     Int what
@@ -1219,9 +1220,7 @@ fun pillage(Table t):
     while left != 0:
         let card = top_of(t, t.region)
         if card != -1:
-            let worth = CARDS.price[kind_of(card)] + 0
-            if worth < 1:
-                worth = 1
+            let worth = CARDS.price[kind_of(card)] + LOOT
             t.warlords[t.turn].silver = t.warlords[t.turn].silver + worth
             put(t, card, GONE)
             tell(t, NEWS_PILLAGED, t.turn, kind_of(card), t.region, worth, 0)
@@ -1554,19 +1553,54 @@ fun lose_unit(Table t, Int disc, Int taker):
     w.lost = w.lost + 1
     w.bereft = true
     tell(t, NEWS_LOST, owner, t.discs[disc].kind, t.discs[disc].count, 0, 0)
-    if w.lost % ROUT == 0:
-        lose_khan_card(t, owner, taker, true)
+    t.warlords[taker].silver = t.warlords[taker].silver + CARDS.price[t.discs[disc].kind] + LOOT
 
-# Because the khan was beaten, or because of a third lost unit
-fun lose_khan_card(Table t, Int player, Int taker, Bool rout):
+# How much silver a warlord owes the horde at the end of a round: one for each card
+fun pay_of(Table t, Int player) -> Int:
+    return cards_of(t, player)
+
+# At the end of a round every warlord pays the horde. Whoever can't keeps the silver, but loses a card of the khan.
+# Whoever lacks most goes first, then the lower seat, so that one khan always remains.
+fun pay_hordes(Table t):
+    let lack : Int[4]
+    let done : Bool[4]
+    let i = 0
+    while i != t.players:
+        done[i] = !t.warlords[i].playing
+        lack[i] = pay_of(t, i) - t.warlords[i].silver
+        i = i + 1
+    let left = t.players + 0
+    while left != 0 and !t.over:
+        let who = -1
+        i = 0
+        while i != t.players:
+            if !done[i]:
+                if who == -1:
+                    who = i + 0
+                else if lack[i] > lack[who]:
+                    who = i + 0
+            i = i + 1
+        if who == -1:
+            return
+        done[who] = true
+        let pay = pay_of(t, who)
+        if lack[who] > 0:
+            lose_khan_card(t, who, NOBODY, true)
+        else:
+            t.warlords[who].silver = t.warlords[who].silver - pay
+            tell(t, NEWS_PAID, who, pay, 0, 0, 0)
+        left = left - 1
+
+# Because the khan was beaten, or because the horde wasn't paid. Then nobody is the taker.
+fun lose_khan_card(Table t, Int player, Int taker, Bool unpaid):
     let khan = khan_disc(t, player)
     put(t, take_card(t, khan), GONE)
     uncount_card(t, khan)
-    tell(t, NEWS_BEATEN, player, khan_cards(t, player), int(rout), 0, 0)
+    tell(t, NEWS_BEATEN, player, khan_cards(t, player), int(unpaid), 0, 0)
     if khan_cards(t, player) == 0:
         end_warlord(t, player, taker)
 
-# Ends a warlord's game. The winner takes the silver and may choose one general. Everything else leaves the game.
+# Ends a warlord's game. The winner, if there is one, takes the silver and may choose one general. Everything else leaves the game.
 fun end_warlord(Table t, Int player, Int taker):
     ref w = t.warlords[player]
     w.playing = false
@@ -1575,7 +1609,8 @@ fun end_warlord(Table t, Int player, Int taker):
         w.hand[i].value = -1
         i = i + 1
     w.peeked.value = -1
-    t.warlords[taker].silver = t.warlords[taker].silver + w.silver
+    if taker != NOBODY:
+        t.warlords[taker].silver = t.warlords[taker].silver + w.silver
     w.silver = 0
     i = 0
     while i != COPIES:
@@ -1583,7 +1618,7 @@ fun end_warlord(Table t, Int player, Int taker):
             let kind = kind_of(i)
             if kind == EXHAUSTION:
                 put(t, i, BOX)
-            else if is_general(kind):
+            else if is_general(kind) and taker != NOBODY:
                 put(t, i, LOOKED)
             else:
                 put(t, i, GONE)

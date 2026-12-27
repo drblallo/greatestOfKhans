@@ -1,6 +1,6 @@
 # Part one: the steppe (third draft)
 
-Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The game in `src` plays these rules. The [first draft](steppe-first-draft.md) is kept to compare. Versions 4 and 5 on the website had the second: standards, eight cards at the start, and a disc for every single unit card.
+Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The game in `src` plays these rules. The [first draft](steppe-first-draft.md) is kept to compare. Until version 9 on the website, every third lost unit cost a card of the khan. Versions 4 and 5 had the second: standards, eight cards at the start, and a disc for every single unit card.
 
 3 or 4 khans fight over the steppe until one is left.
 
@@ -28,6 +28,7 @@ Each place of a tribe has a face-down deck, as before. [decks.csv](cards/decks.c
 3. **In that order, each khan plays the other 3 cards.** For each card, **do one of the actions on it.**
 
 A **unit card** acts with the disc of that unit. **Your khan's card** acts with your khan. A **general's card** gives an order.
+4. **Everybody pays their horde.** See [below](#the-unity-of-the-horde).
 
 ## The actions
 
@@ -38,7 +39,7 @@ A **unit card** acts with the disc of that unit. **Your khan's card** acts with 
 | Shoot +1 | The same, but the defender turns over only one card, and you don't move in |
 | **Buy 2** | Look at the top 2 cards where your disc is. You may buy one. The rest go to the bottom |
 | **Recruit +1** | Turn over the top card where your disc is, and fight it. If you win, it joins you for free. If not, it goes to the bottom. You get an exhaustion card either way. This was Force |
-| **Pillage 1** | The top card where your disc is leaves the game. Take its price in silver, at least 1 |
+| **Pillage 1** | The top card where your disc is leaves the game. Take its price **and more** in silver: 5 more |
 | Rest 2 | Give back 2 exhaustion cards from your hand or discard pile |
 | Gain 1 | Take 1 silver |
 
@@ -48,7 +49,7 @@ A new card goes to your discard pile. **A new unit's disc goes to the region whe
 
 **A general has an order that only they can give. Some fit what the person did. The rest of the card is Buy, Recruit, Rest, Gain or Pillage**, in any one region where you have a disc. [orders.md](cards/orders.md) lists all 25.
 
-Fighting units don't Buy or Recruit any more, so generals matter. That is every unit with Strength 3 or more, except the Onggirat Riders. The Tayichi'ut lose their only other action by this, so they get Shoot +0. Your khan's card stays Move 2, Attack +1, Buy 2, Rest 2.
+Fighting units don't Buy or Recruit any more, so generals matter. That is every unit with Strength 3 or more, except the Onggirat Riders. The Tayichi'ut lose their only other action by this, so they get Shoot +0. Your khan's card is Move 2, Attack +1, Buy 2, Pillage 1. It had Rest 2 instead of Pillage before.
 
 ## A fight
 
@@ -63,7 +64,13 @@ Fighting units don't Buy or Recruit any more, so generals matter. That is every 
 
 **The khan** can't be attacked while one of his units stands with him. If he is beaten, he loses one of his cards and moves to a region beside, if he can. This happens to him at most once a round.
 
-Every third unit card you lose costs a card of your khan too. Keep the lost cards in rows of three.
+**Whoever beats a unit gets silver:** its price and 5 more. A beaten khan brings none, unless it was his last card.
+
+## The unity of the horde
+
+**At the end of each round, pay silver equal to the size of your deck.** All your cards count, wherever they are, and exhaustion and the khan too. **If you can't, you lose a card of your khan.** You keep the silver you have.
+
+If several can't pay, whoever lacks most goes first, then the lower seat. A khan who loses his last card like this is out, and his silver and generals leave the game.
 
 ## When a khan falls
 
@@ -73,9 +80,9 @@ If more than one khan is left after round 40, the one with the most khan cards w
 
 ## How it plays
 
-`python tools/experiments.py 1000 4` plays 1000 games with the bots of the game. [implementation.md](implementation.md#balance) has the results: about 22 rounds with 4 players.
+`python tools/experiments.py 1000 4` plays 1000 games with the bots of the game. [implementation.md](implementation.md#balance) has the results: about 18 rounds with 4 players.
 
-**The third lost unit has to cost something.** We first left that rule out together with the standards. Then games took 37 rounds on average, and half of them ran into the limit of 40. Nothing else we tried helped as much (300 games each, 4 players, no price for lost units):
+**Khans have to lose cards by something other than fights.** We first left out every such rule together with the standards. Then games took 37 rounds on average, and half of them ran into the limit of 40. Nothing else we tried helped as much (300 games each, 4 players, no price for lost units):
 
 | Change | Rounds |
 | --- | --- |
@@ -84,16 +91,30 @@ If more than one khan is left after round 40, the one with the most khan cards w
 | Units don't guard their khan | 35 |
 | Both | 34 |
 | Both, and 2 khan cards | 29 |
-| **Every third lost unit costs a khan card** | **22** |
+| Every third lost unit costs a khan card | 22 |
+| **The horde wants its pay** | **18** |
+
+**The pay needs more silver than there was.** With the old prices for pillaging, no silver for beaten units and Rest 2 on the khan's card (300 games each, 4 players):
+
+| Silver | Rounds | The horde is paid |
+| --- | --- | --- |
+| As before | 4 | 17% |
+| 5 more for pillaging and beaten units | 12 | 75% |
+| 3 more, and the khan can pillage | 15 | 84% |
+| **5 more, and the khan can pillage** | **18** | **88%** |
+| 8 more, and the khan can pillage | 22 | 92% |
 
 `tools/try_discs.py` still has the rules of the second draft.
 
-**Still wrong:** the Mongols and Kereyit are far too strong with 3 players. A lost unit costs the same whether it is strong or weak, so peoples with strong units gain. We still have to balance this.
+**Still wrong:** the Naiman win far too often, and the Kereyit too rarely. Other amounts of silver at the start hardly changed that. We still have to balance this.
 
 ## What we made up
 
 - **Every number**, all orders, and all texts on units.
-- **Every third lost unit card costs a card of the khan.** It replaces the assembly.
+- **The 5 silver** on top of the price, for a pillaged card and for a beaten unit.
+- **Pillage 1 instead of Rest 2 on the khan's card.** The Mongols and Kereyit had no unit at the start that could get silver.
+- **Exhaustion and the khan count for the pay**, it is paid without asking, and whoever can't pay keeps the silver.
+- **Whoever lacks most silver goes first**, so that one khan always remains.
 - **Three cards of the khan**, and which three weak units each people has. The rest of the old starting decks, with the four first generals, went into the pile of their home.
 - **A new card joins its disc wherever that is**, and a beaten disc stays until its last card is gone.
 - **Units guard their khan.** Khans had bodyguards (SH §170), but this rule is ours.

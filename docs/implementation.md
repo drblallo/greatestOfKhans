@@ -27,16 +27,17 @@
 
 | Players | Mongols win | Kereyit | Naiman | Merkit | Even | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | 51% | 45% | 18% | 19% | 33% | 20 |
-| 4 | 39% | 28% | 15% | 18% | 25% | 22 |
-| 4, two khan cards each | 31% | 39% | 13% | 17% | 25% | 16 |
+| 3 | 31% | 21% | 45% | 36% | 33% | 17 |
+| 4 | 19% | 12% | 39% | 30% | 25% | 18 |
+| 4, two khan cards each | 16% | 16% | 40% | 29% | 25% | 16 |
 
 With 4 players:
 
-- **Games are longer than before**, 22 rounds instead of 18. One in ten takes 30 or more. Two khan cards make it 16.
-- **Khans are rarely beaten in a fight.** 8% of lost cards are khans beaten themselves, 21% are khan cards lost for a third unit.
-- **Weak units are still a small burden.** Khans with the most discs at round 6 win 22%, those with the fewest 28%.
-- **Exhaustion hardly matters.** A khan has less than 1 such card on average, in every round.
+- **Games are a bit shorter**, 18 rounds instead of 22. One in ten takes 23 or more.
+- **The horde is paid 88% of the time.** Of all lost cards, 20% are khan cards for a horde that wasn't paid, and 8% are khans beaten in a fight.
+- **The winners have turned around.** The Mongols and Kereyit were the strongest before, and are the weakest now. Why, we don't know yet.
+- **A big horde is no longer a safe bet, nor a bad one.** Khans with the most discs at round 6 win 24%, those with the fewest 25%.
+- **Exhaustion hardly matters.** A khan has less than 1 such card on average, in every round, even though the khan can't rest any more. The experiment that counted it made room for the one on paying the horde, because the website takes 20.
 
 ## Speed
 

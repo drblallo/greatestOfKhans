@@ -160,5 +160,7 @@ act play() -> Game:
                             act scout_nowhere()
                     finish_card(t)
             finish_turn(t)
+        if !t.over:
+            pay_hordes(t)
         if !t.over and t.round == LAST_ROUND:
             end_by_time(t)

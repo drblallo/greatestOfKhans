@@ -81,6 +81,10 @@ fun worth_of_move(Table t, Int disc, Int to, Int hard, Int peace) -> Int:
     let owner = t.discs[disc].owner + 0
     return pull(t, owner, is_khan(disc), here, to, peace) - pull(t, owner, is_khan(disc), here, here, peace) - (70 * hard)
 
+# How much silver a player still needs to pay the horde
+fun lacks(Table t, Int player) -> Int:
+    return pay_of(t, player) - t.warlords[player].silver
+
 fun worth_of_fight(Table t, Int code, Int number, Int disc, Int foe, Int peace) -> Int:
     let edge = (CARDS.strength[t.discs[disc].kind] + number - defence_of(t, foe)) * 100
     if code != SHOOT:
@@ -92,10 +96,10 @@ fun worth_of_fight(Table t, Int code, Int number, Int disc, Int foe, Int peace) 
     if chance < 4:
         chance = 4
     let prize = 150 + (60 * CARDS.price[t.discs[foe].kind])
+    if lacks(t, t.discs[disc].owner) > 0:
+        prize = prize + (55 * LOOT)
     if is_khan(foe):
         prize = 400 + (250 * (KHAN_CARDS - khan_cards(t, t.discs[foe].owner)))
-    else if t.warlords[t.discs[foe].owner].lost % ROUT == ROUT - 1:
-        prize = prize + 150
     else if t.discs[foe].region == t.discs[khan_disc(t, t.discs[foe].owner)].region:
         prize = prize + 100
     if is_khan(disc):
@@ -185,6 +189,16 @@ fun worth_of_play(Table t, Int slot, Int choice, Int peace) -> Int:
     let code = code_of(kind, choice)
     let number = number_of(t, me, kind, choice)
     let silver = t.warlords[me].silver + 0
+    let short = lacks(t, me)
+    # Silver for the horde comes first
+    if short > 0 and code == PILLAGE:
+        return 480 + (60 * number)
+    if short > 0 and code == GAIN:
+        return 150 + (100 * number)
+    if code == BUY and short > -2:
+        return 20
+    if code == BUY and silver >= 2 and cards_of(t, me) > 5:
+        return 60
     if code == GAIN:
         return (660 * number) / (6 + silver)
     if code == REST:

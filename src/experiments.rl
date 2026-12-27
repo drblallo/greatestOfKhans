@@ -339,7 +339,33 @@ fun unit_name(Int kind) -> String:
         return "A khan"s
     return card_name(kind)
 
-# Which cards are lost in fights
+# How often the horde is paid at the end of a round, early and late in the game
+# Whoever can't pay 1 silver for each card loses a card of the khan.
+fun experiment_paid(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
+    let result : Percentage
+    result.unit = "payments"s
+    let now = start
+    for move in moves:
+        let round = now.t.round + 0
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            let paid = news.what == NEWS_PAID
+            if paid or (news.what == NEWS_BEATEN and news.b == 1):
+                let when = "Round 11 on"s
+                if round < 6:
+                    when = "Rounds 1 to 5"s
+                else if round < 11:
+                    when = "Rounds 6 to 10"s
+                if paid:
+                    result.add(when + ", paid"s)
+                else:
+                    result.add(when + ", not paid"s)
+            i = i + 1
+    return result
+
+# Which cards are lost in fights, or because the horde wasn't paid
 # A khan is out when his last card is lost. The disc of a unit stays until its last card is lost.
 fun experiment_lost_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
     let result : Percentage
@@ -352,7 +378,7 @@ fun experiment_lost_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Pe
             ref news = now.t.news[i]
             if news.what == NEWS_BEATEN:
                 if news.b == 1:
-                    result.add("Khan, for a third lost unit"s)
+                    result.add("Khan, horde not paid"s)
                 else:
                     result.add("Khan, beaten"s)
             if news.what == NEWS_LOST:
@@ -428,24 +454,6 @@ fun experiment_silver(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
             while i != now.t.players:
                 if now.t.warlords[i].playing:
                     result.add(line_of(g, i), now.t.round, now.t.warlords[i].silver)
-                i = i + 1
-    return result
-
-# Exhaustion cards by round
-# How many a khan has in all, for the later winner and the others. Near 0, exhaustion doesn't matter in the game.
-fun experiment_exhaustion(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
-    let result : Lines
-    result.x_label = "Round"s
-    result.y_label = "Exhaustion cards of a khan"s
-    result.unit = "khans"s
-    let now = start
-    for move in moves:
-        replay_move(move, now)
-        if move is GameDrawCards:
-            let i = 0
-            while i != now.t.players:
-                if now.t.warlords[i].playing:
-                    result.add(line_of(g, i), now.t.round, tired_of(now, i))
                 i = i + 1
     return result
 

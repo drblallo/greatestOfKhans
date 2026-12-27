@@ -224,6 +224,7 @@ fun check_fights():
     weaken(g, you)
     hold_own(g, you, RIVER_HUNTERS)
     check_state(g)
+    let silver = g.t.warlords[me].silver + 0
     g.play_card(slot(0), slot(0))
     assert(can g.attack(disc_id(first)) and can g.attack(disc_id(third)), "Any disc beside")
     assert(!(can g.end_turn()), "One question at a time")
@@ -244,7 +245,8 @@ fun check_fights():
     g.play_card(slot(0), slot(0))
     g.attack(disc_id(third))
     assert(g.t.discs[mine].region == LAKE_BALJUNA, "The winner moves in")
-    assert(khan_cards(g.t, you) == 2 and g.t.warlords[you].lost == 3, "The third lost unit costs a card of the khan")
+    assert(khan_cards(g.t, you) == 3 and g.t.warlords[you].lost == 3, "Lost units cost no card of the khan")
+    assert(g.t.warlords[me].silver == silver + CARDS.price[RIVER_HUNTERS] + CARDS.price[RIVER_HUNTERS] + CARDS.price[BODYGUARDS] + 15, "Silver for each beaten unit")
     check_state(g)
     # A failed attack costs nothing: Smiths would need more than 4
     g = ready(3)
@@ -320,6 +322,50 @@ fun check_khans():
         i = i + 1
     assert(g.t.over and g.t.winner == me, "The last khan wins")
 
+# At the end of a round, 1 silver for each card
+fun check_pay():
+    let g = ready(12)
+    ref t = g.t
+    let i = 0
+    while i != 4:
+        t.warlords[i].silver = cards_of(t, i)
+        i = i + 1
+    t.warlords[1].silver = cards_of(t, 1) - 1
+    t.warlords[2].silver = cards_of(t, 2) + 4
+    pay_hordes(t)
+    assert(t.warlords[0].silver == 0 and khan_cards(t, 0) == 3, "Just enough")
+    assert(t.warlords[2].silver == 4 and khan_cards(t, 2) == 3, "The rest is kept")
+    assert(t.warlords[1].silver == cards_of(t, 1) and khan_cards(t, 1) == 2, "Not paid: the silver stays, and a card of the khan goes")
+    check_state(g)
+    # Three rounds without silver, and one who has some
+    let rounds = 0
+    while !t.over:
+        i = 0
+        while i != 4:
+            t.warlords[i].silver = 0
+            i = i + 1
+        t.warlords[3].silver = 1
+        pay_hordes(t)
+        rounds = rounds + 1
+        if !t.over:
+            check_state(g)
+    assert(rounds == 3 and t.winner == 3 and t.warlords[3].playing, "All fail at once: whoever lacks least remains")
+    # Nobody takes the generals of a khan whose horde has left
+    g = ready(12)
+    i = 0
+    while i != 4:
+        g.t.warlords[i].silver = 30
+        i = i + 1
+    let general = free_copy(g, JEBE)
+    put(g.t, general, spot_of(1, PILE))
+    while khan_cards(g.t, 1) != 1:
+        put(g.t, take_card(g.t, khan_disc(g.t, 1)), GONE)
+        uncount_card(g.t, khan_disc(g.t, 1))
+    g.t.warlords[1].silver = 0
+    pay_hordes(g.t)
+    assert(!g.t.warlords[1].playing and g.t.place[general].value == GONE and g.t.heir == NOBODY and looked_count(g.t) == 0 and !g.t.over, "Out, with everything")
+    check_state(g)
+
 fun check_piles():
     # Buying
     let g = ready(21)
@@ -352,7 +398,7 @@ fun check_piles():
     let gone = count_in(g.t, GONE)
     let worth = CARDS.price[kind_of(top_of(g.t, KELUREN))] + 0
     g.play_card(slot(0), slot(2))
-    assert(g.t.warlords[me].silver == worth and count_in(g.t, GONE) == gone + 1 and count_in(g.t, KELUREN) == all - 1, "Silver for a card that is gone for good")
+    assert(g.t.warlords[me].silver == worth + 5 and count_in(g.t, GONE) == gone + 1 and count_in(g.t, KELUREN) == all - 1, "Silver for a card that is gone for good")
     # Recruiting always tires, and a general needs a region where the player has a disc
     g = ready(21)
     give(g, me, UAS, KELUREN)
@@ -683,6 +729,7 @@ fun main() -> Int:
     check_order()
     check_fights()
     check_khans()
+    check_pay()
     check_piles()
     check_moves_and_rest()
     check_orders()

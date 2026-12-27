@@ -1,6 +1,6 @@
 # The greatest of Khans
 
-About the year 1200, warlords of the steppe compete to become khan of khans. Gather generals and riders from the tribes you meet: buy them, recruit them, or pillage them for silver. The last khan wins.
+About the year 1200, warlords of the steppe compete to become khan of khans. Gather generals and riders from the tribes you meet: buy them, recruit them, or pillage them for silver. Pay your horde every round, or it falls apart. The last khan wins.
 
 **This is a draft of part one.** Part two, the march on Zhongdu, the capital of the Jin Empire, isn't written yet. All numbers and special rules are proposals.
 
@@ -19,6 +19,7 @@ Zoom the map with the mouse wheel or two fingers, and drag it to move around. Tw
 1. Everybody draws 4 cards.
 2. Everybody commits one to initiative. The number in its corner is the bid.
 3. The highest bid goes first. On your turn, play your other 3 cards one after another. **Do one of the actions printed on each card.** You can also end your turn early.
+4. When all turns are over, everybody pays their horde.
 
 On a tied bid, whoever has fewer discs goes first, then the lower seat.
 
@@ -31,7 +32,7 @@ A unit card acts with the disc of that unit. The khan's card acts with your khan
 - **Shoot +1:** the same, but the enemy turns over only one card, and you don't move in.
 - **Buy 2:** look at the top 2 cards in the region. You may buy one. The others go to the bottom.
 - **Recruit +1:** turn over the top card in the region, and fight it. If you win, it joins you. If not, it goes to the bottom. You get an exhaustion card either way.
-- **Pillage 1:** the top card in the region leaves the game. You get its price in silver, at least 1.
+- **Pillage 1:** the top card in the region leaves the game. You get its price and 5 more in silver.
 - **Rest 2:** give back 2 exhaustion cards from your hand or discard pile.
 - **Gain 1:** take 1 silver.
 
@@ -52,11 +53,17 @@ Each general has an order of their own, on top of the card. The card says what i
 
 **A khan can't be attacked while one of his units stands with him.** A beaten khan loses one of his cards and goes to a region beside. That can happen to him only once a round.
 
-**Every third unit card you lose costs you a card of your khan too.**
+**Whoever beats a unit gets its price and 5 more in silver.** A beaten khan brings no silver, unless it was his last card.
+
+## Paying the horde
+
+**At the end of each round you pay 1 silver for each of your cards:** in hand, in the deck and in the discard pile, exhaustion and the khan included. "Pay" beside your silver says how much. It is paid by itself.
+
+**If you have less, you pay nothing, but you lose a card of your khan.** If several khans can't pay, whoever lacks most goes first.
 
 ## Losing and winning
 
-When the last card of your khan is gone, you are out. The winner takes his silver and one of his generals. Everything else he had leaves the game.
+When the last card of your khan is gone, you are out. Whoever beat you takes your silver and one of your generals. Everything else you had leaves the game. If you are out because you couldn't pay, all of it leaves the game.
 
 The last khan is khan of khans. If more than one is left after round 40, the one with the most cards of their khan wins, then the one with the most discs, then the most silver.
 

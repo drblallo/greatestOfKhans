@@ -20,6 +20,7 @@ Status: the board is built, but no rules have been agreed yet. `src/` holds the 
 - The warlords the players control stay **unnamed** for now.
 - **Board**: the map on old silk. It is divided into 58 regions based on historical ones. An earlier version with hexes is kept under the git tag `hexes`.
 - **A round**: draw 4 cards, commit one to initiative, then in order of initiative play the other 3. For each card, do one of its actions. They differ from card to card: move, attack, buy units where you are, pillage where you are, and so on.
+- **Unity of the horde**: each round a khan pays the troops silver equal to the size of the deck, or loses a card of the khan. Pillaging and beating units bring silver.
 - **Places of tribes** have a face-down deck of cards. Our proposal for all this: [steppe.md](steppe.md).
 - **Cards**: general cards and unit cards. Generals are historical characters. They were tokens on the board at first, and are now only cards with orders. Each unit has a disc on the board. Units are historical units, and each has an origin, such as Merkit or Mongol. First draft: [cards/](cards/README.md).
 - The map should be historically accurate. See [map/](map/README.md).

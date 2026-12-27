@@ -351,7 +351,7 @@ cls Plaque:
     String bid
     String people
     String names
-    String lost
+    String pay
     Bool now
     Bool out
 
@@ -382,7 +382,7 @@ fun plaques(Game game) -> Vector<Plaque>:
         p.khan_cards = khan_cards(game.t, i)
         p.people = people_name(w.people)
         p.names = names_of(game.t, i)
-        p.lost = "Lost "s + number(w.lost % ROUT) + " of 3"s
+        p.pay = "Pay "s + number(pay_of(game.t, i))
         p.out = !w.playing
         p.now = !game.is_done() and game.acting == i
         p.bid = ""s
@@ -432,7 +432,7 @@ fun tip_people(Plaque p) -> Tip:
     return tip_of("The "s + p.people, "One of the warlords. Discs with an edge of this color are theirs. A golden frame around this plaque says whose choice it is."s)
 
 fun tip_silver(Plaque p) -> Tip:
-    return tip_of("Silver: "s + p.silver, "It pays for cards that you buy. It comes from Pillage and Gain, and from a khan whom you finish."s)
+    return tip_of("Silver: "s + p.silver, "It pays the horde, and cards that you buy. It comes from Pillage, Gain and beaten units, and from a khan whom you finish."s)
 
 fun tip_cards(Plaque p) -> Tip:
     return tip_of("Cards: "s + p.cards, "All cards of this warlord: in hand, in the deck and in the discard pile. Exhaustion counts too."s)
@@ -443,10 +443,10 @@ fun tip_generals(Plaque p) -> Tip:
     return tip_of("Generals: "s + p.generals, p.names + "."s)
 
 fun tip_khan(Plaque p) -> Tip:
-    return tip_of("Cards of the khan: "s + number(p.khan_cards), "One leaves the game each time the khan is beaten, and for every third unit card that is lost. Whoever loses the last one is out."s)
+    return tip_of("Cards of the khan: "s + number(p.khan_cards), "One leaves the game each time the khan is beaten, and at the end of each round in which the horde isn't paid. Whoever loses the last one is out."s)
 
-fun tip_lost(Plaque p) -> Tip:
-    return tip_of(p.lost, "Unit cards lost in fights since the last card of the khan that this cost. The third one costs another."s)
+fun tip_pay(Plaque p) -> Tip:
+    return tip_of(p.pay + " silver"s, "What this khan owes the horde at the end of the round: 1 silver for each card. Whoever has less keeps it, but loses a card of the khan."s)
 
 fun tip_bid(Plaque p) -> Tip:
     if p.bid == "Done"s:
@@ -461,7 +461,7 @@ using PlaqueLook = Layers<
     WithSizes<Sizes{gap: 0, font: 26, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 32}, Caption<"">>, Row<Boxed<Area{width: 84, height: 10}, Caption<"">>, Boxed<Area{width: 58, height: 20}, Field<"silver", Label<Text{}>>>, Boxed<Area{width: 61, height: 20}, Field<"cards", Label<Text{}>>>, Boxed<Area{width: 24, height: 20}, Field<"generals", Label<Text{}>>>>>>,
     WithSizes<Sizes{gap: 0}, Row<Boxed<Area{width: 224, height: 10}, Caption<"">>, Column<Boxed<Area{width: 4, height: 28}, Caption<"">>, Computed<cards_of_khan, Field<"list", Grid<3>>>>>>,
     WithSizes<Sizes{gap: 0, font: 24, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Column<Boxed<Area{width: 10, height: 30}, Caption<"">>, Row<Boxed<Area{width: 288, height: 10}, Caption<"">>, Field<"bid", Label<Text{}>>>>>,
-    WithSizes<Sizes{gap: 0, font: 18, font_name: "fonts/alegreya.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 8}, Caption<"">>, Row<Boxed<Area{width: 274, height: 10}, Caption<"">>, Field<"lost", Label<Text{}>>>>>,
+    WithSizes<Sizes{gap: 0, font: 18, font_name: "fonts/alegreya.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 8}, Caption<"">>, Row<Boxed<Area{width: 274, height: 10}, Caption<"">>, Field<"pay", Label<Text{}>>>>>,
     When<is_out, Boxed<Area{width: 352, height: 57, radius: 7, centered: true, color: Rgb{r: 20, g: 24, b: 22, transparency: 10}}, WithSizes<Sizes{font: 28, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Caption<"Out of the game">>>, Unseen>,
     When<is_now, Boxed<Area{width: 352, height: 57, radius: 7, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 348, height: 53, radius: 6, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>, Unseen>,
     WithSizes<Sizes{gap: 0}, Row<
@@ -476,7 +476,7 @@ using PlaqueLook = Layers<
         >,
         WithTooltip<Boxed<Area{width: 70, height: 57}, Caption<"">>, Computed<tip_khan, TipLook>>,
         Column<
-            WithTooltip<Boxed<Area{width: 66, height: 24}, Caption<"">>, Computed<tip_lost, TipLook>>,
+            WithTooltip<Boxed<Area{width: 66, height: 24}, Caption<"">>, Computed<tip_pay, TipLook>>,
             WithTooltip<Boxed<Area{width: 66, height: 33}, Caption<"">>, Computed<tip_bid, TipLook>>
         >
     >>

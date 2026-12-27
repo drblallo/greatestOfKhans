@@ -25,6 +25,7 @@ fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start) -> Int:
         lost = lost + g.t.warlords[i].lost + KHAN_CARDS - khan_cards(g.t, i)
         i = i + 1
     assert(experiment_lost_cards(g, moves, start).labels.size() == lost, "Every card that was lost")
+    assert(experiment_paid(g, moves, start).labels.size() >= g.t.round, "Every round the hordes want their pay")
     assert(experiment_turn_order(g, moves, start).choices.size() != 0, "experiment_turn_order")
     assert(experiment_drawn(g, moves, start).labels.size() != 0, "experiment_drawn")
     assert(experiment_played(g, moves, start).choices.size() != 0, "experiment_played")
@@ -34,7 +35,6 @@ fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start) -> Int:
     assert(experiment_disc_map(g, moves, start).rows.size() != 0, "experiment_disc_map")
     assert(experiment_discs(g, moves, start).names.size() != 0, "experiment_discs")
     assert(experiment_silver(g, moves, start).names.size() != 0, "experiment_silver")
-    assert(experiment_exhaustion(g, moves, start).names.size() != 0, "experiment_exhaustion")
     assert(experiment_rounds(g, moves, start).values.size() != 0, "experiment_rounds")
     assert(experiment_lead(g, moves, start).choices.size() != 0 or g.t.round < 6, "experiment_lead")
     return experiment_orders(g, moves, start).choices.size()

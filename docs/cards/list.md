@@ -6,10 +6,10 @@ Written by `make_cards.py` from [cards.csv](cards.csv). Edit the CSV, not this f
 
 | Card | Origin | Met in | Bid | Strength | Silver | Actions | Source | What we made up |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Khan of the Mongols](svg/khan-mongol.svg) | Mongol | Kelüren | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Rest 2 | SH §123 | No name, because the warlords stay unnamed for now |
-| [Khan of the Kereyit](svg/khan-kereyit.svg) | Kereyit | Kereyit | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Rest 2 | SH §104, §185 | No name, because the warlords stay unnamed for now |
-| [Khan of the Naiman](svg/khan-naiman.svg) | Naiman | Naiman | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Rest 2 | SH §190 | No name, because the warlords stay unnamed for now |
-| [Khan of the Merkit](svg/khan-merkit.svg) | Merkit | Talqun Aral | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Rest 2 | SH §102, §109 | No name, because the warlords stay unnamed for now |
+| [Khan of the Mongols](svg/khan-mongol.svg) | Mongol | Kelüren | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Pillage 1 | SH §123 | No name, because the warlords stay unnamed for now |
+| [Khan of the Kereyit](svg/khan-kereyit.svg) | Kereyit | Kereyit | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Pillage 1 | SH §104, §185 | No name, because the warlords stay unnamed for now |
+| [Khan of the Naiman](svg/khan-naiman.svg) | Naiman | Naiman | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Pillage 1 | SH §190 | No name, because the warlords stay unnamed for now |
+| [Khan of the Merkit](svg/khan-merkit.svg) | Merkit | Talqun Aral | 5 | 4 | 0 | Move 2, Attack +1, Buy 2, Pillage 1 | SH §102, §109 | No name, because the warlords stay unnamed for now |
 
 ## Generals
 
