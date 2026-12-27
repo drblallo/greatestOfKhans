@@ -33,7 +33,7 @@ AEA = "+proj=aea +lat_1=42 +lat_2=50 +lat_0=45 +lon_0=107 +datum=WGS84 +units=km
 fwd = M.Transformer.from_crs("EPSG:4326", AEA, always_xy=True).transform
 inv = M.Transformer.from_crs(AEA, "EPSG:4326", always_xy=True).transform
 WINDOW = box(B, B, W - B, H - B)
-INK, SILK, CINNABAR, GOLD, AZURE, MALACHITE = "#2a2420", "#ecd9ab", "#a5301f", "#d3a349", "#1f5c7a", "#3f8a6b"
+INK, SILK, CINNABAR, GOLD, AZURE, MALACHITE = "#241c14", "#d9c08a", "#96261a", "#b98d3e", "#2a5878", "#4b7d5e"
 
 def to_map(lon, lat):
     x, y = fwd(lon, lat)
@@ -73,6 +73,7 @@ def font(pkg, part):
         with open(p, "wb") as f: f.write(t.extractfile(m).read())
     return M.fm.FontProperties(fname=p)
 CAPS, ROMAN, ITALIC = font("im-fell-english-sc", "_400Regular.ttf"), font("im-fell-english", "_400Regular.ttf"), font("im-fell-english", "_400Regular_Italic.ttf")
+KAI = font("lxgw-wenkai-tc", "_700Bold.ttf")
 FONTS, GLYPHS, EM = {}, {}, 500
 def advance(fp, c, nxt=""):
     """How far to move after the letter, for a size of 1."""
@@ -104,72 +105,84 @@ def letters(s, x, y, fp, size, fill, anchor="middle", rot=0, bend=0, track=0, ha
         g = box(0, -.7 * size, w, .2 * size)
         areas.append(affinity.translate(affinity.rotate(g, a + a0, origin=(0, 0), use_radians=True), px, py))
     add(f'<g role="img" aria-label="{s}"' + (f' opacity="{op}"' if op != 1 else "") + ">")
-    if halo: add(f'<g fill="none" stroke="{halo}" stroke-width="{hw*EM:.0f}" stroke-linejoin="round" opacity=".85">{uses}</g>')
+    if halo: add(f'<g fill="none" stroke="{halo}" stroke-width="{hw*EM:.0f}" stroke-linejoin="round" opacity=".62">{uses}</g>')
     add(f'<g fill="{fill}">{uses}</g></g>')
     return unary_union(areas).convex_hull
 
 # ---------------------------------------------------------------- things to draw
-def mountain(x, y, w, h, snow, tone):
-    """One peak in the blue and green manner: colour at the top, bare silk at the foot."""
-    peaks = [(0, 1, .5)]
-    if w > 62: peaks = [(-.27, R(.55, .72), .3), (.28, R(.5, .7), .3)] + peaks
-    for cx, ph, hw in peaks:
-        px, pw, hh = x + cx * w, hw * w, h * ph
-        prof = [(-1, 0), (-.74, .2), (-.5, .45), (-.27, .74), (-.1, .95), (.06, 1), (.2, .84), (.42, .52), (.68, .25), (1, 0)]
-        q = [(px + (a + R(-.04, .04)) * pw, y - (b + (R(-.05, .05) if 0 < b < 1 else 0)) * hh) for a, b in prof]
-        d = d_smooth(q)
-        path(d + "Z", f"url(#m{tone})")
-        if snow and hw == .5:
-            cap = [q[3], q[4], q[5], q[6]]; low = [(q[6][0] + 1, q[6][1] + hh * .05), (px + .1 * pw, y - .72 * hh), (px + .02 * pw, y - .82 * hh), (px - .1 * pw, y - .68 * hh)]
-            path(d_smooth(cap + low, True), "#f7f1e1", "none")
-        for s, e, bow in ((-.02, -.36, -.06), (.07, .12, .05), (.1, .5, .1), (-.12, -.62, -.05)):  # folds
-            t0, t1 = R(.86, .93), R(.18, .42)
-            path(d_smooth([(px + s * pw, y - t0 * hh), (px + ((s + e) / 2 + bow) * pw, y - (t0 + t1) / 2 * hh), (px + e * pw * .8, y - t1 * hh * .8)]), "none", "#173f4d", 1.1, 'stroke-linecap="round" opacity=".5"')
-        edge = d if hw == .5 else d_smooth(q[:8] if cx < 0 else q[4:])   # hide the inner foot of a shoulder
-        path(edge, "none", INK, 1.9 if hw == .5 else 1.4, 'stroke-linecap="round"')
-        path(d_smooth([(a + 2.2, b + 3) for a, b in q[1:5]]), "none", "#e7c777", 1.1, 'opacity=".8"')
-
-PEAKS = 5
+def lobe(cx, base, w, h, tone, folds=5):
+    """One rounded, folded peak: mineral colour above, ochre and then bare silk at the foot."""
+    lean, (k0, k1), sharp = R(-.16, .16), (R(-.62, -.34), R(.3, .6)), R(1.55, 1.95)
+    wob = [(R(-.03, .03), R(3, 9), R(0, 6)) for _ in range(3)]
+    def f(u):
+        v = max(1 - abs(u) ** sharp, 0) ** 1.22 + .085 * math.exp(-((u - k0) / .11) ** 2) + .075 * math.exp(-((u - k1) / .1) ** 2)
+        return v + sum(a * math.sin(b * u + c) for a, b, c in wob) * (1 - u * u)
+    X = lambda u, k=1: cx + w * (u * k + lean * (1 - abs(u)))
+    crest = [(X(u), base - h * f(u)) for u in np.linspace(-1, 1, 23)]
+    path(d_smooth(crest) + "Z", f"url(#m{tone})")
+    for j in range(1, folds + 1):          # brush folds that run down inside the crest
+        k = 1 - j / (folds + 1.2); t = 1 - .085 * j
+        for sg in (-1, 1):
+            u0, u1 = R(.04, .22), R(.62, .9)
+            p = [(X(sg * u, k), base - h * (f(sg * u) * t - .02 * j)) for u in np.linspace(u0, u1, 7)]
+            path(d_smooth(p), "none", INK, R(.35, .75), f'opacity="{R(.3, .55):.2f}"')
+    path(d_smooth(crest[2:-2]), "none", INK, .85, 'opacity=".82"')
+    i = random.randrange(3, 8); path(d_smooth([(a + .5, b - .7) for a, b in crest[i:i + R(6, 10).__int__()]]), "none", "#1c2b1e", 1.7, 'stroke-dasharray=".1 2.6" opacity=".8"')   # moss dots
+def massif(kind, tone):
+    """A group of peaks, tall behind and low in front, with a fringe of trees."""
+    if kind == "L": parts = [(R(-6, 6), -5, R(17, 22), R(52, 66))] + [(sg * R(17, 25), -3, R(15, 20), R(32, 46)) for sg in (-1, 1)] + [(sg * R(33, 40), 0, R(13, 17), R(17, 27)) for sg in (-1, 1)] + [(R(-13, -4), 3, R(13, 18), R(18, 28)), (R(7, 16), 4, R(13, 17), R(14, 24))]
+    elif kind == "M": parts = [(R(-6, 6), -3, R(16, 20), R(30, 40)), (R(-23, -15), 0, R(13, 17), R(16, 26)), (R(14, 22), 1, R(13, 17), R(15, 24)), (R(-4, 6), 4, R(12, 15), R(10, 16))]
+    else: parts = [(R(-7, -2), 0, R(13, 17), R(13, 20)), (R(6, 12), 2, R(10, 14), R(8, 13))]
+    tones = {"b": "0012", "g": "0112", "o": "3334"}[tone]
+    for cx, by, w, h in parts: lobe(cx, by, w, h, random.choice(tones), 5 if h > 28 else 3)
+    wd = {"L": 44, "M": 28, "S": 14}[kind]
+    if tone != "o":
+        for k in range({"L": 9, "M": 5, "S": 2}[kind]): brush_tree(R(-wd, wd), R(3, 8), R(.55, .85))
+def brush_tree(x, y, s):
+    """A trunk and a few dabs of the brush."""
+    path(f"M{n(x)} {n(y)}l{n(R(-.8, .8))} {n(-6 * s)}", "none", "#33261a", .7)
+    d = "".join(f"M{n(x + R(-3, 3) * s)} {n(y - R(4.5, 10) * s)}h.1" for _ in range(6))
+    path(d, "none", random.choice(("#26402f", "#33513a", "#2b4a45")), 3 * s, 'opacity=".85"')
+KINDS = {"L": 7, "M": 7, "S": 6}
 def mountain_symbols():
-    for tone in range(4):
-        for snow in ((0, 1) if tone == 0 else (0,)):
-            for big in (0, 1):
-                for v in range(PEAKS):
-                    add(f'<g id="p{tone}{snow}{big}{v}">'); w = 100 if big else 55; mountain(0, 0, w, w * .76, snow, tone); add("</g>")
+    for tone in "bgo":
+        for kind, count in KINDS.items():
+            for v in range(count): add(f'<g id="p{tone}{kind}{v}" stroke-linecap="round">'); massif(kind, tone); add("</g>")
 def pine(x, y, s, tone):
     add(f'<use href="#pine{tone}" transform="translate({n(x)} {n(y)}) scale({s:.2f})"/>')
 def use(k, x, y, s=1, flip=False, extra=""):
     add(f'<use href="#{k}" transform="translate({n(x)} {n(y)}) scale({"-" if flip else ""}{s:g} {s:g})"{extra}/>')
 
 def ger_symbol(k, band):
-    add(f'<g id="{k}" stroke="{INK}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">')
-    path("M-20 0C-20.500 -7 -20 -11 -19 -14C-12 -20 -7 -23.500 -4 -25L4 -25C7 -23.500 12 -20 19 -14C20 -11 20.500 -7 20 0C12 2.500 -12 2.500 -20 0Z", "#f8f0dc", INK, 1.5)
+    add(f'<g id="{k}" stroke="{INK}" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">')
+    path("M-20 0C-20.500 -7 -20 -11 -19 -14C-12 -20 -7 -23.500 -4 -25L4 -25C7 -23.500 12 -20 19 -14C20 -11 20.500 -7 20 0C12 2.500 -12 2.500 -20 0Z", "#efe3c4", INK, 0.93)
     path("M-19 -14C-10 -11.500 10 -11.500 19 -14L18.500 -10.500C9 -8 -9 -8 -18.500 -10.500Z", band, "none")
-    path("M-19 -14C-10 -11.500 10 -11.500 19 -14M-12 -19L-15 -13M12 -19L15 -13M-5 -24L-7 -12.500M5 -24L7 -12.500M-20 -5C-14 -3.500 -10 -3 -6 -3M20 -5C14 -3.500 10 -3 6 -3", "none", INK, .8, 'opacity=".6"')
-    path("M-4.500 1.700V-9.500H4.500V1.700Z", CINNABAR, INK, 1.1); path("M0 1.500V-9", "none", GOLD, .9)
-    path("M-4.500 -25C-3 -28 3 -28 4.500 -25Z", CINNABAR, INK, 1.1); add("</g>")
+    path("M-19 -14C-10 -11.500 10 -11.500 19 -14M-12 -19L-15 -13M12 -19L15 -13M-5 -24L-7 -12.500M5 -24L7 -12.500M-20 -5C-14 -3.500 -10 -3 -6 -3M20 -5C14 -3.500 10 -3 6 -3", "none", INK, 0.50, 'opacity=".6"')
+    path("M-4.500 1.700V-9.500H4.500V1.700Z", CINNABAR, INK, 0.68); path("M0 1.500V-9", "none", GOLD, .9)
+    path("M-4.500 -25C-3 -28 3 -28 4.500 -25Z", CINNABAR, INK, 0.68); add("</g>")
 
 def roof(x, y, w, h, col):
     """A curved roof with turned-up corners, its ridge h above y."""
     a, r = w / 2, w * .27
-    path(f"M{n(x-a-5)} {n(y-5)}C{n(x-a+2)} {n(y-1)} {n(x-r-3)} {n(y-h*.45)} {n(x-r)} {n(y-h)}L{n(x+r)} {n(y-h)}C{n(x+r+3)} {n(y-h*.45)} {n(x+a-2)} {n(y-1)} {n(x+a+5)} {n(y-5)}C{n(x+a)} {n(y+2)} {n(x-a)} {n(y+2)} {n(x-a-5)} {n(y-5)}Z", col, INK, 1.5)
-    for i in range(-3, 4): path(f"M{n(x+i*r/3.6)} {n(y-h+1)}L{n(x+i*a/4.1)} {n(y-1)}", "none", INK, .7, 'opacity=".45"')
+    path(f"M{n(x-a-5)} {n(y-5)}C{n(x-a+2)} {n(y-1)} {n(x-r-3)} {n(y-h*.45)} {n(x-r)} {n(y-h)}L{n(x+r)} {n(y-h)}C{n(x+r+3)} {n(y-h*.45)} {n(x+a-2)} {n(y-1)} {n(x+a+5)} {n(y-5)}C{n(x+a)} {n(y+2)} {n(x-a)} {n(y+2)} {n(x-a-5)} {n(y-5)}Z", col, INK, 0.93)
+    for i in range(-3, 4): path(f"M{n(x+i*r/3.6)} {n(y-h+1)}L{n(x+i*a/4.1)} {n(y-1)}", "none", INK, 0.43, 'opacity=".45"')
     path(f"M{n(x-r-3)} {n(y-h-2)}L{n(x-r)} {n(y-h)}H{n(x+r)}L{n(x+r+3)} {n(y-h-2)}", "none", GOLD, 2.4, 'stroke-linecap="round"')
-def rampart(x0, x1, y, h, col="#c9ab7c"):
+def rampart(x0, x1, y, h, col="#bfa273"):
     d, s, t = f"M{n(x0)} {n(y)}V{n(y-h)}", 5, x0
     while t < x1 - .1: d += f"h2.500v-3.500h{n(s-2.5)}v3.500"; t += s
-    path(d + f"V{n(y)}Z", col, INK, 1.4)
-    for k in (.33, .66): path(f"M{n(x0+2)} {n(y-h*k)}H{n(x1-2)}", "none", INK, .7, 'stroke-dasharray="7 3" opacity=".4"')
+    path(d + f"V{n(y)}Z", col, INK, 0.87)
+    for k in (.33, .66): path(f"M{n(x0+2)} {n(y-h*k)}H{n(x1-2)}", "none", INK, 0.43, 'stroke-dasharray="7 3" opacity=".4"')
 def symbols():
-    ger_symbol("ger", AZURE); ger_symbol("ger2", MALACHITE); ger_symbol("ger3", "#c98a2e")
+    ger_symbol("ger", AZURE); ger_symbol("ger2", MALACHITE); ger_symbol("ger3", "#b27a2c")
     add('<g id="tipi">')       # the birch-bark tents of the forest peoples
-    path("M-15 0L-1 -31L1 -31L15 0C7 3 -7 3 -15 0Z", "#e6d5b0", INK, 1.5); path("M-4 -34L6 -22M4 -34L-6 -22M0 -36V-26", "none", INK, 1.3)
-    path("M-4 1.800L0 -14L4 1.800Z", "#5b4327", INK, 1); path("M-11 -8L-4 -10M11 -8L4 -10M-7 -17L-2 -19M7 -17L2 -19", "none", INK, .8, 'opacity=".6"'); add("</g>")
-    for k, c in (("0", "#2f6b52"), ("1", "#4c8059")):
-        add(f'<g id="pine{k}">'); path("M0 0V-7", "none", "#4a3522", 2.2)
-        path("M-8 -5C-4 -8 -3 -11 -2.500 -13L-6 -12C-3 -16 -2 -19 0 -25C2 -19 3 -16 6 -12L2.500 -13C3 -11 4 -8 8 -5C3 -3.500 -3 -3.500 -8 -5Z", c, "#1d3b30", 1); add("</g>")
-    add('<g id="grass">'); path("M-6 0C-7 -4 -8 -6 -10 -8M-2 0C-2 -5 -3 -8 -4 -11M2 0C2 -5 4 -8 5 -10M6 0C7 -3 9 -5 11 -6", "none", "#6d7b3c", 1.3, 'stroke-linecap="round"'); add("</g>")
-    add('<g id="dune">'); path("M-30 0C-18 -2 -10 -12 0 -13C8 -10 16 -1 32 0", "none", "#a8743a", 1.6, 'stroke-linecap="round"'); path("M0 -13C-3 -8 2 -5 -4 0M-9 -8C-10 -5 -8 -3 -12 0M8 -8C8 -5 11 -3 9 0", "none", "#a8743a", .9, 'opacity=".7"'); add("</g>")
+    path("M-15 0L-1 -31L1 -31L15 0C7 3 -7 3 -15 0Z", "#dcc89c", INK, 0.93); path("M-4 -34L6 -22M4 -34L-6 -22M0 -36V-26", "none", INK, 0.81)
+    path("M-4 1.800L0 -14L4 1.800Z", "#5b4327", INK, 0.62); path("M-11 -8L-4 -10M11 -8L4 -10M-7 -17L-2 -19M7 -17L2 -19", "none", INK, 0.50, 'opacity=".6"'); add("</g>")
+    for k in "01":
+        add(f'<g id="pine{k}" stroke-linecap="round">')
+        for q in range(3): brush_tree(R(-9, 9), R(-3, 1), R(1.2, 1.9))
+        add("</g>")
+    add('<g id="grass">'); path("M-6 0C-7 -4 -8 -6 -10 -8M-2 0C-2 -5 -3 -8 -4 -11M2 0C2 -5 4 -8 5 -10M6 0C7 -3 9 -5 11 -6", "none", "#5b6433", 1.3, 'stroke-linecap="round"'); add("</g>")
+    add('<g id="dune">'); path("M-30 0C-18 -2 -10 -12 0 -13C8 -10 16 -1 32 0", "none", "#8a5a28", 1.6, 'stroke-linecap="round"'); path("M0 -13C-3 -8 2 -5 -4 0M-9 -8C-10 -5 -8 -3 -12 0M8 -8C8 -5 11 -3 9 0", "none", "#8a5a28", .9, 'opacity=".7"'); add("</g>")
     add('<g id="horse">')      # a horse at the gallop, facing right
     leg = lambda p: path(d_line(p), "none", "currentColor", 3.1, 'stroke-linejoin="round" stroke-linecap="round"')
     leg([(-15, -19), (-22, -12), (-31, -9), (-35, -5)]); leg([(-13, -18), (-17, -9), (-26, -5), (-29, 0)])
@@ -178,47 +191,42 @@ def symbols():
     path("M26 -48C18 -47 12 -41 7 -32C13 -33 19 -38 26 -48Z", "currentColor"); path("M22 -47C14 -48 6 -42 0 -40M18 -43C10 -43 6 -38 -1 -35", "none", "currentColor", 2.2, 'stroke-linecap="round"')
     path("M-19 -27C-28 -34 -38 -30 -49 -33C-40 -25 -32 -23 -20 -21Z", "currentColor"); add("</g>")
     add('<g id="standard">')   # the white standard with nine tails
-    path("M0 0V-62", "none", INK, 2.6, 'stroke-linecap="round"'); path("M0 -62L-3.500 -69L0 -80L3.500 -69Z", GOLD, INK, 1.2)
+    path("M0 0V-62", "none", INK, 1.61, 'stroke-linecap="round"'); path("M0 -62L-3.500 -69L0 -80L3.500 -69Z", GOLD, INK, 0.74)
     for i in range(9):
-        a = (i - 4) / 4; path(f"M{n(a*11)} -57C{n(a*17)} -48 {n(a*16)} -40 {n(a*19)} {n(-30+abs(a)*5)}", "none", INK, 4.6, 'stroke-linecap="round"'); path(f"M{n(a*11)} -57C{n(a*17)} -48 {n(a*16)} -40 {n(a*19)} {n(-30+abs(a)*5)}", "none", "#fbf6e8", 2.8, 'stroke-linecap="round"')
-    add(f'<ellipse cx="0" cy="-58" rx="13" ry="4" fill="{GOLD}" stroke="{INK}" stroke-width="1.300"/></g>')
+        a = (i - 4) / 4; path(f"M{n(a*11)} -57C{n(a*17)} -48 {n(a*16)} -40 {n(a*19)} {n(-30+abs(a)*5)}", "none", INK, 2.85, 'stroke-linecap="round"'); path(f"M{n(a*11)} -57C{n(a*17)} -48 {n(a*16)} -40 {n(a*19)} {n(-30+abs(a)*5)}", "none", "#f3ead2", 2.8, 'stroke-linecap="round"')
+    add(f'<ellipse cx="0" cy="-58" rx="13" ry="4" fill="{GOLD}" stroke="{INK}" stroke-width=".8"/></g>')
     add('<g id="capital">'); rampart(-46, 46, 0, 19)
     for x in (-40, 40): rampart(x - 9, x + 9, 0, 26); roof(x, -28, 22, 11, MALACHITE)
-    path("M-22 -19V-34H22V-19Z", "#d9583c", INK, 1.4); path("M-13 -19V-34M-4.500 -19V-34M4.500 -19V-34M13 -19V-34", "none", INK, 1)
-    roof(0, -33, 54, 14, "#c8902c"); path("M-13 -47V-56H13V-47Z", "#d9583c", INK, 1.3); path("M-5 -47V-56M5 -47V-56", "none", INK, 1); roof(0, -55, 36, 14, "#c8902c")
+    path("M-22 -19V-34H22V-19Z", "#b0402b", INK, 0.87); path("M-13 -19V-34M-4.500 -19V-34M4.500 -19V-34M13 -19V-34", "none", INK, 0.62)
+    roof(0, -33, 54, 14, "#b5873a"); path("M-13 -47V-56H13V-47Z", "#b0402b", INK, 0.81); path("M-5 -47V-56M5 -47V-56", "none", INK, 0.62); roof(0, -55, 36, 14, "#b5873a")
     path("M-7 0V-9C-7 -14 7 -14 7 -9V0Z", INK); add("</g>")
-    add('<g id="city">'); rampart(-25, 25, 0, 14); path("M-12 -14V-23H12V-14Z", "#d9583c", INK, 1.2); path("M-4 -14V-23M4 -14V-23", "none", INK, .9); roof(0, -22, 32, 13, "#4d6f78"); path("M-5 0V-6C-5 -10 5 -10 5 -6V0Z", INK); add("</g>")
-    add('<g id="pass">'); path(d_smooth([(-38, 0), (-31, -20), (-24, -34), (-16, -22), (-8, 0)]), "url(#m1)", INK, 1.5); path(d_smooth([(8, 0), (17, -25), (25, -39), (32, -20), (39, 0)]), "url(#m1)", INK, 1.5)
+    add('<g id="city">'); rampart(-25, 25, 0, 14); path("M-12 -14V-23H12V-14Z", "#b0402b", INK, 0.74); path("M-4 -14V-23M4 -14V-23", "none", INK, 0.56); roof(0, -22, 32, 13, "#4d6f78"); path("M-5 0V-6C-5 -10 5 -10 5 -6V0Z", INK); add("</g>")
+    add('<g id="pass" stroke-linecap="round">')
+    for q in ((-26, 0, 17, 36, 0), (27, 0, 17, 40, 0), (-36, 2, 11, 17, 1), (38, 2, 11, 18, 1)): lobe(*q, 4)
     rampart(-14, 14, 0, 17); roof(0, -19, 24, 11, "#4d6f78"); path("M-5 0V-8C-5 -12 5 -12 5 -8V0Z", INK); add("</g>")
     add('<g id="battle">')     # crossed sabres
     for f in (1, -1):
-        add(f'<g transform="scale({f} 1)">'); path("M-15 -2C-4 -8 9 -19 14 -35C17 -20 5 -5 -11 2Z", "#f3ead2", INK, 1.5); path("M-17 -7L-8 4", "none", GOLD, 3.4, 'stroke-linecap="round"'); path("M-13 -1L-20 5", "none", CINNABAR, 4, 'stroke-linecap="round"'); add("</g>")
+        add(f'<g transform="scale({f} 1)">'); path("M-15 -2C-4 -8 9 -19 14 -35C17 -20 5 -5 -11 2Z", "#f3ead2", INK, 0.93); path("M-17 -7L-8 4", "none", GOLD, 3.4, 'stroke-linecap="round"'); path("M-13 -1L-20 5", "none", CINNABAR, 4, 'stroke-linecap="round"'); add("</g>")
     add("</g>")
     add('<g id="ovoo">')       # a cairn with blue silk
     path("M0 -20V-44M-1 -20L-9 -39M1 -20L9 -39", "none", "#5b4327", 1.8, 'stroke-linecap="round"')
-    path("M0 -42C8 -45 11 -37 20 -40C14 -34 8 -35 0 -36ZM-8 -37C-15 -39 -17 -32 -24 -34C-19 -28 -13 -30 -7 -32Z", "#3f8fc0", INK, .9)
-    for x, y, r in ((-13, -3, 6), (-4, -2, 6.5), (6, -2, 6), (14, -3, 5.5), (-8, -10, 6), (2, -10, 6.5), (10, -10, 5), (-3, -17, 5.5), (4, -18, 5)): add(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.75:.1f}" fill="#b9a98a" stroke="{INK}" stroke-width="1.200"/>')
+    path("M0 -42C8 -45 11 -37 20 -40C14 -34 8 -35 0 -36ZM-8 -37C-15 -39 -17 -32 -24 -34C-19 -28 -13 -30 -7 -32Z", "#3a7391", INK, 0.56)
+    for x, y, r in ((-13, -3, 6), (-4, -2, 6.5), (6, -2, 6), (14, -3, 5.5), (-8, -10, 6), (2, -10, 6.5), (10, -10, 5), (-3, -17, 5.5), (4, -18, 5)): add(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.75:.1f}" fill="#b9a98a" stroke="{INK}" stroke-width=".8"/>')
     add("</g>")
-    add('<g id="sacred">'); path(d_smooth([(-62, 0), (-45, -17), (-32, -38), (-17, -62), (-3, -86), (8, -81), (18, -58), (33, -36), (46, -16), (62, 0)]), "url(#m0)", INK, 2.2)
-    path(d_smooth([(-17, -62), (-3, -86), (8, -81), (18, -58), (9, -64), (3, -54), (-5, -66)], True), "#f7f1e1", INK, 1)
-    path("M-8 -60C-16 -40 -25 -24 -36 -8M2 -52C0 -34 4 -20 -4 -4M14 -56C18 -36 28 -20 36 -7", "none", "#173f4d", 1.3, 'opacity=".55" stroke-linecap="round"')
-    add('</g>')
-    add('<g id="lake">'); add(f'<ellipse cx="0" cy="-9" rx="25" ry="10" fill="#4e92a8" stroke="{INK}" stroke-width="1.600"/>'); path("M-15 -11q4 -3 8 0t8 0M-4 -6q4 -3 8 0t8 0", "none", "#dcebe4", 1.3, 'stroke-linecap="round"'); path("M-24 -13C-25 -19 -27 -21 -28 -23M-21 -14C-21 -20 -22 -23 -22 -27M23 -13C24 -19 26 -21 28 -24", "none", "#4c6b35", 1.6, 'stroke-linecap="round"'); add("</g>")
-    add('<g id="tower">'); path("M-5.500 3L-4.500 -9H4.500L5.500 3Z", "#cdb083", INK, 1.2); path("M-7 -9H7V-12.500H4V-10.500H2V-12.500H-2V-10.500H-4V-12.500H-7Z", "#cdb083", INK, 1.1); path("M-1.500 -2V-5H1.500V-2Z", INK); add("</g>")
+    add('<g id="sacred" stroke-linecap="round">')
+    for q in ((-30, -4, 24, 38, 1), (31, -4, 23, 34, 1), (0, -4, 31, 86, 0), (-17, 0, 22, 34, 0), (20, 1, 21, 28, 1), (-44, 1, 16, 17, 2), (46, 1, 15, 15, 2)): lobe(*q, 7)
+    for k in range(12): brush_tree(R(-52, 52), R(2, 6), R(.8, 1.1))
+    add("</g>")
+    add('<g id="lake">'); add(f'<ellipse cx="0" cy="-9" rx="25" ry="10" fill="#54807c" stroke="{INK}" stroke-width="1"/>'); path("M-15 -11q4 -3 8 0t8 0M-4 -6q4 -3 8 0t8 0", "none", "#dcebe4", 1.3, 'stroke-linecap="round"'); path("M-24 -13C-25 -19 -27 -21 -28 -23M-21 -14C-21 -20 -22 -23 -22 -27M23 -13C24 -19 26 -21 28 -24", "none", "#4c6b35", 1.6, 'stroke-linecap="round"'); add("</g>")
+    add('<g id="tower">'); path("M-5.500 3L-4.500 -9H4.500L5.500 3Z", "#bfa273", INK, 0.74); path("M-7 -9H7V-12.500H4V-10.500H2V-12.500H-2V-10.500H-4V-12.500H-7Z", "#bfa273", INK, 0.68); path("M-1.500 -2V-5H1.500V-2Z", INK); add("</g>")
 
-def spiral(x, y, r, turn=1.6, start=0, sgn=1):
-    return d_smooth([(x + r * (1 - t) ** .8 * math.cos(start + sgn * t * turn * 2 * math.pi), y + r * (1 - t) ** .8 * math.sin(start + sgn * t * turn * 2 * math.pi)) for t in np.linspace(0, .93, 16)])
-def cloud(x, y, s, flip=1, op=.95):
-    """An auspicious cloud: scalloped edge, curls within, a long tail."""
-    blobs = [(-62, 4, 20), (-36, -9, 26), (-2, -20, 33), (34, -8, 27), (62, 4, 19)]
-    base = unary_union([Point(a, b).buffer(r, 24) for a, b, r in blobs] + [box(-66, 4, 66, 23).buffer(1)])
-    base = base.intersection(box(-200, -100, 200, 20))
-    tail = Polygon([(60, 20), (95, 19), (128, 12), (150, 14), (120, 3), (88, 9), (62, 6)])
-    g = affinity.translate(affinity.scale(unary_union([base, tail]), flip * s, s, origin=(0, 0)), x, y)
-    add(f'<g opacity="{op}">'); path(d_geom(g.simplify(.3)), "#f6ecd2", "#1f5c7a", 2.2 * s, 'stroke-linejoin="round"')
-    for a, b, r in blobs:
-        path(spiral(x + flip * a * s, y + b * s, r * .66 * s, 1.4, math.pi * .9 if flip > 0 else .1, flip), "none", "#3c7f96", 1.9 * s, 'stroke-linecap="round" opacity=".75"')
-    add("</g>"); return g
+def mist(x, y, w, h, op): add(f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(w)}" ry="{n(h)}" fill="url(#mist)" opacity="{op}"/>')
+def seal(x, y, size, chars, white=False):
+    """A square seal; the characters read down, from the right."""
+    k, m = size / 2, len(chars) // 2
+    add(f'<g opacity=".86"><rect x="{n(x)}" y="{n(y)}" width="{size}" height="{size}" rx="3" fill="{CINNABAR if white else "none"}" stroke="{CINNABAR}" stroke-width="{n(size*.055)}"/>')
+    for i, c in enumerate(chars): letters(c, x + size * (.71 if i < m else .29), y + k * (i % m) + k * .86, KAI, size * .42, "#e3cd9a" if white else CINNABAR, halo=None)
+    add("</g>")
 
 # ---------------------------------------------------------------- the land
 gx, gy = np.meshgrid(np.arange(B - 30, W - B + 31, 5), np.arange(B - 30, H - B + 31, 5))
@@ -275,7 +283,7 @@ PEOPLES = [
     ("Oyirat", 98.6, 50.1, 46, 0, 12, "tipi", 3, 54), ("Kirgisut", 93.6, 51.75, 42, 2, 12, "tipi", 3, 50), ("Tumat", 102.9, 52.0, 32, -2, 10, "tipi", 2, 44),
     ("Barqun", 110.5, 52.35, 32, -6, 10, "tipi", 2, 44), ("Önggüt", 111.3, 42.65, 38, -6, 10, "ger3", 2, 46),
 ]
-STATES = [("The Jin Empire", 123.6, 44.35, 62, -13, -10, CINNABAR, 7), ("Western Xia", 103.2, 40.45, 58, 4, 12, "#1f6358", 8), ("Uighurs", 91.5, 42.55, 44, 4, 10, "#7a3b12", 5), ("Koryo", 125.5, 39.45, 30, -8, 0, "#5b4327", 2)]
+STATES = [("The Jin Empire", 123.6, 44.35, 62, -13, -10, CINNABAR, 7), ("Western Xia", 103.2, 40.45, 58, 4, 12, "#1d4a3a", 8), ("Uighurs", 91.5, 42.55, 44, 4, 10, "#7a3b12", 5), ("Koryo", 125.5, 39.45, 30, -8, 0, "#5b4327", 2)]
 WATERS = [("Selengge", 103.0, 49.75, 8, 24), ("Orqon", 103.35, 47.9, -72, 23), ("Tu'ula", 105.35, 47.55, 26, 23), ("Onan", 113.4, 49.75, -48, 24), ("Kelüren", 114.0, 48.0, -14, 24), ("Ergüne", 119.7, 50.95, -64, 24),
           ("Yellow River", 109.4, 40.15, 4, 27), ("Irtysh", 88.6, 47.5, 10, 24), ("Shira Mören", 120.4, 42.95, -8, 23), ("Liao", 122.7, 42.0, -60, 23), ("Nonni", 124.6, 47.3, -76, 24), ("Khalkha", 119.3, 47.75, 30, 21),
           ("Lake Baikal", 106.9, 52.4, -48, 28), ("Hulun Lake", 116.35, 48.85, -8, 23), ("Buir Lake", 116.2, 48.15, -8, 21), ("Bohai Sea", 119.7, 38.85, -8, 36)]
@@ -283,21 +291,22 @@ RANGES = [("Altai Mountains", 94.6, 45.7, 27, 31), ("Khangai Mountains", 98.6, 4
 
 add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t"><title id="t">The Greatest of Khans: the steppe and the Jin Empire about 1200</title>')
 add("<defs>")
-for k, (a, b, c) in enumerate((("#1d5f86", "#4b9a94", "#d8bd82"), ("#2f7f6d", "#77ab78", "#dcc288"), ("#2a6f8b", "#5da583", "#dcc288"), ("#6d8c5a", "#a9ad6c", "#e0c78d"))):
-    add(f'<linearGradient id="m{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{b}"/><stop offset=".86" stop-color="{c}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>')
-add('<linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f9fa8"/><stop offset="1" stop-color="#1f5c7a"/></linearGradient>')
-add('<radialGradient id="vig" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#6b3f16" stop-opacity="0"/><stop offset="1" stop-color="#6b3f16" stop-opacity=".42"/></radialGradient>')
-add('<pattern id="scales" width="44" height="22" patternUnits="userSpaceOnUse"><g fill="none" stroke="#e6efe2" stroke-width="1.300">' +
+for k, cols in enumerate((("#1f4f86", "#2f6f93", "#6f8f6c", "#b08a4c"), ("#3f7f66", "#5f9270", "#93955c", "#b48d4e"), ("#3b6f7c", "#6c9670", "#a5945a", "#b48a4a"), ("#7d8450", "#a08f52", "#b58a49", "#b98a48"), ("#93804a", "#ab8645", "#b98a48", "#bd8d4a"))):
+    add(f'<linearGradient id="m{k}" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .3, .58, .8), cols)) + f'<stop offset="1" stop-color="{cols[3]}" stop-opacity="0"/></linearGradient>')
+add('<radialGradient id="mist"><stop offset="0" stop-color="#dcc592" stop-opacity=".95"/><stop offset=".45" stop-color="#d8bf8a" stop-opacity=".6"/><stop offset="1" stop-color="#d0b57c" stop-opacity="0"/></radialGradient>')
+add('<linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8f6b"/><stop offset="1" stop-color="#3f6460"/></linearGradient>')
+add('<radialGradient id="vig" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#3a2a12" stop-opacity="0"/><stop offset="1" stop-color="#3a2a12" stop-opacity=".55"/></radialGradient>')
+add('<pattern id="scales" width="44" height="22" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9d9b4" stroke-width=".7">' +
     "".join(f'<path d="M{x-r} {y}A{r} {r} 0 0 1 {x+r} {y}"/>' for x, y in ((22, 22),) for r in (21, 14, 7)) + "".join(f'<path d="M{x-r} {y}A{r} {r} 0 0 1 {x+r} {y}"/>' for x, y in ((0, 11), (44, 11)) for r in (7,)) + "</g></pattern>")
-add('<pattern id="silk" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.500H6M0 4.500H6" stroke="#7a5423" stroke-width=".5" opacity=".16"/><path d="M1.500 0V6M4.500 0V6" stroke="#fff6dc" stroke-width=".5" opacity=".3"/></pattern>')
+add('<pattern id="silk" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.500H6M0 4.500H6" stroke="#4a3213" stroke-width=".5" opacity=".13"/><path d="M1.500 0V6M4.500 0V6" stroke="#f3e0ae" stroke-width=".5" opacity=".14"/></pattern>')
 add(f'<clipPath id="window"><rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}"/></clipPath>')
 symbols(); mountain_symbols()
 add("@GLYPHS@"); add("</defs>")
 add('<g clip-path="url(#window)">')
-add(f'<g id="ground"><rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="#c3bd80"/>')
+add(f'<g id="ground"><rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="#a5985f"/>')
 cg = contourpy.contour_generator(gx, gy, dry, fill_type="OuterOffset")
 levels = np.linspace(.1, .95, 9)
-c0, c1 = np.array([0xc3, 0xbd, 0x80]), np.array([0xe6, 0xbf, 0x80])
+c0, c1 = np.array([0xa5, 0x98, 0x5f]), np.array([0xc9, 0x9c, 0x58])
 for i, lv in enumerate(levels):
     c = c0 + (c1 - c0) * (i + 1) / len(levels)
     ps, os_ = cg.filled(lv, 1e9)
@@ -316,12 +325,12 @@ b = L["xia"]; path(d_smooth(list(b.coords) + [b.coords[0]]), "none", "#1f6358", 
 add("</g>")
 
 add('<g id="water" stroke-linejoin="round" stroke-linecap="round">')
-for w, extra in ((26, .22), (15, .3), (7, .45)): path(d_geom(sea.buffer(w).simplify(1.5)), "#4e92a8", extra=f'opacity="{extra}"')
-path(d_geom(sea), "url(#sea)", INK, 2.4); path(d_geom(sea.buffer(-9).simplify(1)), "url(#scales)", extra='opacity=".5"')
-for w, k in rivers: path(d_smooth(k.coords), "none", "#1b4a60", w + 1.8)
-for w, k in rivers: path(d_smooth(k.coords), "none", "#5fa3b3", w - .4)
+for w, extra in ((26, .22), (15, .3), (7, .45)): path(d_geom(sea.buffer(w).simplify(1.5)), "#6d8468", extra=f'opacity="{extra}"')
+path(d_geom(sea), "url(#sea)", INK, 1.1); path(d_geom(sea.buffer(-9).simplify(1)), "url(#scales)", extra='opacity=".5"')
+for w, k in rivers: path(d_smooth(k.coords), "none", "#2c3f38", w * .9 + 1.4)
+for w, k in rivers: path(d_smooth(k.coords), "none", "#9db597", w * .9)
 for g in lakes:
-    path(d_geom(g), "url(#sea)", "#1b4a60", 2)
+    path(d_geom(g), "url(#sea)", "#2c3f38", 1.1)
     if g.area > 1500: path(d_geom(g.buffer(-4)), "url(#scales)", extra='opacity=".45"')
 add("</g>")
 water = unary_union([sea.buffer(6)] + [g.buffer(5) for g in lakes])
@@ -339,9 +348,9 @@ taken.append(box(card[0] - 14, card[1] - 20, card[0] + card[2] + 14, card[1] + c
 compass = (W - B - 185, H - B - 175)
 add('<g id="walls" stroke-linejoin="round" stroke-linecap="round">')
 for k in ("north", "outer"):
-    d = d_smooth(L[k].coords); path(d, "none", INK, 6.5, 'opacity=".75"'); path(d, "none", "#c9a26a", 4); path(d, "none", INK, 5, 'stroke-dasharray="1 15" stroke-linecap="butt" opacity=".7"'); taken.append(L[k].buffer(7))
+    d = d_smooth(L[k].coords); path(d, "none", INK, 4.6, 'opacity=".7"'); path(d, "none", "#b99358", 3.2); path(d, "none", INK, 5, 'stroke-dasharray="1 15" stroke-linecap="butt" opacity=".7"'); taken.append(L[k].buffer(7))
 d = d_smooth(L["inner"].coords); wall = L["inner"]
-path(d, "none", INK, 13); path(d, "none", "#cdb083", 9.500); path(d, "none", INK, 9.500, 'stroke-dasharray="1.300 9" stroke-linecap="butt" opacity=".5"'); path(d, "none", "#a5301f", 1.8)
+path(d, "none", INK, 10); path(d, "none", "#bfa273", 8.4); path(d, "none", INK, 8.4, 'stroke-dasharray="1.300 9" stroke-linecap="butt" opacity=".5"'); path(d, "none", CINNABAR, 1.3)
 for t in np.arange(8, wall.length, 74): q = wall.interpolate(t); use("tower", q.x, q.y + 3, 1.35)
 taken.append(wall.buffer(16)); add("</g>")
 
@@ -372,9 +381,9 @@ for name, lo, la, fs, rot, bend, sym, k, dy in PEOPLES:
         cx, cy = x + (i - (k - 1) / 2) * step, y + dy + (0 if i % 2 else 9) + math.sin(math.radians(rot)) * (i - (k - 1) / 2) * step
         use(sym, cx, cy, s * (1 if i % 2 else .88)); note("icon " + name, box(cx - 21 * s, cy - 35 * s, cx + 21 * s, cy + 2), 3)
 add('</g><g id="names">')
-for name, lo, la, rot, fs in WATERS: note(name, letters(name, *map(float, to_map(lo, la)), ITALIC, fs, "#f3ecd6" if name in ("Bohai Sea",) else "#17506b", rot=rot, halo="#2f6f88" if name == "Bohai Sea" else SILK), 1)
+for name, lo, la, rot, fs in WATERS: note(name, letters(name, *map(float, to_map(lo, la)), ITALIC, fs, "#f3ecd6" if name in ("Bohai Sea",) else "#123c47", rot=rot, halo="#4a6b62" if name == "Bohai Sea" else SILK), 1)
 for name, lo, la, rot, fs in RANGES: note(name, letters(name, *map(float, to_map(lo, la)), ITALIC, fs, "#5b3a1a", rot=rot, track=2), 2)
-note("Gobi", letters("G O B I", *map(float, to_map(105.4, 43.5)), CAPS, 70, "#8a5420", rot=2, track=14, op=.85), 4)
+note("Gobi", letters("G O B I", *map(float, to_map(105.4, 43.5)), CAPS, 70, "#6b3f14", rot=2, track=14, op=.85), 4)
 add("</g>")
 names = out
 bad = [(a[0], b[0]) for i, a in enumerate(labels) for b in labels[i + 1:] if a[1].intersection(b[1]).area > 12 and a[0].replace("icon ", "") != b[0].replace("icon ", "")]
@@ -393,16 +402,29 @@ add("</g>"); horses = out
 # ---------------------------------------------------------------- mountains, trees, grass and dunes
 free = prep(unary_union(taken)); wet = prep(water); river = prep(rwater)
 scenery, placed = [], []
-cand = [(relief[i, j] + R(-60, 60), gx[i, j], gy[i, j]) for i in range(8, gx.shape[0] - 6, 3) for j in range(8, gx.shape[1] - 6, 3) if relief[i, j] > 540]
+# A slow swell opens valleys, so that the peaks gather in ranges and do not cover the land evenly.
+swell = gaussian_filter(np.random.default_rng(12).normal(0, 1, elev.shape), 13); swell *= 150 / swell.std()
+height, floor = relief + swell, np.full(relief.shape, 540.0)
+# These ranges are broad and low, so the rule alone would leave them bare.
+for ll in ([(119.6, 45.0), (120.8, 47.0), (121.9, 49.0), (122.6, 50.8)], [(106.6, 41.1), (109.0, 41.2), (111.4, 41.2)]):
+    near = shapely.distance(LineString(pts(ll)), shapely.points(gx, gy)) < 70
+    height[near] += 330; floor[near] = 330
+cand = [(height[i, j] + R(-120, 120), gx[i, j], gy[i, j]) for i in range(8, gx.shape[0] - 6, 3) for j in range(8, gx.shape[1] - 6, 3) if relief[i, j] > floor[i, j] and height[i, j] > 730]
+SPAN = {"L": (100, 66), "M": (66, 40), "S": (36, 20)}
 for r, x, y in sorted(cand, reverse=True):
-    e = grid(elev, x, y); w = 46 + min(max(r - 520, 0), 1400) / 1400 * 84; w *= R(.88, 1.12); h = w * R(.68, .84)
-    if r < 760 and random.random() < .5: continue
-    q = np.array(placed or [(-9e9, 0, 0, 0)])
-    if np.any((abs(x - q[:, 0]) < (w + q[:, 2]) * .46) & (abs(y - q[:, 1]) < (h + q[:, 3]) * .40)): continue
-    body = Polygon([(x - w * .55, y + 2), (x - w * .2, y - h), (x + w * .2, y - h), (x + w * .55, y + 2)])
-    if free.intersects(body) or wet.intersects(body) or river.intersects(box(x - w * .3, y - h * .5, x + w * .3, y)): continue
-    placed.append((x, y, w, h)); tone = 0 if e > 2300 else random.choice((0, 2)) if e > 1700 else random.choice((1, 2)) if grid(dry, x, y) < .55 else 3
-    scenery.append((y, lambda k=f"p{tone}{int(e > 2900 and tone == 0)}{int(w > 70)}{random.randrange(PEAKS)}", x=x, y=y, sx=w / (100 if w > 70 else 55), sy=h / (76 if w > 70 else 41.8): add(f'<use href="#{k}" transform="translate({n(x)} {n(y)}) scale({sx:.2f} {sy:.2f})"/>')))
+    first = "L" if r > 940 else "M" if r > 800 else "S"
+    for kind in {"L": "LM", "M": "M", "S": "S"}[first]:   # where a large group has no room, try a smaller one
+        if random.random() > (1 if kind == first == "L" else .5 if kind == "M" else .16): continue
+        big = R(1.35, 1.75) + max(min(r, 2100) - 940, 0) / 2000 if kind == "L" else R(1.35, 1.75) if kind == "M" else R(1.2, 1.6)
+        w, h = SPAN[kind][0] * big, SPAN[kind][1] * big
+        q = np.array(placed or [(-9e9, 0, 0, 0)])
+        if np.any((abs(x - q[:, 0]) < (w + q[:, 2]) * .40) & (abs(y - q[:, 1]) < (h + q[:, 3]) * .37)): continue
+        body = Polygon([(x - w * .48, y + 5), (x - w * .2, y - h), (x + w * .2, y - h), (x + w * .48, y + 5)])
+        if free.intersects(body) or wet.intersects(body) or river.intersects(box(x - w * .3, y - h * .4, x + w * .3, y)): continue
+        placed.append((x, y, w, h)); e = grid(elev, x, y); tone = "o" if grid(dry, x, y) > .62 and e < 2300 else "b" if e > 1900 else "g"
+        k = f"p{tone}{kind}{random.randrange(KINDS[kind])}"
+        scenery.append((y, lambda k=k, x=x, y=y, w=w, h=h, big=big, f=random.choice((1, -1)): (mist(x + R(-20, 20), y + 4, w * .8, h * .26, .75), add(f'<use href="#{k}" transform="translate({n(x)} {n(y)}) scale({f * big:.2f} {big:.2f})"/>'))))
+        break
 hills = prep(unary_union([box(x - w * .5, y - h, x + w * .5, y + 3) for x, y, w, h in placed]))
 def scatter(count, gap, ok, size, make):
     done = []
@@ -417,7 +439,8 @@ def wooded(x, y):
     lo, la = lonlat(x, y); return (la > 50.1 and grid(dry, x, y) < .3) or (lo > 120.7 and la > 46.8 and lo < 123.2) or (lo > 125.6 and la < 46.5 and la > 41) or (lo > 105.5 and lo < 111 and la > 48.6)
 def grove(x, y):
     t = random.choice("001")
-    for _ in range(random.choice((2, 3, 3, 4))): a, b = x + R(-15, 15), y + R(-7, 5); scenery.append((b, lambda q=(a, b, R(.85, 1.25), t): pine(*q)))
+    for _ in range(random.choice((1, 2, 2))): a, b = x + R(-15, 15), y + R(-7, 5); scenery.append((b, lambda q=(a, b, R(.8, 1.15), t): pine(*q)))
+taken.append(box(W - B - 130, B, W - B, B + 190)); free = prep(unary_union(taken))
 scatter(5200, 46, wooded, (24, 34), grove)
 scatter(2600, 74, lambda x, y: grid(dry, x, y) < .42 and not wooded(x, y), (13, 14), lambda x, y: scenery.append((y, lambda: use("grass", x, y, 1.2))))
 scatter(2200, 84, lambda x, y: grid(dry, x, y) > .62, (36, 16), lambda x, y: scenery.append((y, lambda: use("dune", x, y, 1.1))))
@@ -426,10 +449,11 @@ for _, f in sorted(scenery, key=lambda s: s[0]): f()
 add("</g>"); out.extend(horses); out.extend(names)
 print("mountains", len(placed), "scenery", len(scenery))
 
-add('<g id="clouds">')
-for x, y, s, f in ((B + 60, B + 215, 1.15, 1), (B + 1180, B + 28, 1.0, 1), (W - B - 70, B + 60, 1.35, -1), (W - B - 330, B + 40, .9, 1), (W - B - 40, B + 330, 1.0, -1), (B + 40, B + 1150, 1.1, 1)):
-    g = cloud(x, y, s, f); hid = [k for k, q in labels if q.intersects(g)]
-    if hid: print("a cloud hides", hid)
+add('<g id="age">')                      # aged silk: faint bands down the weave
+for _ in range(90):
+    x = R(B, W - B); add(f'<rect x="{n(x)}" y="{B}" width="{n(R(3, 46))}" height="{H-2*B}" fill="{random.choice(("#3a2a12", "#2f3a20", "#e8cf95"))}" opacity="{R(.02, .06):.3f}"/>')
+add('</g><g id="seals">')
+seal(W - B - 112, B + 34, 78, "可汗之汗"); seal(W - B - 96, B + 126, 46, "草原", True)
 add("</g>")
 add(f'<rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="url(#silk)"/><rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="url(#vig)"/>')
 
@@ -443,11 +467,11 @@ for i in range(16):
 north = math.atan2(*(np.array(to_map(*[v for v in (lonlat(cx, cy)[0], lonlat(cx, cy)[1] + 1)])) - np.array([cx, cy])) * np.array([1, -1]))
 add("</g>")
 c = out.index(next(o for o in out if o.startswith('<g id="compass"'))); out[c] = out[c].replace('<g id="compass"', f'<g id="compass" transform="rotate({math.degrees(north):.1f} {cx} {cy})"')
-letters("N", cx + 112 * math.sin(north), cy - 112 * math.cos(north) + 11, CAPS, 34, "#f3ecd6", halo="#1f5c7a")
+letters("N", cx + 112 * math.sin(north), cy - 112 * math.cos(north) + 11, CAPS, 34, "#f3ecd6", halo="#3f6460")
 
 # ---------------------------------------------------------------- title and key
 x, y, w, h = card; add('<g id="key">')
-path(f"M{x} {y}H{x+w}V{y+h}H{x}Z", "#f1e2bb", INK, 2.6); add(f'<rect x="{x+9}" y="{y+9}" width="{w-18}" height="{h-18}" fill="none" stroke="{CINNABAR}" stroke-width="3"/>')
+path(f"M{x} {y}H{x+w}V{y+h}H{x}Z", "#dcc592", INK, 1.6); add(f'<rect x="{x+9}" y="{y+9}" width="{w-18}" height="{h-18}" fill="none" stroke="{CINNABAR}" stroke-width="3"/>')
 for yy in (y, y + h):                      # the rollers of a scroll
     add(f'<rect x="{x-18}" y="{yy-11}" width="{w+36}" height="22" rx="9" fill="{CINNABAR}" stroke="{INK}" stroke-width="2.400"/>'); path(f"M{x-8} {yy-4}H{x+w+8}", "none", "#e58a6a", 2.5, 'stroke-linecap="round" opacity=".8"')
     for xx in (x - 24, x + w + 24): add(f'<rect x="{xx-9}" y="{yy-15}" width="18" height="30" rx="6" fill="{GOLD}" stroke="{INK}" stroke-width="2.200"/>')
@@ -464,7 +488,7 @@ letters("0", kx, ky - 8, ROMAN, 22, INK, halo=None); letters("500 km", kx + 500,
 add("</g></g>")
 
 # ---------------------------------------------------------------- frame: the Mongolian hammer pattern
-add('<g id="frame">'); path(f"M0 0H{W}V{H}H0ZM{B} {B}V{H-B}H{W-B}V{B}Z", "#173f52", extra='fill-rule="evenodd"')
+add('<g id="frame">'); path(f"M0 0H{W}V{H}H0ZM{B} {B}V{H-B}H{W-B}V{B}Z", "#26352f", extra='fill-rule="evenodd"')
 for a, sw, col in ((5, 5, GOLD), (17, 1.8, GOLD), (B - 15, 1.8, GOLD), (B - 4, 7, GOLD), (B, 2, INK)): add(f'<rect x="{a}" y="{a}" width="{W-2*a}" height="{H-2*a}" fill="none" stroke="{col}" stroke-width="{sw}"/>')
 def key_band(L, y0):
     """Interlocking keys along a side of length L."""

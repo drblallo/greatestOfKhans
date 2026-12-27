@@ -35,10 +35,11 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 
 ## The illustrated map
 
-`make_illustrated_map.py` draws `illustrated-map.svg`, using `make_map.py` for the same land, water, walls, borders and places. It is all vector, with no pictures and no fonts needed to view it. The blue and green mountains follow a style of Chinese landscape painting from the Song period.
+`make_illustrated_map.py` draws `illustrated-map.svg`, using `make_map.py` for the same land, water, walls, borders and places. It is all vector, with no pictures and no fonts needed to view it. The painting follows two scrolls listed in [the references](../references.md): the folded blue and green ranges, ochre feet and dark silk of *A Thousand Li of Rivers and Mountains* (1113), and the mist and fine lines of *The Shu River* (13th century).
 
-- **From the data:** rivers, coasts, lakes, walls, realms and places. Mountains stand where the elevation data shows rugged country, but their number and size are only an impression.
-- **Decoration:** trees, grass, dunes, clouds, horses, and the number and kind of tents.
+- **From the data:** rivers, coasts, lakes, walls, realms and places. Mountains stand where the elevation data shows rugged country, but their number, size and grouping are only an impression. The low Khingan and Yin ranges are helped by hand.
+- **Seals:** the large one reads 可汗之汗, "khan of khans", and the small one 草原, "grassland". They are ornaments made for the game, not copies of historical seals.
+- **Decoration:** trees, grass, dunes, mist, horses, and the number and kind of tents.
 - **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names are moved too.
 - **Great Assembly 1206:** the Secret History (§202) puts it at the source of the Onan. The exact point is my guess.
 - **For the program:** one unit is one kilometre. Each place is a group such as `place-zhongdu`, with `data-x`, `data-y`, `data-lon` and `data-lat`. The realms are `realm-jin` and `realm-western-xia`.
@@ -47,4 +48,4 @@ Names, symbols and label positions are lists near the middle of the script (`PLA
 
 ## Credits
 
-Natural Earth is in the public domain. The elevation data needs the credits listed at <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>. The EB Garamond and IM Fell English fonts are under the SIL Open Font License. The two scholarly maps were only measured, not copied.
+Natural Earth is in the public domain. The elevation data needs the credits listed at <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>. The EB Garamond, IM Fell English and LXGW WenKai TC fonts are under the SIL Open Font License. The two scholarly maps were only measured, not copied.
