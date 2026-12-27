@@ -73,6 +73,21 @@ The map and everything it was made from are described in [map/README.md](map/REA
 - Igor de Rachewiltz, *The Secret History of the Mongols* (above), Map 1, "Mongolia ca. 1200", and Map 2, "Eurasia ca. AD 1210". **Read.**
 - Gideon Shelach-Lavi and others, *Medieval long-wall construction on the Mongolian Steppe during the eleventh to thirteenth centuries AD*, Antiquity, 2020. **Read** (Figures 1 and 2, for the walls and state borders).
 
+## Painted scrolls, for the look of the map
+
+**Seen** means the picture itself was viewed. The others are known from museum records or search results.
+
+| Work | Date | Where | Status | What it offers |
+| --- | --- | --- | --- | --- |
+| Wang Ximeng, [*A Thousand Li of Rivers and Mountains*](https://en.wikipedia.org/wiki/Wang_Ximeng) | 1113, Northern Song | Palace Museum, Beijing | Seen, small picture | The blue and green style. Peaks grouped in ranges, ochre feet, dark silk, open water |
+| [*The Shu River*](https://asia.si.edu/explore-art-culture/collections/search/edanmdm:fsg_F1916.539) | 13th century, Southern Song. Traditionally given to Li Gonglin | Freer Gallery, F1916.539. CC0 | Seen, three of the parts | A real landscape with written place names beside the peaks. The closest match to a game map |
+| Yang Bangji, attributed, [*A Diplomatic Mission to the Jin*](https://www.metmuseum.org/art/collection/search/39959) | About the late 1150s, Jin | Metropolitan Museum | Record read | Painted in the Jin Empire. Mountains in green wash, mist in the valleys |
+| [*Eighteen Songs of a Nomad Flute*](https://www.metmuseum.org/art/collection/search/39569) | Early 15th century copy of a 12th century design | Metropolitan Museum | Record read | Life among nomads, in Kitan dress |
+| [*Lady Wenji's Return to China*](https://mfaboston6.emuseum.com/objects/29002/lady-wenjis-return-to-china-encampment-in-the-desert), four leaves | 12th century, probably from the original of the scroll above | Museum of Fine Arts, Boston, 28.62 to 28.65 | Search results | A nomad encampment |
+| Zhang Yu, [*Wenji Returning to Han*](https://zhuanlan.zhihu.com/p/612229450) | Jin. The reading of the painter's name is uncertain | Jilin Provincial Museum | Search results | Twelve people on a journey |
+| Yang Wei, [*Two Steeds*](https://baike.baidu.com/item/%E4%BA%8C%E9%AA%8F%E5%9B%BE/22573347) | 1184, Jin | Liaoning Provincial Museum | Search results | Jurchen herding horses on the steppe |
+| Zhao Lin, [*Six Steeds of Zhao Mausoleum*](https://www.shuge.org/view/zhao_ling_liu_jun_tu/) | Jin | Palace Museum, Beijing | Search results | Horses |
+
 ## Books and papers to consult
 
 **Summary only**: none of these has been read for this project.
