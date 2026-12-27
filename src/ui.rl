@@ -143,7 +143,7 @@ fun edge_color(Army army) -> Rgb:
         return rgb(255, 50, 25)
     return rgb(243, 234, 210)
 
-using HurtMark = Boxed<Area{width: 40, height: 15, centered: true, radius: 4, color: Rgb{r: 200, g: 20, b: 10}}, WithSizes<Sizes{font: 18, font_name: "fonts/text.ttf", color: Rgb{r: 255, g: 255, b: 255}}, Caption<"hurt">>>
+using HurtMark = Boxed<Area{width: 40, height: 15, centered: true, radius: 4, color: Rgb{r: 200, g: 20, b: 10}}, WithSizes<Sizes{font: 18, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 255, g: 255, b: 255}}, Caption<"hurt">>>
 # The ring has the color of the warlord. The edge is cream, or red for a hurt general.
 using TokenLook = Tinted<edge_color, Disc<token_edge, Circle{color: tint}, Tinted<token_color, Disc<token_radius, Circle{color: tint}, Layers<Face, When<is_hurt, HurtMark, Unseen>>>>>>
 
@@ -298,8 +298,8 @@ fun action_shown(CardShown card, Int choice) -> Int:
 fun has_reason(Tip tip) -> Bool:
     return tip.why_not.size() != 0
 
-using TipLook = Boxed<Area{width: 320, padding: 12, radius: 9, color: Rgb{r: 246, g: 231, b: 192}, border: Rgb{r: 200, g: 150, b: 46}, shadow: 10}, WithSizes<Sizes{gap: 5, font: 23, font_name: "fonts/text.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Column<
-    WithSizes<Sizes{font: 32, font_name: "fonts/title.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"title", Label<Text{}>>>,
+using TipLook = Boxed<Area{width: 320, padding: 12, radius: 9, color: Rgb{r: 246, g: 231, b: 192}, border: Rgb{r: 200, g: 150, b: 46}, shadow: 10}, WithSizes<Sizes{gap: 5, font: 23, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 48, g: 32, b: 20}}, Column<
+    WithSizes<Sizes{font: 32, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 138, g: 47, b: 35}}, Field<"title", Label<Text{}>>>,
     Field<"text", Paragraph<296>>,
     When<has_reason, WithSizes<Sizes{color: Rgb{r: 176, g: 56, b: 38}}, Field<"why_not", Paragraph<296>>>, Unseen>
 >>>
@@ -405,8 +405,8 @@ using PlaqueLook = Layers<
     Field<"picture", PictureOf<"screen/plaque-{}.webp", 352, 57>>,
     WithSizes<Sizes{gap: 0, font: 26, color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 32}, Caption<"">>, Row<Boxed<Area{width: 84, height: 10}, Caption<"">>, Boxed<Area{width: 58, height: 20}, Field<"silver", Label<Text{}>>>, Boxed<Area{width: 61, height: 20}, Field<"cards", Label<Text{}>>>, Boxed<Area{width: 24, height: 20}, Field<"generals", Label<Text{}>>>>>>,
     WithSizes<Sizes{gap: 2}, Row<Boxed<Area{width: 218, height: 10}, Caption<"">>, Column<Boxed<Area{width: 4, height: 17}, Caption<"">>, Computed<standards_of, Field<"list", Grid<3>>>>>>,
-    WithSizes<Sizes{gap: 0, font: 24, font_name: "fonts/title.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Column<Boxed<Area{width: 10, height: 30}, Caption<"">>, Row<Boxed<Area{width: 288, height: 10}, Caption<"">>, Field<"bid", Label<Text{}>>>>>,
-    When<is_out, Boxed<Area{width: 352, height: 57, radius: 7, centered: true, color: Rgb{r: 20, g: 24, b: 22, transparency: 10}}, WithSizes<Sizes{font: 28, font_name: "fonts/title.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Caption<"Out of the game">>>, Unseen>,
+    WithSizes<Sizes{gap: 0, font: 24, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 255, g: 206, b: 84}}, Column<Boxed<Area{width: 10, height: 30}, Caption<"">>, Row<Boxed<Area{width: 288, height: 10}, Caption<"">>, Field<"bid", Label<Text{}>>>>>,
+    When<is_out, Boxed<Area{width: 352, height: 57, radius: 7, centered: true, color: Rgb{r: 20, g: 24, b: 22, transparency: 10}}, WithSizes<Sizes{font: 28, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 248, g: 237, b: 208}}, Caption<"Out of the game">>>, Unseen>,
     When<is_now, Boxed<Area{width: 352, height: 57, radius: 7, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 348, height: 53, radius: 6, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>, Unseen>
 >
 
@@ -455,11 +455,11 @@ fun fight_shown(Game game) -> Fight { game.t.players != 0, game.t.duel.army != -
 using FightLook = Layers<
     Picture<"screen/duel.webp", 352, 274>,
     WithSizes<Sizes{gap: 0}, Column<
-        Boxed<Area{width: 352, height: 32, centered: true}, WithSizes<Sizes{font: 25, font_name: "fonts/title.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<"title", Label<Text{}>>>>,
+        Boxed<Area{width: 352, height: 32, centered: true}, WithSizes<Sizes{font: 25, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 248, g: 237, b: 208}}, Field<"title", Label<Text{}>>>>,
         Boxed<Area{width: 10, height: 8}, Caption<"">>,
-        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Field<"mine", PictureOf<"cards/{}.webp", 90, 126>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/title.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"my_power", Label<Text{}>>>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/title.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Field<"their_power", Label<Text{}>>>>, Field<"theirs", PictureOf<"cards/{}.webp", 90, 126>>>,
+        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Field<"mine", PictureOf<"cards/{}.webp", 90, 126>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 138, g: 47, b: 35}}, Field<"my_power", Label<Text{}>>>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 48, g: 32, b: 20}}, Field<"their_power", Label<Text{}>>>>, Field<"theirs", PictureOf<"cards/{}.webp", 90, 126>>>,
         Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Boxed<Area{width: 166, height: 40}, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<"my_turned", Paragraph<158>>>>>, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<"their_turned", Paragraph<158>>>>>,
-        Boxed<Area{width: 352, height: 36, centered: true}, WithSizes<Sizes{font: 32, font_name: "fonts/title.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"result", Label<Text{}>>>>
+        Boxed<Area{width: 352, height: 36, centered: true}, WithSizes<Sizes{font: 32, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 138, g: 47, b: 35}}, Field<"result", Label<Text{}>>>>
     >>
 >
 
@@ -490,7 +490,7 @@ fun line_color(NewsLine line) -> Rgb:
     return people_color(line.people)
 
 using NewsLook = When<is_round,
-    WithSizes<Sizes{font: 22, font_name: "fonts/title.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<"text", Label<Text{}>>>,
+    WithSizes<Sizes{font: 22, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 255, g: 206, b: 84}}, Field<"text", Label<Text{}>>>,
     WithSizes<Sizes{gap: 6}, Row<Tinted<line_color, Filled<Rectangle{width: 5, height: 18, radius: 2, color: tint}>>, Field<"text", Paragraph<336>>>>>
 
 # ---- the screen
@@ -525,10 +525,10 @@ map button_content:
     GameSendGeneralHome -> Caption<"Send home">
 
 map to_scene:
-    Game -> WithSizes<Sizes{font: 22, gap: 8, font_name: "fonts/text.ttf"}, Column<
+    Game -> WithSizes<Sizes{font: 22, gap: 8, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif"}, Column<
         Row<
-            Boxed<Area{width: 40, height: 38, padding: 6}, WithSizes<Sizes{font: 36, font_name: "fonts/title.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Computed<prompt, Label<Text{}>>>>,
-            When<may_choose, WithSizes<Sizes{font: 28, font_name: "fonts/title.ttf"}, WithButtons<Buttons{radius: 8, padding: 7, color: Rgb{r: 176, g: 56, b: 38}, fade: Rgb{r: 128, g: 34, b: 24}}, Unmarked<Choices>>>, Unseen>
+            Boxed<Area{width: 40, height: 38, padding: 6}, WithSizes<Sizes{font: 36, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 255, g: 206, b: 84}}, Computed<prompt, Label<Text{}>>>>,
+            When<may_choose, WithSizes<Sizes{font: 28, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif"}, WithButtons<Buttons{radius: 8, padding: 7, color: Rgb{r: 176, g: 56, b: 38}, fade: Rgb{r: 128, g: 34, b: 24}}, Unmarked<Choices>>>, Unseen>
         >,
         Row<
             Column<
