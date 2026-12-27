@@ -1,4 +1,4 @@
-"""Plays many games of the first part (docs/steppe.md) with simple bots, to see how long it lasts and who wins.
+"""Plays many games of the first part (docs/steppe-first-draft.md) with simple bots, to see how long it lasts and who wins.
 Usage: python tools/try_steppe.py [games] [players]. The texts on the cards are left out. Only the printed actions count."""
 import collections, csv, json, random, re, statistics as st, sys
 from pathlib import Path

@@ -1,6 +1,6 @@
 # Implementation status
 
-**Built:** part one, as drafted in [steppe.md](steppe.md). **Not built:** part two with the Jin officials and Zhongdu, because its rules aren't written.
+**Built:** part one, as drafted in [steppe-first-draft.md](steppe-first-draft.md), the first draft. **Not built:** the [second draft](steppe.md), and part two with the Jin officials and Zhongdu, because its rules aren't written.
 
 | Part | Implementation | Evidence |
 | --- | --- | --- |

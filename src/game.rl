@@ -2,7 +2,7 @@ import action
 import bounded_arg
 import table
 
-# The greatest of Khans, part one: the steppe. docs/steppe.md has the rules, and src/table.rl what each of them does.
+# The greatest of Khans, part one: the steppe. docs/steppe-first-draft.md has the rules, and src/table.rl what each of them does.
 @classes
 act play() -> Game:
     frm acting = -1

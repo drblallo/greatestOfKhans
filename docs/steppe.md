@@ -1,109 +1,107 @@
-# Part one: the steppe (first draft)
+# Part one: the steppe (second draft)
 
-Status: a proposal, not agreed. **Bold** marks what the designer asked for. The rest is ours, and is listed under [What we made up](#what-we-made-up). It is playable: [implementation.md](implementation.md) has the choices made while building it, and how the real game balances.
+Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The playable version still follows the [first draft](steppe-first-draft.md).
 
-3 or 4 khans fight over the steppe until one is left. Here nobody plays a Jin official yet: a khan who is out waits for part two (see the open questions).
+3 or 4 khans fight over the steppe until one is left.
 
 ## What you have
 
 - **A deck of cards.** You start with 8: your khan, one general and six units.
-- **Armies on the board.** Your khan and each of your generals is a token. That token is an army.
-- **Three standards** for your khan. When the last one is gone, you are out.
-- **Silver.** The Mongols start with 5, the Merkit with 4, the Kereyit and Naiman with 3.
+- **A disc on the map for each unit card, and one for your khan.** They all start in your home region.
+- **Generals are only cards.** They have no disc, and nobody can attack them.
+- **Three standards** for your khan.
+- **Silver.** Mongols 5, Merkit 4, Kereyit 3, Naiman 3.
 
-**Each place of a tribe has a face-down deck** of its people: 23 of the 29 steppe regions. [decks.csv](cards/decks.csv) has the contents. With 3 players, shuffle the units and the general of the unused khan into the deck of that place.
+Your discs always match your unit cards: two cards of Nightguards, two discs of Nightguards. Discs of the same kind in one region make a stack. Any copy of a card can use any of your discs of that kind.
 
-Nobody can enter the Jin Empire, the land up to its walls, or Western Xia in this part.
+Each place of a tribe has a face-down deck, as before. [decks.csv](cards/decks.csv) has the contents. With 3 players, the cards of the fourth people, without the khan, go into the deck of their home.
 
 ## A round
 
 1. **Draw 4 cards.** When your deck is empty, shuffle your discard pile.
-2. **Choose 1 of them for initiative**, face down. All show them together. The highest bid goes first. On a tie, the khan with fewer generals goes first.
-3. **In that order, each khan plays the other 3 cards**, one after another. For each card, **do one of the actions printed on it.**
-4. All cards go to your discard pile, also the one you bid.
+2. **Bid 1 of them**, face down. All show them together. The highest goes first. On a tie, the khan with fewer discs goes first.
+3. **In that order, each khan plays the other 3 cards.** For each card, **do one of the actions on it.**
 
-A **general's card** (or your khan's) acts with that token. A **unit card** acts with any one of your armies. If the unit and that army have the same origin, the unit has +1 Strength.
+A **unit card** acts with one disc of that unit. **Your khan's card** acts with your khan. A **general's card** gives an order.
 
 ## The actions
 
 | Action | What it does |
 | --- | --- |
-| **Move** 2 | Move the army up to 2 regions. It can't pass through or enter a region with an enemy. For each region of mountains or desert it enters, put an exhaustion card in your discard pile |
-| **Attack** +1 | Fight an enemy army in a region beside yours |
-| Shoot +1 | Attack without risk: you lose nothing if you fail, but your army doesn't move in if you win |
-| **Buy** 2 | Look at the top 2 cards where your army stands. You may buy one for its silver. The rest go to the bottom |
-| Force +1 | Turn over the top card where your army stands, and fight it. If you win, it joins you for free. You get an exhaustion card either way |
-| **Pillage** 1 | Turn over the top card where your army stands. Take as much silver as its price, at least 1. The card leaves the game |
-| Rest 2 | Give back 2 exhaustion cards from your hand or discard pile. In place of one, you may heal a hurt general |
+| **Move 2** | Move the disc up to 2 regions, not into or through enemies. For each region of mountains or desert you enter, you get an exhaustion card |
+| **Attack +1** | Fight an enemy disc in a region beside yours |
+| Shoot +1 | The same, but the defender turns over only one card, and you don't move in |
+| **Buy 2** | Look at the top 2 cards where your disc is. You may buy one. The rest go to the bottom |
+| **Recruit +1** | Turn over the top card where your disc is, and fight it. If you win, it joins you for free. If not, it goes to the bottom. You get an exhaustion card either way. This was Force |
+| **Pillage 1** | The top card where your disc is leaves the game. Take its price in silver, at least 1 |
+| Rest 2 | Give back 2 exhaustion cards from your hand or discard pile |
 | Gain 1 | Take 1 silver |
 
-So each card in a tribe's deck can become three things: a friend you pay, a subject you force, or silver that is gone for good.
+A new card goes to your discard pile. **A new unit's disc goes to the region where you got it.** A new general has no disc.
 
-New cards go to your discard pile. A new general also puts a token in that region.
+## Generals
 
-**Exhaustion** cards fill your hand. Their bid is 0, and all they do is Rest 1, which gives back that card itself.
+**A general has an order that only they can give. Some fit what the person did. The rest of the card is Buy, Recruit, Rest, Gain or Pillage**, in any one region where you have a disc. [orders.md](cards/orders.md) lists all 25.
+
+Fighting units don't Buy or Recruit any more, so generals matter. That is every unit with Strength 3 or more, except the Onggirat Riders. The Tayichi'ut lose their only other action by this, so they get Shoot +0. Your khan's card stays Move 2, Attack +1, Buy 2, Rest 2.
 
 ## A fight
 
-- **Attacker:** Strength of the card you play + the number on the action + the Strength of the top card of your deck.
-- **Defender:** Strength of the khan or general attacked + the best of the top two cards of their deck. +1 in mountains or forest.
-- The attacker must be higher. Turned cards go to the discard pile.
-- Against a tribe (Force), the defender is the card you turned over + the next card of that deck, which then goes to the bottom. If you fail, the first card goes to the bottom too.
+- **Attacker:** Strength of the card + the number on the action + the top card of your deck.
+- **Defender:** Strength of the disc attacked + the better of the top two cards of their deck. +1 in mountains or forest.
+- The attacker must be higher. Turned cards go to the discard pile, and aren't lost.
+- Against a card you recruit, the defender is that card + the next one in its deck.
 
-**If the attacker wins:**
+**If the attacker wins against a unit, that disc and one card of that unit leave the game.** Take the card from the hand, else the discard pile, else the deck. After an Attack, you may move in if no enemy is left there.
 
-- The best card the defender turned goes home if it is a unit: shuffle it into the deck of the place where it is met.
-- A general is hurt. If already hurt, or if there is nowhere to go, the general is captured. The winner may pay the price and keep the card and the token, hurt. If not, the general goes home.
-- A khan loses a standard.
-- The loser moves to a free region beside, and the winner moves in.
+**If the attacker fails, nothing happens.**
 
-**If the attacker fails:** the unit card you played goes home. If you attacked with a general's own card, the general is hurt. A khan loses a standard, but never the last one.
+**The khan** can't be attacked while one of his units stands with him. If he is beaten, he loses a standard and moves to a region beside, if he can. This happens to him at most once a round.
 
-Each army fights once a round, as attacker or as defender. Forcing a tribe doesn't count.
+**Every third unit you lose costs a standard too.** Keep the lost cards in rows of three beside your standards.
 
-**When a khan's last standard falls in a fight,** the winner takes the loser's silver and most valuable unit. All other cards go home.
+## When a khan falls
 
-## The assembly
-
-At the end of round 9, and of each round after it, the khans count their followers. The one with the fewest generals loses a standard. On a tie, it is the one with the fewest cards. If that was the last standard, all their cards go home and their silver is lost.
-
-The last khan is proclaimed khan of khans, and part two begins.
+A khan without standards is out. **The winner takes all his silver and one of his generals. Everything else he had leaves the game.** The last khan is khan of khans. There is no assembly any more.
 
 ## How it plays
 
-This is an earlier simulation, before the special texts were built. The table in [implementation.md](implementation.md#balance) is newer.
+`python tools/try_discs.py 500 4` plays 500 games with simple bots. The orders count, but Alaqush's and Kökse'ü's are left out, and some others are simpler. Texts on units are left out. So these are rough numbers.
 
-`python tools/try_steppe.py 400 4` plays 400 games with simple bots. They follow the rules above, but ignore the special texts on the cards. So this tests the frame, not the cards.
+| Players | Games | Usual length | First khan out | Mongols win | Kereyit | Naiman | Merkit | Even |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 | 1000 | 15 rounds (11 to 21) | round 10 (6 to 16) | 48% | 54% | 16% | 15% | 33% |
+| 4 | 1000 | 17 rounds (13 to 23) | round 9 (6 to 13) | 26% | 35% | 21% | 17% | 25% |
 
-| Players | Games | Usual length | First khan out | Mongols win | Kereyit | Naiman | Merkit |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 3 | 450 | 12 rounds (10 to 14) | round 10 (7 to 11) | 22% | 49% | 32% | 29% |
-| 4 | 1050 | 13 rounds (11 to 15) | round 9 (6 to 11) | 20% | 31% | 27% | 22% |
+The ranges leave out the shortest and longest tenth of the games. In a game with 4 players, about 29 units are lost.
 
-The ranges leave out the shortest and longest tenth of the games. An even share is 33% with 3 players and 25% with 4. The Kereyit are too strong, above all with 3 players, and still need work. These bots play simply, so take the shares as a rough check.
+What we tried and left (150 or 200 games each, 4 players):
 
-With 4 players, the assembly takes about as many standards as fights do. If that feels wrong, it can start later.
+- **No assembly, and no price for lost units:** 70% of 40 test games weren't over after 40 rounds.
+- **The assembly from round 9, for the khan with the fewest discs:** 16 rounds, but it took five times as many standards as fights did, and the Naiman won 75%.
+- **A standard for every fourth or fifth lost unit:** 22 and 26 rounds.
 
-Earlier drafts that failed:
-
-- Without khans on the board, and with weaker defenders, the first player was out in round 2.
-- With stronger defenders but generals that could always be replaced, two out of three games didn't end within 80 rounds.
-- With standards but no assembly, a third of the games didn't end within 40 rounds.
+**Still wrong:** the Mongols and Kereyit are far too strong with 3 players. A lost unit costs the same whether it is strong or weak, so peoples with strong units gain. We balance this once the rules are agreed.
 
 ## What we made up
 
-- **Every number**, and all special texts.
-- **The khan as a token with three standards.** A white standard with nine tails was raised in 1206 (SH §202). That a khan has three, and loses them, is ours.
-- **Fights by turning cards**, with no dice.
-- **Hurt, captured, going home.** Conquered people were shared out among the winners (SH §185 to §187). Going back to their own land is ours.
-- **Force, Shoot, Rest and Gain.** Forcing people was asked for. How it works is ours.
-- **Pillaged cards leave the game.**
-- **The assembly** and its round. The great assembly is real (1206, SH §202), but no source has khans lose standing by counting generals.
-- **Which decks hold what.** Most people are in the region where a source puts them. How many copies there are, and which units each khan starts with, is ours. So is putting Naiman units at Bayidaraq, Tamir River and Uluq Taq.
-- **No entry** to the Jin Empire and Western Xia. So Alaqush's text about walls has no use until part two.
+- **Every number**, all orders, and all texts on units.
+- **Every third lost unit costs a standard.** It replaces the assembly.
+- **Units guard their khan.** Khans had bodyguards (SH §170), but this rule is ours.
+- **One standard a round** at most when the khan is beaten.
+- **Shoot**, now that a failed attack costs nothing.
+- **Fighting units don't buy or recruit.**
+- **The order in which a lost card is looked for:** hand, discard pile, deck.
+- **Buying off enemy units**, as Senggüm's order.
+
+## Texts on units that must change
+
+- **Uru'ut** saved themselves when an attack failed. Proposal: "+1 Strength when attacked, if another of your units stands with it", for "their battle array holds" (SH §170).
+- **Exhaustion** no longer moves Barchuq. His order does that now.
+- Same people no longer gives +1, because a unit doesn't follow a general any more.
 
 ## Open questions
 
-- What does a beaten khan's player do until part two? Waiting may take 3 to 6 rounds. They could already gather cards in China, as you once said officials do.
-- Is the assembly welcome? Without it, games drag on.
+- **What does a beaten khan's player do until part two?** With 4 players the first one is out about 8 rounds before the end.
+- Does "buying off units" mean buying cards from the tribes, or also bribing enemy units? We did the first for most generals, and the second only for Senggüm.
 - May khans make deals, trade or give silver?
