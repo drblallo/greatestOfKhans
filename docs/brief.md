@@ -18,3 +18,5 @@ Status: concept. No rules have been agreed yet. Nothing under `src/` belongs to 
 - **Carry-over**: what does the last khan bring from the steppe to the siege?
 - **Setup, information, one turn, chance, limits**: all open.
 - **Presentation**: open.
+
+Historical background and sources: [references.md](references.md).
