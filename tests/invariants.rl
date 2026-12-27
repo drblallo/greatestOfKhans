@@ -2,25 +2,35 @@ import game
 
 # Game-specific checks shared by every fuzz driver.
 fun check_state(Game g):
-    assert(g.lights.value >= 0 and g.lights.value <= 7, "Light count")
-    assert(g.is_done() == (g.lights.value == 0), "End condition")
-    let one : Count
-    assert(g.is_done() or can g.take(one), "Stuck game")
+    if g.acting == -1:
+        return
+    assert(g.is_done() == (g.round.value == TEST_ROUNDS), "End condition")
+    assert(g.acting >= 0 and g.acting < g.players.value, "Somebody's turn")
+    assert(g.is_done() or can g.rest(), "Stuck game")
+    let i = 0
+    while i != g.players.value:
+        assert(is_land(g.armies[i].value), "Armies stand on land")
+        let k = i + 1
+        while k != g.players.value:
+            assert(g.armies[i].value != g.armies[k].value, "One army in a hex")
+            k = k + 1
+        i = i + 1
 
 fun check_transition(Game before, Game after):
-    let taken = before.lights.value - after.lights.value
-    assert(taken == 1 or taken == 2, "Wrong number taken")
-    if after.is_done():
-        assert(after.player.value == before.player.value, "Winner changed")
-    else:
-        assert(after.player.value != before.player.value, "Turn did not pass")
+    if before.acting != -1:
+        let i = 0
+        while i != before.players.value:
+            let from = before.armies[i].value
+            let to = after.armies[i].value
+            assert(from == to or (i == before.acting and are_neighbours(from, to)), "Only the acting army moves, by one hex")
+            i = i + 1
     check_state(after)
 
-# Override this for a second starting position, e.g. after dealing the cards.
 fun after_setup() -> Game:
     let g = play()
-    let one : Count
-    g.take(one)
+    let players : BInt<3, 5>
+    players.value = 4
+    g.set_players_count(players)
     return g
 
 # Only the reporting pass retains the actions. Normal fuzzing skips the copies.

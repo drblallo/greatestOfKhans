@@ -1,32 +1,36 @@
 import training
 import bot
+import experiments
+import rng
 
-# Plays all games between two bots, with every kind of luck, and checks that they only make legal moves.
-fun check_move(Game g, AnyGameAction move):
-    assert(can apply(move, g), "A bot chose an illegal move")
-
-fun winner(Int expert, Int luck) -> Int:
-    let g = play()
-    let turn = luck
-    while !g.is_done():
-        let player = get_current_player(g)
-        let copy = g
-        let move : AnyGameAction
-        if player == expert:
-            move = bot_expert(copy, player, turn)
-        else:
-            move = bot_easy(copy, player, turn)
-        check_move(g, move)
-        apply(move, g)
-        turn = turn / 2
-    return g.player.value
-
+# Whole games of the wanderer. The same moves have to give the same game again.
 fun main() -> Int:
-    let luck = 0
-    while luck != 128:
-        # Seven lights are good for whoever starts and knows how.
-        assert(winner(0, luck) == 0, "The expert wins when it starts")
-        winner(1, luck)
-        winner(-1, luck)
-        luck = luck + 1
+    let game = 0
+    while game != 40:
+        let seed = game + 1
+        let rng = make_rng(seed)
+        let g = play()
+        let players : BInt<3, 5>
+        players.value = 3 + (game % 2)
+        g.set_players_count(players)
+        let start = g
+        let moves : Vector<AnyGameAction>
+        let marches = 0
+        while !g.is_done():
+            let copy = g
+            let move = bot_wanderer(copy, get_current_player(g), rng.randint(0, 1000))
+            assert(can apply(move, g), "A bot chose an illegal move")
+            if move is GameMarch:
+                marches = marches + 1
+            apply(move, g)
+            moves.append(move)
+        assert(moves.size() == players.value * 10, "Ten rounds")
+        for move in moves:
+            apply(move, start)
+        let i = 0
+        while i != 4:
+            assert(start.armies[i].value == g.armies[i].value, "Replay")
+            i = i + 1
+        assert(experiment_marches(g, moves).columns.size() == marches, "Every march counts")
+        game = game + 1
     return 0

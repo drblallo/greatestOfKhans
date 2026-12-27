@@ -15,7 +15,7 @@ Count by basis: @COUNTS@.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). The roads and the frame add three more: the *Yingzao Fashi* (1103), the *Embassy of 1125* and the *Journey to the West of Master Changchun* (1221). Links are in [the references](../references.md).
 
-The rows hold for all five styles, except where a row names version A or C or describes the look of *A Diplomatic Mission to the Jin*, which is version C.
+The rows hold for all five styles, except where a row names version A or C or describes the look of *A Diplomatic Mission to the Jin*, which is version C (`mist`). The game uses version A on silk.
 
 ## What we made up
 

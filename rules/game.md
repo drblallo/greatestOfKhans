@@ -1,20 +1,20 @@
-# Last Lantern
+# The greatest of Khans
 
-Seven lanterns hang over the harbour, and nobody wants to leave the last one to the other. Take one or two lights on your turn. Whoever takes the last light wins.
+About the year 1200, the warlords of the steppe compete to become khan of khans. The last one standing marches on Zhongdu, the capital of the Jin Empire, and the others defend it together.
+
+**This is only a test of the board.** The rules of the game are not written yet.
 
 ## Setup
 
-Hang seven lights. Two people play, and the first player begins.
+Three or four people play. Each has one army.
 
 ## Your turn
 
-1. Take one or two lights. With a single light left, you can only take that one.
-2. If lights are left, it is the other player's turn.
+Do one of these:
+
+- March: move your army to a hex beside it. It can't enter the sea or a hex with another army.
+- Rest: leave it where it is.
 
 ## End
 
-The game ends when the last light is taken. Whoever took it wins, so there are no ties.
-
-## Example
-
-Five lights are left. You take two, and three are left. Your rival takes one, you take the last two and win.
+The test ends after ten rounds. Nobody wins.

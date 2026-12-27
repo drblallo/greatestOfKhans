@@ -37,7 +37,18 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 
 ## The illustrated map
 
-`make_illustrated_map.py` draws `illustrated-map.svg`, using `make_map.py` for the same land, water, walls, borders and places. It is all vector, with no pictures and no fonts needed to view it. The painting follows *A Diplomatic Mission to the Jin*, a scroll painted under the Jin in about the late 1150s: long ridges with small trees along the crest, slanting strokes on the slopes, curling mist, drooping pines and warm silk.
+`make_illustrated_map.py` draws `illustrated-map.svg`, using `make_map.py` for the same land, water, walls, borders and places. It is all vector, with no pictures and no fonts needed to view it. The designer chose this version for the game: the painting follows *A Thousand Li of Rivers and Mountains* (1113), on old silk. The names and the key are free of texture.
+
+### The board
+
+`make_illustrated_map.py ../../build/map-data scroll silk hex` lays the hexes over it and writes two files:
+
+- `board.svg`: the same picture with 21 by 14 hexes, 145 km wide, with a corner at the top. `images/board.jpg` is made from it.
+- `hexes.csv`: what is in each hex. Ground, realm, place or people, and the directions of walls, roads and trails (0 east, then clockwise to 5 north-east). `tools/make_board.py` turns it into `src/board_data.rl`.
+
+No hexes lie under the key. `hexes.py` holds the rules for all this. They are made up, and listed in [sources.md](sources.md#hexes-of-the-board).
+
+### Where things come from
 
 **Where each thing comes from is in [sources.md](sources.md)**, for every name, position, symbol, colour and ornament. It is written from `sources.csv`. The script stops if something drawn has no row there, and the groups in the SVG carry the same key as `data-source`.
 
@@ -60,9 +71,9 @@ The same map in five styles. `sources.md` describes the chosen one. `styles.py` 
 
 | Style | File | After | How closely |
 | --- | --- | --- | --- |
-| C, `mist`, chosen for now | [illustrated-map.svg](illustrated-map.svg) | *A Diplomatic Mission to the Jin*, about the late 1150s | From a picture of the whole scroll |
+| C, `mist` | [candidates/mist.svg](candidates/mist.svg) | *A Diplomatic Mission to the Jin*, about the late 1150s | From a picture of the whole scroll |
 | A, `scroll` | [candidates/scroll.svg](candidates/scroll.svg) | *A Thousand Li of Rivers and Mountains*, 1113: tall summits, falling ranges, domes, knolls and pale far hills, each drawn anew, and low green banks | From a small picture |
-| A on old silk, `scroll silk` | [candidates/scroll-silk.svg](candidates/scroll-silk.svg) | The same map, with uneven silk threads, stains and worn paint. The key and the names are left clean | Invented, made from random noise |
+| A on old silk, `scroll silk`, **chosen for the game** | [illustrated-map.svg](illustrated-map.svg) | The same map, with uneven silk threads, stains and worn paint. The key and the names are left clean | Invented, made from random noise |
 | `ink` | [candidates/ink.svg](candidates/ink.svg) | *The Shu River*, 13th century | From detailed pictures |
 | `gold` | [candidates/gold.svg](candidates/gold.svg) | Sutras in gold and silver on indigo. Dated 12th century examples found so far are Japanese | From a Ming album in the Freer Gallery (F1917.132) with the same technique |
 | `stone` | [candidates/stone.svg](candidates/stone.svg) | Rubbings of the stone maps of 1136, *Hua yi tu* and *Yu ji tu*. Not a scroll | From descriptions. The squares are about 100 li (56 km), as on the *Yu ji tu* |

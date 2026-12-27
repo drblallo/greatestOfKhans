@@ -11,11 +11,11 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 - **guess**: our own estimate.
 - **invented**: made for the game.
 
-Count by basis: 84 checked, 10 measured, 8 seen, 3 general, 2 guess, 11 invented.
+Count by basis: 84 checked, 10 measured, 8 seen, 3 general, 4 guess, 12 invented.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). The roads and the frame add three more: the *Yingzao Fashi* (1103), the *Embassy of 1125* and the *Journey to the West of Master Changchun* (1221). Links are in [the references](../references.md).
 
-The rows hold for all five styles, except where a row names version A or C or describes the look of *A Diplomatic Mission to the Jin*, which is version C.
+The rows hold for all five styles, except where a row names version A or C or describes the look of *A Diplomatic Mission to the Jin*, which is version C (`mist`). The game uses version A on silk.
 
 ## What we made up
 
@@ -77,6 +77,9 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **A needle with 北東南西 (north, east, south, west):** The design of the dial. The needle comes from general knowledge, with no source checked.
 - **Lettering:** The choice of typefaces.
 - **"About the year 1200":** "About the year 1200". The events cover about thirty years.
+- **Hexes, 145 km wide:** The grid, and the size of a hex. A symbol counts where it is drawn, which can be off its true point.
+- **Ground and realm of a hex:** The limits: mountains where the drawn mountains cover over 30% of a hex, sea where it covers over 60%, desert where the middle is dry. Burqan Qaldun counts as mountain and the Black Forest as forest. Huanzhou's hex counts as Jin, although it lies outside the wall as measured.
+- **Walls, roads and trails between hexes:** Walls are moved to the nearest hex sides, so the thin area at the south-west end of the border wall is only roughly right. A road counts in a town's hex when it passes within 55 km of its symbol, and short corners are cut.
 
 **Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too. So are the grazing grounds on the Selengge (Secret History §219) and the camels of Western Xia (§249).
 
@@ -267,3 +270,11 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | On the map | Basis | Position | What it rests on | Doubts and choices |
 | --- | --- | --- | --- | --- |
 | "About the year 1200" | guess |  | The events run from the raid on the Merkit to 1211 | The map mixes about thirty years. The raid's date is not given in the Secret History |
+
+## Hexes of the board
+
+| On the map | Basis | Position | What it rests on | Doubts and choices |
+| --- | --- | --- | --- | --- |
+| Hexes, 145 km wide | invented |  | Made for the game | 21 columns by 14 rows, chosen so that no two marked places or peoples share a hex |
+| Ground and realm of a hex | guess |  | Read off this map by `hexes.py` | The middle of the hex decides the realm. The desert comes from the colouring, not from a survey |
+| Walls, roads and trails between hexes | guess |  | Read off this map by `hexes.py` | The grid is coarse, so a wall can lie up to half a hex from its line |

@@ -1,14 +1,23 @@
 # Implementation status
 
-The active game is a replaceable demonstration. No designer brief has been implemented yet.
+**Built:** the board. **Not built:** the game, because its rules are not agreed yet.
 
-| Last Lantern rule | Implementation | Evidence |
+| Part | Implementation | Evidence |
 | --- | --- | --- |
-| Start with seven lights and player 0 | `src/game.rl` | `tests/rules.rl` checks the opening |
-| Take one or two without overspending | `Count` and the `take` condition | Rules and click tests reject two at one |
-| Alternate players until zero | `play` | Both possible winners tested |
-| Bots only make legal moves, and `expert` wins when it starts | `src/bot.rl` | `tests/bots.rl` plays 384 games |
-| Experiments count the right things | `src/experiments.rl` | `tests/experiments.rl` checks one known game |
-| Winner keeps the turn at zero | `src/training.rl` reads `player` | `tests/scoring.rl` verifies rewards for each winner |
+| 294 hexes, 258 of them land, with ground, realm, names, walls, roads and trails | `src/board.rl`, and `src/board_data.rl` made by `tools/make_board.py` | `tests/rules.rl` checks that neighbours, walls and roads agree from both sides, and that all land is connected |
+| Placeholder: 3 or 4 warlords with one army each | `src/game.rl` | `tests/rules.rl`, `tests/scoring.rl`, `tests/bots.rl` (40 whole games) and the fuzzers |
+| The map with armies to click | `src/ui.rl` | `tests/clicks.py` plays a whole game |
 
-When the brief changes, replace the rows with the new rule, its code and a test. Record incomplete cases, the last verification commands, observed failures and any checkpoint’s rules revision. Put unresolved design questions in [decisions.md](decisions.md).
+## Placeholders, not rules
+
+These only exist to try the board. The designer has not asked for them.
+
+- Warlords start at the Mongols, Kereyit, Naiman and Merkit.
+- An army moves one hex or rests. Mountains, desert, walls and roads change nothing.
+- An army can go anywhere on land, also into the Jin Empire, Western Xia and Koryo.
+- Two armies can't share a hex.
+- It ends after ten rounds, and nobody wins.
+
+## Checks
+
+The browser version was not built here, because Emscripten is not installed. The fuzzers need `libclang-rt-18-dev`.

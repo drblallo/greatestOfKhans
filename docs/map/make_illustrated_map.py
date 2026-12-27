@@ -33,10 +33,12 @@ from skimage.graph import route_through_array
 from shapely.prepared import prep
 import contourpy
 import make_map as M
+import hexes
 from styles import STYLES, recolour
 
-NAME = sys.argv[2] if len(sys.argv) > 2 else "mist"
-TEXTURE = sys.argv[3] if len(sys.argv) > 3 else "plain"       # "silk" lays the look of old silk over the whole picture
+NAME = sys.argv[2] if len(sys.argv) > 2 else "scroll"
+TEXTURE = sys.argv[3] if len(sys.argv) > 3 else "plain" if len(sys.argv) > 2 else "silk"       # "silk" lays the look of old silk over the whole picture
+HEX = "hex" in sys.argv[4:]                # lay the hexes of the board over the picture, and write hexes.csv
 STYLE = STYLES[NAME]
 LOOK = "ridges" if STYLE.get("ridges") else "crags" if STYLE.get("crags") else "peaks"   # how the mountains are drawn
 hide = lambda c: "%" + c.lstrip("#")       # a colour that is already final, which recolour leaves alone
@@ -966,7 +968,18 @@ if TEXTURE == "silk":
         text += out[i:j + 1]; i = j + 1
     a = rest.index('<g id="key">'); b = next(k for k in range(a, len(rest)) if rest[k].startswith('<g id="frame"')) - 1
     assert rest[b] == "</g></g>"; key = ['<g clip-path="url(#window)">', *rest[a:b], "</g></g>"]; rest[a:b + 1] = ["</g>"]
-    on(rest); silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4)); out.extend(key); add('<g id="lettering">'); add("\n".join(text)); add("</g>")
+    on(rest); silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4))
+    if HEX:                              # over the painting, but under the names and the key
+        kinds_of = {name: "town" if sym == "city" else sym for name, _, sym, *_ in PLACES}; icons = {}
+        for k, g in labels:
+            if k.startswith("icon "): icons.setdefault(k[5:], []).append(g)
+        icons = [(k, kinds_of.get(k, "people"), *unary_union(g).centroid.coords[0]) for k, g in icons.items()]
+        korea = box(*to_map(124.4, 39.9), W, H)
+        cells, left, top = hexes.survey(WINDOW, sea, card, [box(x - w / 2, y - h, x + w / 2, y) for x, y, w, h in placed], lambda x, y: grid(dry, x, y),
+                                        realm_jin, Polygon(pts(xia)).buffer(0), korea.difference(realm_jin), wall, [L["outer"], *lines(L["north"])], list(zip(kinds, ways)), icons, lonlat)
+        hexes.save(cells, os.path.join(M.HERE, "hexes.csv")); d = hexes.lines(cells, left, top); add('<g id="hexes" stroke-linecap="round">')
+        path(d, "none", "#f3e0ae", 6.5, 'opacity=".34"'); path(d, "none", "#241c14", 2.8, 'opacity=".78"'); add("</g>")
+    out.extend(key); add('<g id="lettering">'); add("\n".join(text)); add("</g>")
 add("</svg>")
 LATER["@SHADOWS@"] = shadow_layer([unary_union(SHADOWS).difference(sea).intersection(WINDOW)]) if SHADOWS else ""
 svg = "\n".join(out)
@@ -974,12 +987,12 @@ for k, v in LATER.items(): svg = svg.replace(k, v)
 svg = svg.replace("@GLYPHS@", "".join(f'<path id="{i}" d="{d}"/>' for i, d in GLYPHS.values()))
 svg = recolour(svg, NAME)
 for k in ("land-relief land-coast land-yellow-river land-lakes wall-line wall-form realm-jin realm-western-xia symbol-ger symbol-forest-tent symbol-cart symbol-banner symbol-white-standard symbol-swords symbol-capital symbol-city symbol-pass "
-          "symbol-lake scenery-trees scenery-pines scenery-grass scenery-dunes scenery-camps style-mountains style-crags style-banks style-borders style-shadows style-mist style-silk style-colours style-frame style-seals style-directions style-letters title").split(): source(k)
+          "symbol-lake scenery-trees scenery-pines scenery-grass scenery-dunes scenery-camps style-mountains style-crags style-banks style-borders style-shadows style-mist style-silk style-colours style-frame style-seals style-directions style-letters title hexes-grid hexes-ground hexes-lines").split(): source(k)
 if USED != set(SOURCES): sys.exit(f"sources.csv: no row for {sorted(USED - set(SOURCES))}, nothing drawn for {sorted(set(SOURCES) - USED)}")
 loose = [i for i, q in SOURCES.items() if (q["basis"] in ("guess", "invented") or q["position"] == "guess") and not q["made_up"] and i not in ("land-yellow-river",)]
 if loose: sys.exit(f"sources.csv: say what is made up for {loose}")
-if NAME == "mist" and TEXTURE == "plain":
-    GROUPS = [("place", "Places"), ("people", "Peoples"), ("state", "States"), ("water", "Waters"), ("range", "Mountains and desert"), ("land", "The land"), ("wall", "Walls"), ("realm", "Borders"), ("road", "Roads"), ("symbol", "Symbols"), ("herd", "Pastures"), ("scenery", "Scenery"), ("style", "Style"), ("title", "Title")]
+if NAME == "scroll" and TEXTURE == "silk" and not HEX:
+    GROUPS = [("place", "Places"), ("people", "Peoples"), ("state", "States"), ("water", "Waters"), ("range", "Mountains and desert"), ("land", "The land"), ("wall", "Walls"), ("realm", "Borders"), ("road", "Roads"), ("symbol", "Symbols"), ("herd", "Pastures"), ("scenery", "Scenery"), ("style", "Style"), ("title", "Title"), ("hexes", "Hexes of the board")]
     with open(os.path.join(M.HERE, "sources_intro.md"), encoding="utf-8") as f: md = f.read()
     count = {b: sum(q["basis"] == b for q in SOURCES.values()) for b in ("checked", "measured", "seen", "general", "guess", "invented")}
     md = md.replace("@COUNTS@", ", ".join(f"{v} {b}" for b, v in count.items()))
@@ -989,8 +1002,8 @@ if NAME == "mist" and TEXTURE == "plain":
         md += "".join(f"| {q['shown']} | {q['basis']} | {q['position']} | {q['source']} | {q['doubt']} |\n" for i, q in SOURCES.items() if i.split("-")[0] == g)
     with open(os.path.join(M.HERE, "sources.md"), "w", encoding="utf-8") as f: f.write(md)
     print("sources:", count)
-name = "illustrated-map.svg" if NAME == "mist" else f"candidates/{NAME}.svg"
-if TEXTURE != "plain": name = f"candidates/{NAME}-{TEXTURE}.svg"
+MAIN = NAME == "scroll" and TEXTURE == "silk"
+name = "board.svg" if HEX else "illustrated-map.svg" if MAIN else f"candidates/{NAME}.svg" if TEXTURE == "plain" else f"candidates/{NAME}-{TEXTURE}.svg"
 os.makedirs(os.path.join(M.HERE, "candidates"), exist_ok=True)
 with open(os.path.join(M.HERE, name), "w") as f: f.write(svg)
 print(name, len(svg) // 1024, "KB", W, "x", H)

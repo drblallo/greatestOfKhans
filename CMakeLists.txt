@@ -16,11 +16,11 @@ rlc(game SHARED INPUT src/game.rl OUTPUT libgame.so INCLUDES src)
 add_custom_target(simulation ALL DEPENDS game)
 
 # The website has its own copy of the types in tools/site.
-foreach(name IN ITEMS rules scoring drivers bots experiments)
+foreach(name IN ITEMS rules scoring drivers bots)
   rlc_add_test(${name} INPUT tests/${name}.rl INCLUDES src tests tools/site)
 endforeach()
-add_custom_target(check COMMAND "${CMAKE_CTEST_COMMAND}" -R "^(rules|bots|experiments)$" --output-on-failure
-  DEPENDS rules bots experiments USES_TERMINAL VERBATIM)
+add_custom_target(check COMMAND "${CMAKE_CTEST_COMMAND}" -R "^(rules|bots|scoring)$" --output-on-failure
+  DEPENDS rules bots scoring USES_TERMINAL VERBATIM)
 add_custom_target(check-scores COMMAND "${CMAKE_CTEST_COMMAND}" -R "^scoring$" --output-on-failure
   DEPENDS scoring USES_TERMINAL)
 
@@ -49,7 +49,7 @@ rlc_add_pygame(desk INPUT tools/desk.rl INCLUDES src)
 set(show ${tools} rlc-pygame desk-pygame/wrapper.py --ui desk-pygame/ui.py
   --assets "${CMAKE_CURRENT_SOURCE_DIR}/images" --move-every 0)
 add_custom_target(play COMMAND ${show} DEPENDS desk-files USES_TERMINAL VERBATIM)
-set(BOT expert CACHE STRING "The bot that play-bot plays against")
+set(BOT wanderer CACHE STRING "The bot that play-bot plays against")
 add_custom_target(play-bot COMMAND ${show} --player "1=rl:bot_${BOT}" DEPENDS desk-files USES_TERMINAL VERBATIM)
 add_custom_target(preview
   COMMAND ${CMAKE_COMMAND} -E env SDL_VIDEODRIVER=dummy ${show} --frames 2

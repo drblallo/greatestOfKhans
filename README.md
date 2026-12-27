@@ -18,6 +18,8 @@ For a revision, try “Let players spend their last two coins to move again. Upd
 
 ## Try the starter
 
+> The game in `src/` is now the board of *The greatest of Khans*. The notes below about Last Lantern describe the starter that it replaced.
+
 **Last Lantern** is a two-player game you can run before writing a brief. Start with seven lights. Take one or two on each turn. Whoever takes the last light wins. Both players use the same screen. Close the window and run again for a rematch.
 
 ![Last Lantern with seven hanging lights and buttons for taking one or two](docs/last-lantern.png)
@@ -62,7 +64,7 @@ Run these commands yourself or ask the agent to run them in order. Each target r
 | `cmake --build build --target preview` | Render the opening screen without a desktop. |
 | `cmake --build build --target clicks` | Click generated controls and check the actual game state. |
 | `cmake --build build --target play` | Open the game for human players. |
-| `cmake --build build --target play-bot` | Play against the expert bot. |
+| `cmake --build build --target play-bot` | Play against the bot. |
 | `cmake --build build --target zip` | Pack the game for the website into `build/game.zip`. |
 | `cmake --build build --target check-scores` | Check player IDs and rewards for both winners before training. |
 | `cmake --build build --target train` | Train a player for 8,192 decisions. This replaces `build/agent.pt`. |
@@ -116,9 +118,9 @@ The website compiles the game, plays test games to find crashes and then lets pe
 | [src/game.rl](src/game.rl) | The rules. Required | `@classes` and `act play() -> Game` |
 | [src/training.rl](src/training.rl) | Whose turn it is and who won. Required | `get_num_players`, `get_current_player` and `score` |
 | [src/ui.rl](src/ui.rl) | How it looks. Without it, players see plain fields and buttons | Pictures, a computed line of text and buttons |
-| [src/bot.rl](src/bot.rl) | Computer players that people can choose for any seat | `bot_easy` and `bot_expert` |
+| [src/bot.rl](src/bot.rl) | Computer players that people can choose for any seat | `bot_wanderer` |
 | [src/experiments.rl](src/experiments.rl) | Questions that thousands of test games answer | One for each of the first four charts, and `configure_fewer_lights`, another start for test games |
-| [rules/game.md](rules/game.md), and PDFs in `rules/` | “How to play”. The first paragraph introduces the game in lists | The rules of Last Lantern |
+| [rules/game.md](rules/game.md), and PDFs in `rules/` | “How to play”. The first paragraph introduces the game in lists | A note that the rules are not written yet |
 | `images/` | PNG, JPEG and WebP pictures for `ui.rl` | The string and the lights |
 | `images/cover.png` | The picture in lists of games, 4:3 and at most 1 MB | A lit string |
 | Other `.rl` files in `src/` and `tests/` | Modules and tests. Kept with the code | |
