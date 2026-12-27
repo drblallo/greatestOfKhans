@@ -8,8 +8,12 @@ rugged country. Trees, grass, dunes, clouds, camps and horses are decoration.
 
 The style "mist" is illustrated-map.svg; the others go to the folder candidates.
 
-Everything drawn must have a row in sources.csv that says what it rests on. The script stops if
-one is missing or left over, and writes the table for reading to sources.md.
+Where things come from is kept in sources.csv, not in comments here. Everything drawn must have a
+row there: what it rests on, the passage, the doubts, and what is made up. The script stops if a row
+is missing or left over, or if a guess does not say what is made up. It writes the table for reading
+to sources.md. Places, peoples, states, waters, ranges, roads and herds are checked as they are
+drawn. The rows for style, scenery and symbols are named in a list near the end: add to it by hand
+when you draw something new. What the texts say is in ../references.md.
 
 One unit is one kilometre. Each place is a group with an id (place-zhongdu) and data-lon,
 data-lat, so that a program can find it.
@@ -133,6 +137,13 @@ def letters(s, x, y, fp, size, fill, anchor="middle", rot=0, bend=0, track=0, ha
     return unary_union(areas).convex_hull
 
 # ---------------------------------------------------------------- things to draw
+SUN = (.85, .4)                         # the light comes from the upper left: a shadow runs this far right and down for each unit of height
+def cast(outline, base=0, op=.34):
+    """The shadow on the ground of something with this outline, which starts and ends at its foot."""
+    if not STYLE.get("speckle"): path(d_line([(x + (base - y) * SUN[0], base + (base - y) * SUN[1]) for x, y in outline], True), "#3a2a12", extra=f'opacity="{op}"')
+def shade(d, op=.3):
+    """A side that the light does not reach."""
+    path(d, "#3a2a12", extra=f'opacity="{op}"')
 def lobe(cx, base, w, h, tone, folds=5):
     """One rounded, folded peak: mineral colour above, ochre and then bare silk at the foot."""
     lean, (k0, k1), sharp = R(-.16, .16), (R(-.62, -.34), R(.3, .6)), R(1.55, 1.95)
@@ -166,10 +177,10 @@ def ridge(cx, base, w, h, tone, tops, wash=1):
     path(d_smooth(crest) + "Z", f"url(#m{tone})", extra=f'opacity="{wash}"')
     if wash < 1: path(d_smooth(ink), "none", MLINE, .5, 'opacity=".3"'); return
     for u0, k, wd in tops:                 # the spur below each summit, with its shaded side
-        u, v, sg = u0, F(u0), random.choice((1, -1)); spur = [(cx + w * u, base - h * v)]
+        u, v, sg = u0, F(u0), 1; spur = [(cx + w * u, base - h * v)]
         for q in range(6): u += sg * R(.012, .05) * (1 if q % 3 else -.8); v -= k * R(.1, .15); spur.append((cx + w * u, base - h * max(v, 0)))
         edge = [(cx + w * q, base - h * F(q) * .99) for q in np.linspace(u0 + sg * wd * .8, u0, 6)]
-        path(d_smooth(edge) + "L" + d_smooth(spur)[1:] + "Z", MLINE, extra='opacity=".13"')
+        path(d_smooth(edge) + "L" + d_smooth(spur)[1:] + "Z", MLINE, extra='opacity=".2"')
         path(d_smooth(spur), "none", MLINE, .75, 'opacity=".6"')
         path("".join(f"M{n(a + R(-1, 1))} {n(b + R(-1, 1))}h.1" for a, b in spur[1:4] for _ in range(2)), "none", "#1c2b1e", 1.7, 'opacity=".6"')
     strokes = ""
@@ -224,7 +235,9 @@ def hill(cx, base, w, h, tone, tops, folds=3, line=.9, rough=.02):
     for u0, k, wl, wr, p in tops: f = np.maximum(f, k * np.exp(-(np.abs(us - u0) / np.where(us < u0, wl, wr)) ** p))
     f = gaussian_filter(f, 1.1) + gaussian_filter(np.array([R(-1, 1) for _ in us]), 1.3) * rough * 3; f = np.maximum(f, 0) * np.clip((1 - np.abs(us)) * 5, 0, 1); f /= f.max()
     F = lambda u: float(np.interp(u, us, f)); at = lambda u, v: (cx + w * u, base - h * v)
-    crest = [at(u, v) for u, v in zip(us, f)]; path(d_smooth(crest[::2]) + "Z", f"url(#m{tone})")
+    crest = [at(u, v) for u, v in zip(us, f)]
+    if line: cast(crest[::2], base, .3)
+    path(d_smooth(crest[::2]) + "Z", f"url(#m{tone})")
     if not line: return crest
     for u0, k, wl, wr, p in tops:          # folds run down from each summit, longer on its gentle side
         for sg, reach in ((-1, wl), (1, wr)):
@@ -233,9 +246,9 @@ def hill(cx, base, w, h, tone, tops, folds=3, line=.9, rough=.02):
                 far = reach * 1.15 * (q + R(.25, .75)) / m; t1 = R(.55, .95); p_ = [(u0 + sg * far * t ** R(.6, .75), F(u0) * (1 - R(.05, .09)) - F(u0) * t * R(.66, .8)) for t in np.linspace(.06, t1, 6)]
                 p_ = [at(u, v) for u, v in p_ if .04 < v < F(u) * .95 and abs(u) < .95]
                 if len(p_) > 2: path(d_smooth(p_), "none", MLINE, R(.35, .8), f'opacity="{R(.28, .55):.2f}"')
-    u0, k, wl, wr, p = tops[0]; sg = 1 if wl > wr else -1      # the steep side is dark
+    u0, k, wl, wr, p = tops[0]; sg, wl, wr = 1, wr, wr           # the side away from the light is dark
     side = [at(u, F(u)) for u in np.linspace(u0, u0 + sg * min(wl, wr) * 1.1, 8)]
-    path(d_smooth(side) + "L" + d_smooth([at(u0 + sg * min(wl, wr) * a, F(u0) * v) for a, v in ((.8, .25), (.45, .45), (.2, .72), (0, 1))])[1:] + "Z", MLINE, extra='opacity=".15"')
+    path(d_smooth(side) + "L" + d_smooth([at(u0 + sg * min(wl, wr) * a, F(u0) * v) for a, v in ((.8, .25), (.45, .45), (.2, .72), (0, 1))])[1:] + "Z", MLINE, extra='opacity=".32"')
     ink = [c for c, u, v in zip(crest, us, f) if v > .07]; path(d_smooth(ink), "none", MLINE, line, 'opacity=".85"')
     return crest
 def wood(crest, many=1):
@@ -299,7 +312,7 @@ def brush_tree(x, y, s):
     path(f"M{n(x)} {n(y)}l{n(R(-.8, .8))} {n(-6 * s)}", "none", "#33261a", .7)
     d = "".join(f"M{n(x + R(-3, 3) * s)} {n(y - R(4.5, 10) * s)}h.1" for _ in range(6))
     path(d, "none", random.choice(("#26402f", "#33513a", "#2b4a45")), 3 * s, 'opacity=".85"')
-KINDS = {"L": 7, "M": 7, "S": 6}
+KINDS = {"L": 11, "M": 10, "S": 8} if LOOK == "ridges" else {"L": 7, "M": 7, "S": 6}
 def mountain_symbols():
     if LOOK == "crags": return            # there every mountain is drawn where it stands
     for tone in "bgo":
@@ -312,7 +325,9 @@ def use(k, x, y, s=1, flip=False, extra=""):
 
 def ger_symbol(k, band):
     add(f'<g id="{k}" stroke="{INK}" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">')
+    cast([(-20, 1), (-19, -14), (-4, -26), (4, -26), (19, -14), (20, 1)], 1)
     path("M-20 0C-20.500 -7 -20 -11 -19 -14C-12 -20 -7 -23.500 -4 -25L4 -25C7 -23.500 12 -20 19 -14C20 -11 20.500 -7 20 0C12 2.500 -12 2.500 -20 0Z", "#efe3c4", INK, 0.93)
+    shade("M8 1.500C9 -5 10 -10 10 -12L5 -25C8 -23 13 -19 19 -14C20 -11 20.500 -7 20 0C17 1.200 12 1.500 8 1.500Z", .24)
     path("M-19 -14C-10 -11.500 10 -11.500 19 -14L18.500 -10.500C9 -8 -9 -8 -18.500 -10.500Z", band, "none")
     path("M-19 -14C-10 -11.500 10 -11.500 19 -14M-12 -19L-15 -13M12 -19L15 -13M-5 -24L-7 -12.500M5 -24L7 -12.500M-20 -5C-14 -3.500 -10 -3 -6 -3M20 -5C14 -3.500 10 -3 6 -3", "none", INK, 0.50, 'opacity=".6"')
     path("M-5 1.700L-4.300 -9.500H4.300L5 1.700Z", "#dcc89c", INK, 0.68); path("M-3 1.200L-2.700 -7.500H2.700L3 1.200", "none", CINNABAR, .9)
@@ -332,7 +347,7 @@ def rampart(x0, x1, y, h, col="#bfa273"):
 def symbols():
     ger_symbol("ger", AZURE); ger_symbol("ger2", MALACHITE); ger_symbol("ger3", "#b27a2c")
     add('<g id="tipi">')       # the birch-bark tents of the forest peoples
-    path("M-15 0L-1 -31L1 -31L15 0C7 3 -7 3 -15 0Z", "#dcc89c", INK, 0.93); path("M-4 -34L6 -22M4 -34L-6 -22M0 -36V-26", "none", INK, 0.81)
+    cast([(-15, 1), (-1, -33), (1, -33), (15, 1)], 1); path("M-15 0L-1 -31L1 -31L15 0C7 3 -7 3 -15 0Z", "#dcc89c", INK, 0.93); shade("M1 -31L15 0C12 1.500 9 2 6 2.200Z", .2); path("M-4 -34L6 -22M4 -34L-6 -22M0 -36V-26", "none", INK, 0.81)
     path("M-4 1.800L0 -14L4 1.800Z", "#5b4327", INK, 0.62); path("M-11 -8L-4 -10M11 -8L4 -10M-7 -17L-2 -19M7 -17L2 -19", "none", INK, 0.50, 'opacity=".6"'); add("</g>")
     for k in "01":
         add(f'<g id="pine{k}" stroke-linecap="round">')
@@ -359,19 +374,20 @@ def symbols():
     for i in range(9):
         a = (i - 4) / 4; path(f"M{n(a*11)} -57C{n(a*17)} -48 {n(a*16)} -40 {n(a*19)} {n(-30+abs(a)*5)}", "none", INK, 2.85, 'stroke-linecap="round"'); path(f"M{n(a*11)} -57C{n(a*17)} -48 {n(a*16)} -40 {n(a*19)} {n(-30+abs(a)*5)}", "none", "#f3ead2", 2.8, 'stroke-linecap="round"')
     add(f'<ellipse cx="0" cy="-58" rx="13" ry="4" fill="{GOLD}" stroke="{INK}" stroke-width=".8"/></g>')
-    add('<g id="capital">'); rampart(-46, 46, 0, 19)
+    add('<g id="capital">'); cast([(-49, 0), (-49, -30), (-54, -33), (-40, -41), (-26, -33), (-31, -19), (-22, -19), (-32, -38), (-15, -47), (-13, -55), (-22, -60), (-10, -70), (10, -70), (22, -60), (13, -55), (15, -47), (32, -38), (22, -19), (31, -19), (26, -33), (40, -41), (54, -33), (49, -30), (49, 0)]); rampart(-46, 46, 0, 19)
     for x in (-40, 40): rampart(x - 9, x + 9, 0, 26); roof(x, -28, 22, 11, MALACHITE)
     path("M-22 -19V-34H22V-19Z", "#b0402b", INK, 0.87); path("M-13 -19V-34M-4.500 -19V-34M4.500 -19V-34M13 -19V-34", "none", INK, 0.62)
     roof(0, -33, 54, 14, "#b5873a"); path("M-13 -47V-56H13V-47Z", "#b0402b", INK, 0.81); path("M-5 -47V-56M5 -47V-56", "none", INK, 0.62); roof(0, -55, 36, 14, "#b5873a")
+    shade("M11 -33H22V-19H11ZM6 -56H13V-47H6ZM43 -26H49V0H43ZM22 -19H31V0H22ZM-31 -19H-26V0H-31Z", .26); shade("M-22 -33H22V-29H-22ZM-13 -56H13V-53H-13ZM-49 -26H-31V-23H-49ZM31 -26H49V-23H31Z", .3)     # sides, and under the eaves
     path("M-7 0V-9C-7 -14 7 -14 7 -9V0Z", INK); add("</g>")
-    add('<g id="city">'); rampart(-25, 25, 0, 14); path("M-12 -14V-23H12V-14Z", "#b0402b", INK, 0.74); path("M-4 -14V-23M4 -14V-23", "none", INK, 0.56); roof(0, -22, 32, 13, "#4d6f78"); path("M-5 0V-6C-5 -10 5 -10 5 -6V0Z", INK); add("</g>")
+    add('<g id="city">'); cast([(-25, 0), (-25, -17), (-12, -17), (-20, -27), (-9, -36), (9, -36), (20, -27), (12, -17), (25, -17), (25, 0)]); rampart(-25, 25, 0, 14); path("M-12 -14V-23H12V-14Z", "#b0402b", INK, 0.74); path("M-4 -14V-23M4 -14V-23", "none", INK, 0.56); shade("M6 -23H12V-14H6ZM17 -14H25V0H17Z", .26); shade("M-12 -23H12V-20H-12Z", .3); roof(0, -22, 32, 13, "#4d6f78"); path("M-5 0V-6C-5 -10 5 -10 5 -6V0Z", INK); add("</g>")
     add('<g id="pass" stroke-linecap="round">')
     if STYLE.get("ridges"): ridge(-30, 0, 28, 37, "0", [(.1, 1, .36), (-.45, .6, .26)]); ridge(31, 0, 28, 40, "0", [(-.1, 1, .36), (.45, .6, .26)])
     elif LOOK == "crags":
         hill(-28, 0, 25, 37, "0", [(.1, 1, .4, .45, 2)]); hill(29, 0, 25, 42, "0", [(-.1, 1, .45, .4, 2)]); hill(-38, 3, 16, 17, "1", [(0, 1, .55, .55, 2.3)], 2); hill(41, 3, 16, 18, "1", [(0, 1, .55, .55, 2.3)], 2)
     else:
       for q in ((-26, 0, 17, 36, 0), (27, 0, 17, 40, 0), (-36, 2, 11, 17, 1), (38, 2, 11, 18, 1)): lobe(*q, 4)
-    rampart(-14, 14, 0, 17); roof(0, -19, 24, 11, "#4d6f78"); path("M-5 0V-8C-5 -12 5 -12 5 -8V0Z", INK); add("</g>")
+    cast([(-14, 0), (-16, -24), (-6, -31), (6, -31), (16, -24), (14, 0)]); rampart(-14, 14, 0, 17); shade("M8 -17H14V0H8Z", .26); shade("M-14 -18H14V-14.500H-14Z", .28); roof(0, -19, 24, 11, "#4d6f78"); path("M-5 0V-8C-5 -12 5 -12 5 -8V0Z", INK); add("</g>")
     add('<g id="battle">')     # crossed sabres
     for f in (1, -1):
         add(f'<g transform="scale({f} 1)">'); path("M-15 -2C-4 -8 9 -19 14 -35C17 -20 5 -5 -11 2Z", "#f3ead2", INK, 0.93); path("M-17 -7L-8 4", "none", GOLD, 3.4, 'stroke-linecap="round"'); path("M-13 -1L-20 5", "none", CINNABAR, 4, 'stroke-linecap="round"'); add("</g>")
@@ -381,7 +397,7 @@ def symbols():
     for i in range(7): a = (i - 3) / 3; path(f"M{n(a*10)} -57C{n(a*16)} -48 {n(a*13)} -40 {n(a*16)} {n(-29+abs(a)*6)}", "none", "#2f2620", 3.1, 'stroke-linecap="round"')
     add(f'<ellipse cx="0" cy="-58" rx="12" ry="3.800" fill="{CINNABAR}" stroke="{INK}" stroke-width=".8"/></g>')
     add('<g id="cart" stroke-linejoin="round" stroke-linecap="round">')   # a cart with a cover of black felt
-    path("M20 -9L38 -5M18 -13H-22", "none", "#5b4327", 2.2); path("M-22 -13C-25 -34 21 -34 18 -13Z", "#2f2620", INK, .9)
+    cast([(-22, 0), (-24, -22), (-10, -29), (8, -29), (19, -20), (18, 0)]); path("M20 -9L38 -5M18 -13H-22", "none", "#5b4327", 2.2); path("M-22 -13C-25 -34 21 -34 18 -13Z", "#2f2620", INK, .9)
     path("M-11 -14C-13 -21 -12 -26 -9 -28.500M4 -14C5 -21 5 -26 3 -28.500", "none", "#b9a98a", .8, 'opacity=".7"')
     for x in (-11, 8): add(f'<circle cx="{x}" cy="-8" r="8.500" fill="none" stroke="{INK}" stroke-width="2"/>'); path("".join(f"M{x} -8l{n(8*math.cos(a))} {n(8*math.sin(a))}" for a in np.arange(8) * math.pi / 4), "none", INK, .7)
     add("</g>")
@@ -398,7 +414,7 @@ def symbols():
     for k in range(12): brush_tree(R(-52, 52), R(2, 6), R(.8, 1.1))
     add("</g>")
     add('<g id="lake">'); add(f'<ellipse cx="0" cy="-9" rx="25" ry="10" fill="#54807c" stroke="{INK}" stroke-width="1"/>'); path("M-15 -11q4 -3 8 0t8 0M-4 -6q4 -3 8 0t8 0", "none", "#dcebe4", 1.3, 'stroke-linecap="round"'); path("M-24 -13C-25 -19 -27 -21 -28 -23M-21 -14C-21 -20 -22 -23 -22 -27M23 -13C24 -19 26 -21 28 -24", "none", "#4c6b35", 1.6, 'stroke-linecap="round"'); add("</g>")
-    add('<g id="tower">'); path("M-5.500 3L-4.500 -9H4.500L5.500 3Z", "#bfa273", INK, 0.74); path("M-7 -9H7V-12.500H4V-10.500H2V-12.500H-2V-10.500H-4V-12.500H-7Z", "#bfa273", INK, 0.68); path("M-1.500 -2V-5H1.500V-2Z", INK); add("</g>")
+    add('<g id="tower">'); cast([(-5.500, 3), (-7, -12), (7, -12), (5.500, 3)], 3, .4); path("M-5.500 3L-4.500 -9H4.500L5.500 3Z", "#bfa273", INK, 0.74); path("M-7 -9H7V-12.500H4V-10.500H2V-12.500H-2V-10.500H-4V-12.500H-7Z", "#bfa273", INK, 0.68); shade("M2 -9H4.500L5.500 3H2.500Z", .28); path("M-1.500 -2V-5H1.500V-2Z", INK); add("</g>")
 
 def mist(x, y, w, h, op):
     op = round(min(op * STYLE["mist"], 1), 2); h *= max(STYLE["mist"], 1) ** .6
@@ -581,7 +597,7 @@ def rampart_line(g, wide, ruin=False):
         i = random.randrange(1, len(p) - 1); x, y = (up if random.random() < .6 else low)[i]; path(f"M{n(x-2)} {n(y+1)}l-1.500 -5M{n(x)} {n(y+1)}l.3 -6.500M{n(x+2)} {n(y+1)}l2 -4.500", "none", "#5b6433", .9)
 def stub(x, y, s=1):
     """A small old beacon mound."""
-    add(f'<g transform="translate({n(x)} {n(y)}) scale({s})">'); path("M-8 3C-6 0 -5 -6 -4 -8L-1.500 -8.700L1 -7.600L4 -8C5 -5 6 0 8 3C4 5 -4 5 -8 3Z", "#cdb083", INK, .9); path("M1.500 -7.600L4 -8C5 -5 6 0 8 3C6 4.500 3 4.500 2 4Z", "#8a5a28", extra='opacity=".4"'); add("</g>")
+    add(f'<g transform="translate({n(x)} {n(y)}) scale({s})">'); cast([(-8, 3), (-4, -9), (4, -9), (8, 3)], 3, .36); path("M-8 3C-6 0 -5 -6 -4 -8L-1.500 -8.700L1 -7.600L4 -8C5 -5 6 0 8 3C4 5 -4 5 -8 3Z", "#cdb083", INK, .9); path("M1.500 -7.600L4 -8C5 -5 6 0 8 3C6 4.500 3 4.500 2 4Z", "#8a5a28", extra='opacity=".4"'); add("</g>")
 def old_wall(g, ruin):
     if not ruin:
         rampart_line(g, 7.5)
@@ -596,7 +612,7 @@ for k in ("north", "outer"):
 wall = L["inner"]; d = d_smooth(wall.coords); mid = Point(to_map(116.34, 39.88))
 ditch = max((wall.parallel_offset(9.5, k) for k in ("left", "right")), key=lambda q: q.distance(mid))   # on the side away from the capital
 for q in lines(ditch): path(d_smooth(q.simplify(1).coords), "none", INK, 3.4, 'opacity=".55"')
-path(d, "none", INK, 9); path(d, "none", "#cdb083", 7.4); path(d, "none", "#8a5a28", 7, 'stroke-dasharray=".8 5" stroke-linecap="butt" opacity=".55"'); path(d, "none", "#efe3c4", 1.5, 'opacity=".7"')
+STYLE.get("speckle") or path(d, "none", "#3a2a12", 9, 'transform="translate(5 5)" opacity=".24"'); path(d, "none", INK, 9); path(d, "none", "#cdb083", 7.4); path(d, "none", "#8a5a28", 7, 'stroke-dasharray=".8 5" stroke-linecap="butt" opacity=".55"'); path(d, "none", "#efe3c4", 1.5, 'opacity=".7"')
 for t in np.arange(8, wall.length, 74): q = wall.interpolate(t); use("tower", q.x, q.y + 3, 1.35)
 taken.append(wall.buffer(16)); add("</g>")
 taken.append(edges.buffer(7))            # no mountain or tree stands on the colour of a border
@@ -702,7 +718,7 @@ if LOOK == "crags":
             if shape == "low" and sum(k == "low" and math.hypot(a - x, (b - y) * 1.5) < 270 for a, b, k in shapes) > 1: continue
             big = R(.95, 1.5) + max(min(r, 2100) - 1000, 0) / 2600; w, h = VIEWS[shape]; w, h = w * big, h * big
             foot = Polygon([(x - w, y + 11 * big), (x - w * .8, y - h * .3), (x - w * .3, y - h), (x + w * .3, y - h), (x + w * .8, y - h * .3), (x + w, y + 11 * big)])
-            if free.intersects(foot) or wet.intersects(foot) or border.intersects(foot) or river.intersects(box(x - w * .6, y - h * .4, x + w * .6, y + 4)): continue
+            if free.intersects(foot) or wet.intersects(foot) or border.intersects(foot) or border.intersects(Polygon([(x, y), (x + h * SUN[0] + w * .3, y + h * SUN[1]), (x + w, y)])) or river.intersects(box(x - w * .6, y - h * .4, x + w * .6, y + 4)): continue
             if any(abs(x - a) < (w + c) * .66 and abs(y - b) < (h + d) * .40 for a, b, c, d in bodies): continue
             bodies.append((x, y, w, h)); shapes.append((x, y, shape)); placed.append((x, y, w * 2, h)); e = grid(elev, x, y); tone = "o" if grid(dry, x, y) > .62 and e < 2300 else "g"
             def make(x=x, y=y, w=w, h=h, big=big, shape=shape, tone=tone):
@@ -723,7 +739,7 @@ for r, x, y in sorted(cand, reverse=True):
         if border.intersects(foot): continue          # no mountain stands on the colour of a border
         placed.append((x, y, w, h)); e = grid(elev, x, y); tone = "o" if grid(dry, x, y) > .62 and e < 2300 else "b" if e > 1900 else "g"
         k = f"p{tone}{kind}{random.randrange(KINDS[kind])}"
-        scenery.append((y, lambda k=k, x=x, y=y, w=w, h=h, big=big, f=random.choice((1, -1)): (mist(x + R(-20, 20), y + 4, w * .8, h * .26, .75), add(f'<use href="#{k}" transform="translate({n(x)} {n(y)}) scale({f * big:.2f} {big:.2f})"/>'), kind != "S" and curl(x, y, w)))) 
+        scenery.append((y, lambda k=k, x=x, y=y, w=w, h=h, big=big, f=1 if LOOK == "ridges" else random.choice((1, -1)): (LOOK != "ridges" and cast([(x - w * .4, y), (x - w * .24, y - h * .45), (x - w * .06, y - h * .92), (x + w * .1, y - h * .8), (x + w * .26, y - h * .42), (x + w * .44, y)], y + 2, .24), mist(x + R(-20, 20), y + 4, w * .8, h * .26, .75), add(f'<use href="#{k}" transform="translate({n(x)} {n(y)}) scale({f * big:.2f} {big:.2f})"/>'), kind != "S" and curl(x, y, w)))) 
         break
 hills = prep(unary_union([box(x - w * .5, y - h, x + w * .5, y + 3) for x, y, w, h in placed]))
 def scatter(count, gap, ok, size, make):
@@ -845,15 +861,15 @@ add("</g></svg>")
 svg = "\n".join(out).replace("@GLYPHS@", "".join(f'<path id="{i}" d="{d}"/>' for i, d in GLYPHS.values()))
 svg = recolour(svg, NAME)
 for k in ("land-relief land-coast land-yellow-river land-lakes wall-line wall-form realm-jin realm-western-xia symbol-ger symbol-forest-tent symbol-cart symbol-banner symbol-white-standard symbol-swords symbol-capital symbol-city symbol-pass "
-          "symbol-lake scenery-trees scenery-pines scenery-grass scenery-dunes scenery-camps style-mountains style-crags style-banks style-borders style-mist style-silk style-colours style-frame style-seals style-directions style-letters title").split(): source(k)
+          "symbol-lake scenery-trees scenery-pines scenery-grass scenery-dunes scenery-camps style-mountains style-crags style-banks style-borders style-shadows style-mist style-silk style-colours style-frame style-seals style-directions style-letters title").split(): source(k)
 if USED != set(SOURCES): sys.exit(f"sources.csv: no row for {sorted(USED - set(SOURCES))}, nothing drawn for {sorted(set(SOURCES) - USED)}")
+loose = [i for i, q in SOURCES.items() if (q["basis"] in ("guess", "invented") or q["position"] == "guess") and not q["made_up"] and i not in ("land-yellow-river",)]
+if loose: sys.exit(f"sources.csv: say what is made up for {loose}")
 if NAME == "mist":
     GROUPS = [("place", "Places"), ("people", "Peoples"), ("state", "States"), ("water", "Waters"), ("range", "Mountains and desert"), ("land", "The land"), ("wall", "Walls"), ("realm", "Borders"), ("road", "Roads"), ("symbol", "Symbols"), ("herd", "Pastures"), ("scenery", "Scenery"), ("style", "Style"), ("title", "Title")]
     with open(os.path.join(M.HERE, "sources_intro.md"), encoding="utf-8") as f: md = f.read()
     count = {b: sum(q["basis"] == b for q in SOURCES.values()) for b in ("checked", "measured", "seen", "general", "guess", "invented")}
     md = md.replace("@COUNTS@", ", ".join(f"{v} {b}" for b, v in count.items()))
-    loose = [i for i, q in SOURCES.items() if (q["basis"] in ("guess", "invented") or q["position"] == "guess") and not q["made_up"] and i not in ("land-yellow-river",)]
-    if loose: sys.exit(f"sources.csv: say what is made up for {loose}")
     md = md.replace("@MADEUP@", "\n".join(f"- **{q['shown']}:** {q['made_up']}." for q in SOURCES.values() if q["made_up"]))
     for g, t in GROUPS:
         md += f"\n## {t}\n\n| On the map | Basis | Position | What it rests on | Doubts and choices |\n| --- | --- | --- | --- | --- |\n"

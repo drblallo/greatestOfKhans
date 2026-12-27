@@ -11,7 +11,7 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 - **guess**: our own estimate.
 - **invented**: made for the game.
 
-Count by basis: 84 checked, 10 measured, 8 seen, 3 general, 2 guess, 10 invented.
+Count by basis: 84 checked, 10 measured, 8 seen, 3 general, 2 guess, 11 invented.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). The roads and the frame add three more: the *Yingzao Fashi* (1103), the *Embassy of 1125* and the *Journey to the West of Master Changchun* (1221). Links are in [the references](../references.md).
 
@@ -69,6 +69,7 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **The number of tents and carts:** How many tents and carts each people has. I judged who was strongest.
 - **Version A: low green banks of land:** Where the green banks lie.
 - **Borders shown as a coloured edge that grows deeper outward:** Showing a border as a coloured edge.
+- **Shadows of mountains, buildings, tents, carts and walls:** All shadows, and the direction of the light.
 - **Warm brown silk:** The lighter shade of the silk.
 - **Olive green mountains, green river banks:** The colours of names and borders, and the brighter greens.
 - **Frame of winding water, with a flower in each corner:** Using a pattern for painted beams as the frame of a map, with a flower in each corner, the pattern only near the corners and a plain green band between. The exact shades.
@@ -77,7 +78,7 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **Lettering:** The choice of an English typeface.
 - **"About the year 1200":** "About the year 1200". The events cover about thirty years.
 
-**Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too.
+**Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too. So are the grazing grounds on the Selengge (Secret History §219) and the camels of Western Xia (§249).
 
 ## Places
 
@@ -252,6 +253,7 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | Version A: tall summits, falling ranges, domes, knolls and pale far hills, blue and green above and ochre below | seen |  | *A Thousand Li of Rivers and Mountains* by Wang Ximeng, 1113. Seen in a small copy | My drawing is far simpler than the painting. It was painted for the Song court, not under the Jin |
 | Version A: low green banks of land | seen | guess | *A Thousand Li of Rivers and Mountains* | In the painting they lie along water |
 | Borders shown as a coloured edge that grows deeper outward | invented |  | The graded steps follow the *Yingzao Fashi*, juan 14 | The colour marks only the edge, and mountains keep clear of it |
+| Shadows of mountains, buildings, tents, carts and walls | invented |  | None. Added to give depth, with the light from the upper left | Song landscape painters shaded their hills but did not paint shadows on the ground (general knowledge) |
 | Curling bands of mist | seen |  | *A Diplomatic Mission to the Jin* |  |
 | Warm brown silk | seen |  | *A Diplomatic Mission to the Jin* | The painting is much darker. The map is lighter so that it can be read. Silk also darkens with age (general knowledge). Earlier versions had vertical stripes to suggest old silk. They were invented and are gone |
 | Olive green mountains, green river banks | seen |  | *A Diplomatic Mission to the Jin* | Greener and brighter than the painting. Border colours and red names are mine |

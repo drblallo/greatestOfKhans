@@ -23,4 +23,4 @@ Everything here is our invention or guess, not history. The rest of this file gi
 
 @MADEUP@
 
-**Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too.
+**Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too. So are the grazing grounds on the Selengge (Secret History §219) and the camels of Western Xia (§249).

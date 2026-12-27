@@ -48,6 +48,7 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - **Old walls:** the outer wall is a low worn rampart with beacon mounds, and the northern one is left in broken stretches.
 - **Seals and directions:** the large seal reads 可汗之汗, "khan of khans", and the small one 草原, "grassland". They are made for the game. The needle has 北東南西, north, east, south and west.
 - **Herds:** they graze only where the *History of Jin* or the *Secret History* mentions herds or good grass, on the nearest free ground.
+- **Shadows:** the light comes from the upper left (`SUN` in the script). They are a modern addition.
 - **Decoration:** trees, grass, dunes, mist, and the number and kind of tents.
 - **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names are moved too.
 - **Great Assembly 1206:** the Secret History (§202) puts it at the source of the Onan. The exact point is my guess.
