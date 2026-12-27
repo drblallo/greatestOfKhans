@@ -36,6 +36,7 @@ import make_map as M
 from styles import STYLES, recolour
 
 NAME = sys.argv[2] if len(sys.argv) > 2 else "mist"
+TEXTURE = sys.argv[3] if len(sys.argv) > 3 else "plain"       # "silk" lays the look of old silk over the whole picture
 STYLE = STYLES[NAME]
 LOOK = "ridges" if STYLE.get("ridges") else "crags" if STYLE.get("crags") else "peaks"   # how the mountains are drawn
 hide = lambda c: "%" + c.lstrip("#")       # a colour that is already final, which recolour leaves alone
@@ -542,7 +543,14 @@ add('<linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-
 add('<radialGradient id="vig" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#3a2a12" stop-opacity="0"/><stop offset="1" stop-color="#3a2a12" stop-opacity=".55"/></radialGradient>')
 add('<pattern id="scales" width="44" height="22" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9d9b4" stroke-width=".7">' +
     "".join(f'<path d="M{x-r} {y}A{r} {r} 0 0 1 {x+r} {y}"/>' for x, y in ((22, 22),) for r in (21, 14, 7)) + "".join(f'<path d="M{x-r} {y}A{r} {r} 0 0 1 {x+r} {y}"/>' for x, y in ((0, 11), (44, 11)) for r in (7,)) + "</g></pattern>")
-add('<pattern id="silk" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1.500H6M0 4.500H6" stroke="#4a3213" stroke-width=".5" opacity=".13"/><path d="M1.500 0V6M4.500 0V6" stroke="#f3e0ae" stroke-width=".5" opacity=".14"/></pattern>')
+# Old silk, from noise: uneven threads (mostly along the scroll), stains, and flecks where the paint has worn off. No picture, no regular grid.
+SILK_LAYERS = (("stain", ".0028 .0042", 4, 7, "#4a3213", 1.5, -.72), ("fade", ".0035 .003", 4, 23, "#f3e0ae", 1.3, -.62),
+               ("weft", ".018 .42", 3, 11, "#4a3213", 1.5, -.62), ("gleam", ".014 .36", 3, 31, "#f3e0ae", 1.4, -.6),
+               ("warp", ".5 .05", 2, 5, "#4a3213", .9, -.38), ("wear", ".035 .3", 4, 47, "#f3e0ae", 7, -4.95))
+if TEXTURE == "silk":
+    for k, freq, octaves, seed, c, gain, base in SILK_LAYERS:
+        add(f'<filter id="silk-{k}" filterUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="{octaves}" seed="{seed}"/>'
+            f'<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  {gain} 0 0 0 {base}" result="a"/><feFlood flood-color="{c}"/><feComposite operator="in" in2="a"/></filter>')
 add(f'<clipPath id="window"><rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}"/></clipPath>')
 add('<linearGradient id="band"><stop offset="0" stop-color="#dcc592" stop-opacity="0"/><stop offset=".25" stop-color="#dcc592" stop-opacity=".8"/><stop offset=".75" stop-color="#dcc592" stop-opacity=".8"/><stop offset="1" stop-color="#dcc592" stop-opacity="0"/></linearGradient>')
 add(f'<linearGradient id="bank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{hide(STYLE["peaks"][1][0])}" stop-opacity=".75"/><stop offset="1" stop-color="{hide(STYLE["peaks"][1][1])}" stop-opacity=".05"/></linearGradient>')
@@ -568,6 +576,8 @@ for i, lv in enumerate(levels):
     g = unary_union([Polygon(p[o[0]:o[1]]).buffer(0) for p, o in zip(ps, os_)]).simplify(4)
     if not g.is_empty: path(d_geom(g, True), "%%%02x%02x%02x" % tuple(int(v) for v in c))
 add("</g></g>")
+def silk(name, layers): add(f'<g id="{name}">' + "".join(f'<rect width="{W}" height="{H}" filter="url(#silk-{k})" opacity="{o}"/>' for k, o in layers.items()) + "</g>")
+if TEXTURE == "silk": silk("silk-under", dict(stain=.6, fade=.5, weft=.5, gleam=.45, warp=.5))     # most of the wear is in the bare silk, under the painting
 
 inner, xia = M.LINES["inner"], M.LINES["xia"]
 jin = M.LINES["jin_ne"][:4] + inner + xia[8:18] + [[102, 34], [123.4, 34], [123.6, 39.5], [124.4, 40.05], [127.6, 39.8], [140, 39.8]]
@@ -863,7 +873,7 @@ if STYLE.get("speckle"):                 # worn stone: pits and a few cracks
 add('<g id="seals">')
 seal(W - B - 112, SEALS, 78, "可汗之汗"); seal(W - B - 96, SEALS + 92, 46, "草原", True)
 add("</g>")
-add(f'<rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="url(#silk)"/><rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="url(#vig)"/>')
+add(f'<rect x="{B}" y="{B}" width="{W-2*B}" height="{H-2*B}" fill="url(#vig)"/>')
 
 # ---------------------------------------------------------------- compass
 cx, cy = compass; add(f'<g id="compass" stroke-linejoin="round"><circle cx="{cx}" cy="{cy}" r="96" fill="{SILK}" stroke="{INK}" stroke-width="2.500"/><circle cx="{cx}" cy="{cy}" r="88" fill="none" stroke="{GOLD}" stroke-width="5"/><circle cx="{cx}" cy="{cy}" r="52" fill="none" stroke="{INK}" stroke-width="1.200"/>')
@@ -941,7 +951,10 @@ for cx in (I + q, W - I - q):             # in the corners, a flower in the shap
         for r, c in ((.93, POWDER), (.88, "url(#petal)")): path(calyx(q * r), c)
         for m, r0, c in ((8, .33, MA[0]), (8, .27, MA[1])): path("".join(f"M0 0C{n(q*r0*1.3*math.cos(a-.5))} {n(q*r0*1.3*math.sin(a-.5))} {n(q*r0*1.5*math.cos(a-.12))} {n(q*r0*1.5*math.sin(a-.12))} {n(q*r0*1.5*math.cos(a))} {n(q*r0*1.5*math.sin(a))}C{n(q*r0*1.5*math.cos(a+.12))} {n(q*r0*1.5*math.sin(a+.12))} {n(q*r0*1.3*math.cos(a+.5))} {n(q*r0*1.3*math.sin(a+.5))} 0 0Z" for a in np.arange(m) * math.pi / 4), c, POWDER, .8)
         add(f'<circle r="{n(q*.13)}" fill="{GOLD}" stroke="{INK}" stroke-width=".8"/></g>')
-add("</g></svg>")
+add("</g>")
+if TEXTURE == "silk":
+    silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4))      # light, so that names stay easy to read
+add("</svg>")
 LATER["@SHADOWS@"] = shadow_layer([unary_union(SHADOWS).difference(sea).intersection(WINDOW)]) if SHADOWS else ""
 svg = "\n".join(out)
 for k, v in LATER.items(): svg = svg.replace(k, v)
@@ -952,7 +965,7 @@ for k in ("land-relief land-coast land-yellow-river land-lakes wall-line wall-fo
 if USED != set(SOURCES): sys.exit(f"sources.csv: no row for {sorted(USED - set(SOURCES))}, nothing drawn for {sorted(set(SOURCES) - USED)}")
 loose = [i for i, q in SOURCES.items() if (q["basis"] in ("guess", "invented") or q["position"] == "guess") and not q["made_up"] and i not in ("land-yellow-river",)]
 if loose: sys.exit(f"sources.csv: say what is made up for {loose}")
-if NAME == "mist":
+if NAME == "mist" and TEXTURE == "plain":
     GROUPS = [("place", "Places"), ("people", "Peoples"), ("state", "States"), ("water", "Waters"), ("range", "Mountains and desert"), ("land", "The land"), ("wall", "Walls"), ("realm", "Borders"), ("road", "Roads"), ("symbol", "Symbols"), ("herd", "Pastures"), ("scenery", "Scenery"), ("style", "Style"), ("title", "Title")]
     with open(os.path.join(M.HERE, "sources_intro.md"), encoding="utf-8") as f: md = f.read()
     count = {b: sum(q["basis"] == b for q in SOURCES.values()) for b in ("checked", "measured", "seen", "general", "guess", "invented")}
@@ -964,6 +977,7 @@ if NAME == "mist":
     with open(os.path.join(M.HERE, "sources.md"), "w", encoding="utf-8") as f: f.write(md)
     print("sources:", count)
 name = "illustrated-map.svg" if NAME == "mist" else f"candidates/{NAME}.svg"
+if TEXTURE != "plain": name = f"candidates/{NAME}-{TEXTURE}.svg"
 os.makedirs(os.path.join(M.HERE, "candidates"), exist_ok=True)
 with open(os.path.join(M.HERE, name), "w") as f: f.write(svg)
 print(name, len(svg) // 1024, "KB", W, "x", H)
