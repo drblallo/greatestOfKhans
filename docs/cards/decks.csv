@@ -1,0 +1,28 @@
+place,silver,cards
+kelurun,,qasar quiverbearers nightguards reserve-horses
+kereyit,,qadaq qori-shilemun jirgin tubegen dongqayit bodyguards
+naiman,,naiman-riders naiman-riders naiman-patrol
+talqun,,uas uas uduyit river-hunters
+buura,,qudu qa-atai qaat qaat uduyit river-hunters
+onan,,jebe ho-elun tayichiut tayichiut tayichiut
+jalayir,,muqali jalayir-riders jalayir-riders jalayir-riders
+black-forest,,sube-etei smiths smiths reserve-horses
+burqan,,jurchedei quyildar uruut uruut mangqut mangqut
+kodoe-aral,,boroqul jurkin jurkin jurkin
+tatars,,megujin yeke-cheren stockade-tatars stockade-tatars stockade-tatars
+nemurges,,chaqaan chaqaan alchi alchi
+onggirat,,onggirat-riders onggirat-riders onggirat-riders camel-carts
+baljuna,,terge-emel onggirat-riders camel-carts camel-carts
+onggut,,alaqush wall-guards wall-guards onggut-guides onggut-guides
+shishgit,,quduqa oyirat-guides oyirat-guides oyirat-guides
+tumat,,botoqui tumat tumat tumat
+kirgisut,,yedi-inal falconers falconers falconers
+barqujin,,barqun-hunters barqun-hunters barqun-hunters
+beshbaliq,,barchuq idiqut-riders idiqut-riders scribes scribes
+bayidaraq,,kokse-u naiman-riders naiman-riders naiman-patrol
+khangai,,naiman-patrol naiman-patrol naiman-riders
+uluq-taq,,storm-callers storm-callers naiman-riders
+start:kelurun,5,khan bo-orchu quiverbearers quiverbearers nightguards nightguards mangqut reserve-horses
+start:kereyit,3,khan senggum jirgin tubegen tubegen dongqayit dongqayit dongqayit
+start:naiman,3,khan guchuluk naiman-riders naiman-riders naiman-riders naiman-riders naiman-patrol naiman-patrol
+start:talqun,4,khan dayir-usun uduyit uduyit uas uas qaat river-hunters

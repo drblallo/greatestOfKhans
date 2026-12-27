@@ -208,6 +208,12 @@ def scene(o, kind, W, H, colour):
     if "wall" in o: city_wall(-20, int(W + 20), int(y + 34), 100)
     if "banner" in o: banner(W * .24, g - 40, 250, colour)
     if "storm" in o: storm(W, H, y, o); return
+    if "khan" in o:                        # no face: the warlords have no names yet
+        ger(W * .5, y + 62, 2.6, True); [banner(W * a, g, h, colour, "white") for a, h in ((.12, 235), (.88, 235))]
+        for x, f in ((W * .26, False), (W * .74, True)): group(x, g, 1.35, f); walker(0, 0, 1, dict(o, hat="helmet", weapon="spear", armour="")); end()
+        return
+    if "tired" in o:
+        group(W * .55, g - 6, 1.75); horse("c", "walk", "#6a5a48"); end(); group(W * .2, g, 1.5); walker(0, 0, 1, dict(o, hat="fur", weapon="", robe="#6a5a48")); end(); return
     if "smith" in o:
         path(smooth([(W*.2, g-30), (W*.22, g-88), (W*.31, g-100), (W*.36, g-74), (W*.36, g-30)], True), "#8d7350", INK, 2); path(smooth([(W*.235, g-34), (W*.27, g-72), (W*.29, g-52), (W*.31, g-84), (W*.33, g-34)], True), "#d9682c", "#8a2f23", 2)
         path(smooth([(W*.37, g-52), (W*.44, g-76), (W*.54, g-70), (W*.54, g-32), (W*.44, g-30)], True), "#6a3b1e", INK, 2); [line([(W*(.44+q), g-73), (W*(.445+q), g-52), (W*(.44+q), g-32)], 1.4) for q in (0, .025, .05, .075)]; path(f"M{n(W*.54)} {n(g-54)}h34", "none", "#8a5a34", 7)
@@ -253,7 +259,7 @@ def storm(W, H, y, o):
 def portrait(o, kind, W, H, colour):
     """A half-length portrait, turned a little to the right."""
     robe = "#" + o["robe"]; old, woman, wide = "old" in o, "woman" in o, 1.08 if "wide" in o else 1; hair = "#b9b0a0" if old else HAIR; skin = random.choice(SKIN); sk2 = shade(skin, .84); prop = o.get("prop")
-    y = land("mountain" if prop == "peak" else "forest" if prop == "pine" else kind, W, H, low=True); X, Y, S = W * .47, H * (.72 if o["hat"] == "boqta" else .6 if o["hat"] in ("helmet", "felt", "crown") else .57), 1.3 if o["hat"] == "boqta" else 1.5
+    y = land("mountain" if prop == "peak" else "forest" if prop == "pine" else kind, W, H, low=True); X, Y, S = W * .47, max(H, 424) * (.72 if o["hat"] == "boqta" else .61 if o["hat"] in ("helmet", "felt", "crown", "fur") else .57), 1.3 if o["hat"] == "boqta" else 1.5
     if prop == "ger": ger(W * .84, y + 44, 1.35, o["hat"] == "gold")
     elif prop == "wall": city_wall(int(W * .56), int(W + 20), int(y + 40), 120)
     elif prop == "stockade": stockade(int(W * .02), int(W + 10), int(y + 58), 90)

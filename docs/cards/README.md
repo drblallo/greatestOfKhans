@@ -1,8 +1,9 @@
 # Cards
 
-First draft: 38 generals and 48 units from 13 origins. **The game doesn't use them yet**, because the rules aren't agreed.
+First draft: 4 khans, 38 generals and 50 units from 13 origins, plus exhaustion and a card back. The cards of the steppe have actions, for the rules in [steppe.md](../steppe.md). Those of the Jin and Western Xia still have only a text. **The game doesn't use them yet**, because the rules aren't agreed.
 
 - [cards.csv](cards.csv) holds every card. It is the only file to edit.
+- [decks.csv](decks.csv) says which cards lie face down in each place, and with which cards each khan starts.
 - [list.md](list.md) shows them in a table, with the source of each one and what we made up about it.
 - `make_cards.py` draws `svg/` (cards of 63 by 88 mm) and `tokens/` (one for each general). `figures.py` has the people, horses and land. All is drawn from code, with no pictures made by AI:
 
@@ -20,7 +21,8 @@ It needs the fonts that `../map/make_illustrated_map.py` downloads. Add card ids
 | Name, general or unit, origin | Colour and seal show the origin | Agreed that units have an origin |
 | Clan, after the origin | The clan or people within the origin | From the source |
 | Picture | The background is the ground of the region where the card is met | Invented |
-| Text | What the card does | Proposal, built on the source |
+| Actions | You do one of them when you play the card | Different actions on each card are agreed. Which ones, and their numbers, are a proposal |
+| Text | A special rule of this card | Proposal, built on the source |
 | Line in italics | What the source says | From the source |
 | Strength | For fights | Proposal |
 | Met in | The region where a warlord or official meets this card | A proposal, from the source where it says |
