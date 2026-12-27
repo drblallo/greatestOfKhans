@@ -1,14 +1,20 @@
-# Game brief
+# The greatest of Khans: game brief
 
-Replace this template with your own rules. Plain prose is fine, and so is a PDF in `rules/`. Leave open questions marked “undecided”. The installed Last Lantern example is only a demonstration.
+Status: concept. No rules have been agreed yet. Nothing under `src/` belongs to this game; it is still the harness's Last Lantern example.
 
-This page is for you and your agent. The agent writes the finished rules into [rules/game.md](../rules/game.md), which players read on the website.
+## What the designer has said
 
-- **Goal** — How does a player win? Can the game end in a draw?
-- **Setup** — How many players? What pieces, cards or resources does each start with?
-- **Information** — What can each player see? What stays secret?
-- **One turn** — Who acts first? Which choices can they make? What can stop a move?
-- **Chance** — What gets shuffled, rolled or drawn? How often?
-- **Limits** — How big is the board? Can pieces or resources run out?
-- **Example** — Describe one legal move, one illegal move and the position after the legal move.
-- **Presentation** — What should a player see or click? Link any sketches here.
+- 3 or 4 players. Each is a warlord leading a steppe horde, competing for hegemony.
+- The setting is the early Mongol conquest, when Chinggis became khan of khans.
+- An eliminated player keeps playing. They become a Chinese official tasked with defending China.
+- When only one khan is left, that player is proclaimed khan of khans.
+- The khan of khans must then conquer Beijing to win. The other players defend it together, as allies.
+
+## Undecided
+
+- **Goal**: do the officials win together if Beijing holds? What makes it hold: a number of rounds, or something else?
+- **Elimination**: what eliminates a khan?
+- **Between the phases**: what does an official do while two or more khans are still fighting? Does being eliminated early help or hurt?
+- **Carry-over**: what does the last khan bring from the steppe to the siege?
+- **Setup, information, one turn, chance, limits**: all open.
+- **Presentation**: open.

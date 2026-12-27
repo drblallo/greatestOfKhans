@@ -8,3 +8,9 @@ leak-*
 timeout-*
 oom-*
 .DS_Store
+
+# Secrets: the Rulebook key lives in the terminal only
+.env.*
+*.key
+game.zip
+build.txt
