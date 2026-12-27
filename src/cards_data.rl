@@ -1,17 +1,19 @@
 # Made by tools/make_cards.py from docs/cards/cards.csv and decks.csv. Don't edit it by hand.
 
-# Kinds of cards. The first 29 are khans and generals, who are also armies on the board.
+# Kinds of cards. The first 4 are the khans, and those before UNITS are generals.
 const KINDS = 63
-const ARMIES = 29
+const UNITS = 29
 const COPIES = 160
+# The first copies are the khans and the units. Each has a disc with the same number.
+const DISCS = 105
 
-# 16 digits for each kind: khan/general/unit/exhaustion, origin, bid, Strength, price, a 0, two for its home, and two for each action (1 move, 2 attack, 3 shoot, 4 buy, 5 force, 6 pillage, 7 rest, 8 gain; and its number)
+# 16 digits for each kind: khan/general/unit/exhaustion, origin, bid, Strength, price, a 0, two for its home, and two for each action (1 move, 2 attack, 3 shoot, 4 buy, 5 recruit, 6 pillage, 7 rest, 8 gain, 9 order; and its number)
 fun kinds_text() -> String:
-    return "015400161221427202540013122142720354000712214272045400041221427211531016124271001144401811227200118340171231510011745012132161001164301632115100115540142311000011932014221100001162201512724100147310041242810014232005215111001483200512216100152430232261710015332023215141001263301311425100123430132211710012143013225100001335401022117100137320071261410016421021431181001642301742735100176330261242710018532001124251001823300221317100184220008242110019544030211182002155401422110000214430142111710021742015311261002163201712520000211330167220410021833016311141002121201281714100219220161371000021632018122141002483200512216100247310041261300024332005215171002492100581411100255320222112000025632022206211002524202331715100227440132211610022533013211151002243301321120000222440132271410023431007112051612382200913413000231120067133000026531020124200002631202082427100273320262171510027822026134200002872100112413000286220008212410028132002325171002842100331118100295430302212710029302030438172003000002871000000"s
+    return "015400161221427202540013122142720354000712214272045400041221427211531016904271001144401890517100118340179051000011745012905100001164301690410000115540149071000011932014907100001162201590724100147310049042810014232005905100001483200590610000152430239071610015332023904151001263301390420000123430139051710012143013905100001335401090527100137320079041610016421021904300001642301790427200176330269042710018532001905141001823300290517100184220009042000019544030908200002155401422110000214430142111710021742015311261002163201712300000211330167220000021833016311100002121201281714100219220161371000021632018122100002483200512216100247310041261300024332005217100002492100581411100255320222112000025632022206211002524202331710000227440132211610022533013211100002243301321120000222440132271000023431007112061002382200913413000231120067133000026531020124200002631202082427100273320262171000027822026134200002872100112413000286220008212410028132002327100002842100331118100295430302212710029302030438172003000002871000000"s
 
 # Four digits for each copy: its kind, and where it starts (a region, 59 for the box, or 60 plus the number of a people)
 fun copies_text() -> String:
-    return "0816341633163616181319134513461347134813490749075007390439043804410414051305400540053805410506172317321732173217051837183718371807123512351236120914101429142914301430141115311531153115152316234423442344234222422243224322522052205220532022215221532153212426542654265526552625015601560156012602580258025802270057005700570059035903590328306030603061306130201049104910501050095009490951065106490600600460346034603360336030603660016117614561466146614761476147610262216249624962496249625062506203631263386338633963396340634163625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259"s
+    return "0060016102620363291429143014301430603115311531153217321732173316336033603416346034603512351236163612366037183718371838043805386338633904390439633963400540054063410441054163422242224322432244234423442345134561461346614661471347614761476148134907490749104910490949064962496249624962500750105009500950625062510651065220522052205221532053215321542654265526552656015601560157005700570058025802580259035903590360306030613061300460051806170712081609141014111512631305140515231623176118131913201021622221231724262501260227002830625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259"s
 
 # The silver each people starts with
 fun silver_text() -> String:
@@ -277,7 +279,7 @@ fun card_file(Int kind) -> String:
         return "exhaustion"s
     return ""s
 
-# Its special rule
+# Its special rule, or the order of a general
 fun card_text(Int kind) -> String:
     if kind == 0:
         return "When he has no standards left, you are out."s
@@ -288,57 +290,57 @@ fun card_text(Int kind) -> String:
     if kind == 3:
         return "When he has no standards left, you are out."s
     if kind == 4:
-        return "Once a round, a unit that would go home after a fight goes to your discard pile."s
+        return "Take a unit card from your discard pile. You may play it this turn."s
     if kind == 5:
-        return "+2 Strength when this army is attacked."s
+        return "Two of your units in the same region may each do Move 1 or Attack +0."s
     if kind == 6:
-        return "After this army fights, you may move it one region."s
+        return "One of your units does Shoot +2, up to two regions away."s
     if kind == 7:
-        return "Entering mountains or desert gives this army no exhaustion."s
+        return "One of your units does Move 4, and gets no exhaustion."s
     if kind == 8:
-        return "This army may shoot two regions away."s
+        return "One of your units does Shoot +3."s
     if kind == 9:
-        return "When this army wins an attack, it may attack again with the same card."s
+        return "One of your units does Attack +3. If it wins, it may do it once more."s
     if kind == 10:
-        return "Before you flip in a fight, you may send this card home for +3 Strength."s
+        return "One of your units does Attack +5. Then this card leaves the game."s
     if kind == 11:
-        return "When this army loses a fight, its unit goes to your discard pile, not home."s
+        return "Until your next turn, the first unit you lose stays: move its disc to your khan and keep its card."s
     if kind == 12:
-        return "When this army would be hurt, you may pay the attacker 2 silver instead."s
+        return "Pay a khan 2 silver. Until your next turn, he can't attack you."s
     if kind == 13:
-        return "+2 Strength when attacked in a forest or mountains."s
+        return "One of your units does Move 2, and may pass through enemies."s
     if kind == 14:
-        return "This army may retreat two regions."s
+        return "One of your units does Attack +1, or Attack +4 if you have lost a unit since your last turn."s
     if kind == 15:
-        return "+1 Strength when this army is attacked."s
+        return "Until your next turn, your units in one region have +2 Strength when attacked."s
     if kind == 16:
-        return "When this army loses to an attack, the attacker's card goes home too."s
+        return "Until your next turn, a unit that beats one of yours is lost too."s
     if kind == 17:
-        return "Enemies beside this army need one more step to move."s
+        return "Buy off an enemy unit beside one of your discs: pay its price and 1 more. It comes to you, with its card."s
     if kind == 18:
-        return "When this army is attacked, your khan may first leave a region beside it."s
+        return "Your khan does Move 2, and may pass through enemies."s
     if kind == 19:
-        return "+2 Strength if you have attacked already this round."s
+        return "One of your units does Attack +1, or Attack +3 if you have already attacked this turn."s
     if kind == 20:
-        return "+1 Strength in mountains."s
+        return "Look at the top 3 cards of your deck, and put them back in any order."s
     if kind == 21:
-        return "When this army loses a fight, take 1 silver."s
+        return "All your discs in one region do Move 2 together."s
     if kind == 22:
-        return "Other warlords pay 1 silver to attack this army."s
+        return "Until your next turn, nobody can attack your discs in one region."s
     if kind == 23:
-        return "Once a round, a unit bought by this army costs 1 silver less."s
+        return "Take the top card where you have a disc, if it is a unit. If not, it goes to the bottom."s
     if kind == 24:
-        return "This army and those beside it cross border walls freely."s
+        return "Look at a khan's hand, and discard one card of it."s
     if kind == 25:
-        return "Your armies beside this one ignore exhaustion from terrain."s
+        return "Two of your units each do Move 2, and get no exhaustion."s
     if kind == 26:
-        return "An enemy that ends its move beside this army gains an exhaustion card."s
+        return "A khan with a disc beside one of yours gets 2 exhaustion cards."s
     if kind == 27:
-        return "When you buy a card with this army, look at one more."s
+        return "Take 3 silver."s
     if kind == 28:
-        return "Once a round, this army may use an exhaustion card as \"Move 1\"."s
+        return "Put up to 2 exhaustion cards from your hand or discard pile back in the box. One of your units may move 1 region for each."s
     if kind == 29:
-        return "If this unit loses an attack, it goes to your discard pile, not home."s
+        return "+1 Strength when attacked, if another of your units stands with it."s
     if kind == 31:
         return "Pay 1 silver to use this card."s
     if kind == 35:
@@ -346,9 +348,63 @@ fun card_text(Int kind) -> String:
     if kind == 41:
         return "Also: look at the top card of any one location."s
     if kind == 51:
-        return "After shooting, flip a card. If its bid is odd, your army gains 2 exhaustion cards."s
+        return "After shooting, flip a card. If its bid is odd, you get 2 exhaustion cards."s
     if kind == 56:
         return "Moves with this card give no exhaustion."s
+    return ""s
+
+# The name of a general's order
+fun order_name(Int kind) -> String:
+    if kind == 4:
+        return "Win Back"s
+    if kind == 5:
+        return "Left Wing"s
+    if kind == 6:
+        return "The Arrow"s
+    if kind == 7:
+        return "Pursuit"s
+    if kind == 8:
+        return "Bowshot"s
+    if kind == 9:
+        return "Break the Wave"s
+    if kind == 10:
+        return "First Charge"s
+    if kind == 11:
+        return "Tend the Wounded"s
+    if kind == 12:
+        return "Make Peace"s
+    if kind == 13:
+        return "Into the Woods"s
+    if kind == 14:
+        return "For the Father"s
+    if kind == 15:
+        return "Stockade"s
+    if kind == 16:
+        return "Hidden Knives"s
+    if kind == 17:
+        return "False Feast"s
+    if kind == 18:
+        return "Three Days"s
+    if kind == 19:
+        return "Last Wave"s
+    if kind == 20:
+        return "Old Soldier"s
+    if kind == 21:
+        return "Go West"s
+    if kind == 22:
+        return "Submit"s
+    if kind == 23:
+        return "Turn Them Back"s
+    if kind == 24:
+        return "Warning"s
+    if kind == 25:
+        return "The Guide"s
+    if kind == 26:
+        return "Forest Trail"s
+    if kind == 27:
+        return "White Falcons"s
+    if kind == 28:
+        return "Fifth Son"s
     return ""s
 
 const KHAN_MONGOL = 0

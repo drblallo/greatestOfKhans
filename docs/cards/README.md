@@ -1,12 +1,12 @@
 # Cards
 
-First draft: 4 khans, 38 generals and 50 units from 13 origins, plus exhaustion and a card back. The cards of the steppe have actions, for the rules in the [first draft](../steppe-first-draft.md). Those of the Jin and Western Xia still have only a text. **The game doesn't use them yet**, because the rules aren't agreed.
+First draft: 4 khans, 38 generals and 50 units from 13 origins, plus exhaustion and a card back. The cards of the steppe have actions, for the rules in [steppe.md](../steppe.md). Those of the Jin and Western Xia still have only a text. **The game doesn't use them yet**, because the rules aren't agreed.
 
 - [cards.csv](cards.csv) holds every card. It is the only file to edit.
 - [decks.csv](decks.csv) says which cards lie face down in each place, and with which cards each khan starts.
-- [orders.csv](orders.csv) has the generals of the [second draft](../steppe.md), shown in [orders.md](orders.md). They are not on the pictures yet.
+- [orders.csv](orders.csv) has the generals of the [second draft](../steppe.md), shown in [orders.md](orders.md). The pictures show them.
 - [list.md](list.md) shows them in a table, with the source of each one and what we made up about it.
-- `make_cards.py` draws `svg/` (cards of 63 by 88 mm), `tokens/` (one for each general), `hand/` (wide cards for the screen) and `screen/` (other parts of the screen, and the cover). `figures.py` has the people, horses and land. All is drawn from code, with no pictures made by AI:
+- `make_cards.py` draws `svg/` (cards of 63 by 88 mm), `tokens/` (discs of khans and units), `hand/` (wide cards for the screen) and `screen/` (other parts of the screen, and the cover). `figures.py` has the people, horses and land. All is drawn from code, with no pictures made by AI:
 
 ```bash
 python make_cards.py ../../build/map-data

@@ -14,7 +14,7 @@ fun main() -> Int:
         let first : Slot
         g.commit(first)
         i = i + 1
-    # Nobody does anything, so only the assembly counts.
+    # Nobody does anything, so the game ends after the last round.
     while !g.is_done():
         if get_current_player(g) == -1:
             g.draw_cards(luck_of(g.t.round))
@@ -26,5 +26,6 @@ fun main() -> Int:
                 slot.value = slot.value + 1
             g.commit(slot)
     assert(get_current_player(g) == -4, "Finished")
+    assert(g.t.round == LAST_ROUND, "The last round")
     assert(score(g, 0) + score(g, 1) + score(g, 2) == 1.0 and score(g, g.t.winner) == 1.0, "The last khan wins")
     return 0

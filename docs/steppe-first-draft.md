@@ -73,7 +73,7 @@ The last khan is proclaimed khan of khans, and part two begins.
 
 This is an earlier simulation, before the special texts were built. The table in [implementation.md](implementation.md#balance) is newer.
 
-`python tools/try_steppe.py 400 4` plays 400 games with simple bots. They follow the rules above, but ignore the special texts on the cards. So this tests the frame, not the cards.
+(the script is only in the history of git) `python tools/try_steppe.py 400 4` plays 400 games with simple bots. They follow the rules above, but ignore the special texts on the cards. So this tests the frame, not the cards.
 
 | Players | Games | Usual length | First khan out | Mongols win | Kereyit | Naiman | Merkit |
 | --- | --- | --- | --- | --- | --- | --- | --- |

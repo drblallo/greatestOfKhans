@@ -1,5 +1,5 @@
-"""Draws a picture of every card from cards.csv. Usage: python make_cards.py ../../build/map-data [card ids]
-Writes svg/<id>.svg, tokens/<id>.svg for generals, and list.md. Text is drawn as outlines and never textured."""
+"""Draws a picture of every card from cards.csv and orders.csv. Usage: python make_cards.py ../../build/map-data [card ids]
+Writes svg/<id>.svg, tokens/<id>.svg for khans and units, who have discs, and list.md. Text is drawn as outlines and never textured."""
 import csv, json, os, random, re, sys, zlib
 import figures as F
 from figures import add, path, oval, n, INK, GOLD
@@ -58,7 +58,7 @@ def icon(k, x, y):
     if k == "strength":
         for sg in (1, -1): add(f'<g transform="translate({x} {y}) rotate({sg*42})">'); path("M-3.500 14L-2.500 -22L1 -30L4 -22L3.500 14Z", "#dfe3e1", INK, 1.7); path("M-10 14h20", "none", GOLD, 4.6); path("M0 15v11", "none", "#6a3b1e", 5.6); add("</g>")
     elif k == "price": path(f"M{x-25} {y-9}Q{x-13} {y-2} {x-11} {y-5}Q{x} {y-17} {x+11} {y-5}Q{x+13} {y-2} {x+25} {y-9}Q{x+22} {y+15} {x} {y+16}Q{x-22} {y+15} {x-25} {y-9}Z", "#d3d8d6", INK, 2); path(f"M{x-19} {y}Q{x} {y+9} {x+19} {y}", "none", "#fff", 2, 'opacity=".8"')
-NAMES = dict(move="Move {}", attack="Attack +{}", shoot="Shoot +{}", buy="Buy {}", force="Force +{}", pillage="Pillage {}", rest="Rest {}", gain="Gain {}")
+NAMES = dict(move="Move {}", attack="Attack +{}", shoot="Shoot +{}", buy="Buy {}", recruit="Recruit +{}", pillage="Pillage {}", rest="Rest {}", gain="Gain {}")
 def sign(k, x, y):
     """A small picture for each action."""
     add(f'<g transform="translate({n(x)} {n(y)})" stroke-linejoin="round" stroke-linecap="round">')
@@ -66,10 +66,11 @@ def sign(k, x, y):
     elif k == "attack": add('<g transform="scale(.82)">'); icon("strength", 0, 2); add("</g>")
     elif k == "shoot": path("M-9 -21Q17 -13 12 0Q17 13 -9 21", "none", INK, 6); path("M-9 -21Q17 -13 12 0Q17 13 -9 21", "none", "#a5552b", 3.4); path("M-9 -21L-15 0L-9 21M-23 0H20", "none", INK, 1.6); path("M18 -5L29 0L18 5Z", F.IRON, INK, 1.3)
     elif k == "buy": add('<g transform="scale(.9)">'); icon("price", 0, 0); add("</g>")
-    elif k == "force": path("M-20 -15H20V15H-20Z", "#a87443", INK, 2); path("M0 -15V15", "none", INK, 1.6); oval(0, 0, 8, 8, "#3a2a1a", 1.8); oval(-13.5, 0, 3.4, 3.4, "#3a2a1a", 1); oval(13.5, 0, 3.4, 3.4, "#3a2a1a", 1)
+    elif k == "recruit": path("M-20 -15H20V15H-20Z", "#a87443", INK, 2); path("M0 -15V15", "none", INK, 1.6); oval(0, 0, 8, 8, "#3a2a1a", 1.8); oval(-13.5, 0, 3.4, 3.4, "#3a2a1a", 1); oval(13.5, 0, 3.4, 3.4, "#3a2a1a", 1)
     elif k == "pillage": path("M-14 17C-25 2 -9 -4 -9 -19C2 -14 2 -6 3 -2C7 -5 7 -10 6 -14C18 -4 22 8 13 17Z", "#d9682c", INK, 1.8); path("M-6 17C-10 8 -1 5 0 -2C7 5 9 11 5 17Z", "#f0c75a")
     elif k == "rest": path("M-22 15V1Q0 -5 22 1V15Q0 18 -22 15Z", F.FELT, INK, 1.8); path("M-25 2Q-14 -11 -5 -15H5Q14 -11 25 2Q0 -5 -25 2Z", F.shade(F.FELT, .92), INK, 1.8); path("M-5 16V4H5V16Z", "#8a2f23", INK, 1.3)
     elif k == "gain": oval(0, 0, 18, 18, "#c8962e", 2); oval(0, 0, 13, 13, "none", 1); path("M-5 -5H5V5H-5Z", "#3a2a1a", INK, 1.2)
+    elif k == "order": path("M-17 21V-22", "none", INK, 6); path("M-17 21V-22", "none", "#8a5a30", 3); path("M-15 -21H22L13 -9L22 3H-15Z", "#b3322a", INK, 1.8); oval(-1, -9, 4.6, 4.6, GOLD, 1.2)
     add("</g>")
 def disc(x, y, r, colour): oval(x, y, r, r, GOLD, 2.4); oval(x, y, r - 5, r - 5, colour, 1.6)
 def finish(file, w, h):
@@ -78,6 +79,7 @@ def finish(file, w, h):
 
 HW, HH = 912, 696                                # a card in hand on the screen, at three times its size. src/ui.rl knows where its actions are
 def left(s, x, y, f, size, fill, most): text(s, x, y, f, size, fill, "start", most=most)
+def label(q, k, v): return q["order"] if k == "order" else NAMES[k].format(v)
 def hand_card(q, acts, colour, people, picture):
     dark = F.shade(colour, .55); unit = q["kind"] == "unit"
     add(f'<rect width="{HW}" height="{HH}" rx="30" fill="{dark}"/><rect x="7" y="7" width="{HW-14}" height="{HH-14}" rx="24" fill="none" stroke="{GOLD}" stroke-width="5"/><rect x="18" y="18" width="{HW-36}" height="{HH-36}" rx="15" fill="url(#paper)"/><path d="M34 18H{HW-34}Q{HW-18} 18 {HW-18} 34V126H18V34Q18 18 34 18Z" fill="{colour}"/><path d="M18 126H{HW-18}" stroke="{GOLD}" stroke-width="5"/>')
@@ -87,7 +89,7 @@ def hand_card(q, acts, colour, people, picture):
     left(q["name"], 156, 76, CAPS, 58, "#fbf1d6", 500); left({"exhaustion": "Goes back when you rest", "khan": "Your khan"}.get(q["kind"], ("Unit" if unit else "General") + " · " + people), 158, 112, ROMAN, 30, "#f0dfb4", 480)
     if q["kind"] != "exhaustion": add('<g transform="translate(730 72) scale(1.45)">'); icon("strength", 0, 2); add("</g>"); text(q["strength"], 822, 104, CAPS, 86, "#fbf1d6")
     for i, (k, v) in enumerate(acts):
-        y = 142 + i * 94; add(f'<rect x="364" y="{y}" width="518" height="86" rx="12" fill="#fbf0d0" stroke="{colour}" stroke-width="4"/>'); add(f'<g transform="translate(414 {y+43}) scale(1.35)">'); sign(k, 0, 0); add("</g>"); left(NAMES[k].format(v), 474, y + 60, CAPS, 50, INK, 392)
+        y = 142 + i * 94; add(f'<rect x="364" y="{y}" width="518" height="86" rx="12" fill="{"#f3cf7a" if k == "order" else "#fbf0d0"}" stroke="{colour}" stroke-width="4"/>'); add(f'<g transform="translate(414 {y+43}) scale(1.35)">'); sign(k, 0, 0); add("</g>"); left(label(q, k, v), 474, y + 60, CAPS, 50, INK, 392)
     price = unit or q["kind"] == "general"; most = 690 if price else 840; words = q["ability"] or q["scene"]; f, size = (ROMAN, 39) if q["ability"] else (ITALIC, 35)
     while len(r := wrap(words, f, size, most)) * size * 1.14 > 142: size -= 1
     for i, row in enumerate(r): left(row, 36, 562 + (142 - len(r) * size * 1.14) / 2 + i * size * 1.14, f, size, INK if q["ability"] else "#5b3f22", most + 9)
@@ -97,6 +99,9 @@ def hand_card(q, acts, colour, people, picture):
 regions = {q["id"]: q for q in json.load(open(os.path.join(HERE, "../map/regions.json"), encoding="utf-8"))}
 rows = [q for q in csv.DictReader(open(os.path.join(HERE, "cards.csv"), encoding="utf-8")) if not sys.argv[2:] or q["id"] in sys.argv[2:]]
 for k in ("svg", "tokens", "hand", "screen"): os.makedirs(os.path.join(HERE, k), exist_ok=True)
+for q in csv.DictReader(open(os.path.join(HERE, "orders.csv"), encoding="utf-8")):                                   # what the generals of the steppe do
+    for c in rows:
+        if c["id"] == q["id"]: c.update(actions="order0 " + q["actions"], ability=q["text"], order=q["order"])
 for q in rows:
     general = q["kind"] == "general"; people, colour, chars = ORIGIN[q["origin"]]; place = regions[q["home"]]
     art = {a.partition("=")[0]: a.partition("=")[2] for a in q["art"].split()}
@@ -112,7 +117,7 @@ for q in rows:
     if q["kind"] != "exhaustion": seal(W - 62, 122, chars, colour)
     acts = re.findall(r"([a-z]+)(\d)", q["actions"]); bw = (aw + 8) / max(len(acts), 1) - 8
     for i, (k, v) in enumerate(acts):
-        x = ax + i * (bw + 8); add(f'<rect x="{n(x)}" y="510" width="{n(bw)}" height="86" rx="9" fill="#f7ebc9" stroke="{colour}" stroke-width="2.500"/>'); sign(k, x + bw / 2, 539); text(NAMES[k].format(v), x + bw / 2, 585, CAPS, 27, INK, most=bw - 14)
+        x = ax + i * (bw + 8); add(f'<rect x="{n(x)}" y="510" width="{n(bw)}" height="86" rx="9" fill="{"#efc76c" if k == "order" else "#f7ebc9"}" stroke="{colour}" stroke-width="2.500"/>'); sign(k, x + bw / 2, 539); text(label(q, k, v), x + bw / 2, 585, CAPS, 27, INK, most=bw - 14)
     if acts:
         e = 604
         if q["ability"]: e = paragraph(q["ability"], 603, ROMAN, 25, W - 96, 64, 1.16); path(f"M180 {n(e + 10)}H{W-180}", "none", colour, 1.8, 'opacity=".7"')
@@ -125,11 +130,10 @@ for q in rows:
     if q["kind"] != "exhaustion": text("Starts in" if q["kind"] == "khan" else "Met in", W / 2, 787, ROMAN, 18, "#5b3f22"); text(place["name"], W / 2, 818, CAPS, 28, colour, most=250)
     finish(os.path.join(HERE, "svg", q["id"] + ".svg"), W, H)
     if q["actions"]: hand_card(q, acts, colour, people, picture)
-    if general or q["kind"] == "khan":
+    if q["actions"] and q["kind"] in ("khan", "unit"):
         low = 52 if art.get("hat") == "boqta" else 0
         add(f'<clipPath id="art"><circle cx="150" cy="150" r="128"/></clipPath><clipPath id="disc"><circle cx="150" cy="150" r="147"/></clipPath>'); disc(150, 150, 146, colour); add(f'<g clip-path="url(#art)"><g transform="translate(-112 {-42 - low}) scale(.98)">'); picture(aw, 424); add("</g></g>"); oval(150, 150, 128, 128, "none", 3.4); add('<g clip-path="url(#disc)"><rect width="300" height="300" filter="url(#silk)" opacity=".62"/></g>')
-        name = q["name"].replace("Mother ", "").replace("Lord ", "").replace("Khan of the ", "")
-        path("M14 218L30 238L14 258H286L270 238L286 218Z", F.shade(colour, .62), GOLD, 3); text(name, 150, 250, CAPS, 38, "#f6e9c8", most=218); finish(os.path.join(HERE, "tokens", q["id"] + ".svg"), 300, 300)
+        oval(150, 232, 58, 58, GOLD, 4); oval(150, 232, 49, 49, F.shade(colour, .5), 2); text(q["strength"], 150, 262, CAPS, 86, "#fff3d0"); finish(os.path.join(HERE, "tokens", q["id"] + ".svg"), 300, 300)      # its Strength
 
 add(f'<rect width="{W}" height="{H}" rx="30" fill="#22352e"/><rect x="12" y="12" width="{W-24}" height="{H-24}" rx="21" fill="none" stroke="{GOLD}" stroke-width="4"/><rect x="26" y="26" width="{W-52}" height="{H-52}" rx="12" fill="#2f4a40" stroke="{GOLD}" stroke-width="2"/>')
 for i in range(9):
@@ -162,7 +166,7 @@ add(f'<defs>{gradient("top", (0, "#1a1008"), (1, "#1a1008"))}</defs><path d="M0 
 
 def table(kind):
     t = "| Card | Origin | Met in | Bid | Strength | Silver | Actions | Source | What we made up |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-    return t + "".join(f"| [{q['name']}](svg/{q['id']}.svg) | {ORIGIN[q['origin']][0]}{', ' + q['clan'] if q['clan'] else ''} | {regions[q['home']]['name']} | {q['bid']} | {q['strength']} | {q['price']} | {', '.join(NAMES[a].format(v) for a, v in re.findall(r'([a-z]+)([0-9])', q['actions']))} | {q['source']} | {q['made_up']} |\n" for q in rows if q["kind"] == kind)
+    return t + "".join(f"| [{q['name']}](svg/{q['id']}.svg) | {ORIGIN[q['origin']][0]}{', ' + q['clan'] if q['clan'] else ''} | {regions[q['home']]['name']} | {q['bid']} | {q['strength']} | {q['price']} | {', '.join(label(q, a, v) for a, v in re.findall(r'([a-z]+)([0-9])', q['actions']))} | {q['source']} | {q['made_up']} |\n" for q in rows if q["kind"] == kind)
 if not sys.argv[2:]:
     with open(os.path.join(HERE, "list.md"), "w", encoding="utf-8") as f: f.write(f"# The cards\n\nWritten by `make_cards.py` from [cards.csv](cards.csv). Edit the CSV, not this file. See the [README](README.md) for what is made up on every card.\n\n## Khans\n\n{table('khan')}\n## Generals\n\n{table('general')}\n## Units\n\n{table('unit')}")
 print(len(rows), "cards")

@@ -21,7 +21,7 @@ Status: the board is built, but no rules have been agreed yet. `src/` holds the 
 - **Board**: the map on old silk. It is divided into 58 regions based on historical ones. An earlier version with hexes is kept under the git tag `hexes`.
 - **A round**: draw 4 cards, commit one to initiative, then in order of initiative play the other 3. For each card, do one of its actions. They differ from card to card: move, attack, buy units where you are, pillage where you are, and so on.
 - **Places of tribes** have a face-down deck of cards. Our proposal for all this: [steppe.md](steppe.md).
-- **Cards**: general cards and unit cards. Generals are historical characters, and can be on the board as tokens. Units are historical units, and each has an origin, such as Merkit or Mongol. First draft: [cards/](cards/README.md).
+- **Cards**: general cards and unit cards. Generals are historical characters. They were tokens on the board at first, and are now only cards with orders. Each unit has a disc on the board. Units are historical units, and each has an origin, such as Merkit or Mongol. First draft: [cards/](cards/README.md).
 - The map should be historically accurate. See [map/](map/README.md).
 - **Sources**: record where each historical claim comes from. Whatever we make up is listed and told to the designer. For the map, see [What we made up](map/sources.md#what-we-made-up).
 - The game needs plenty of military units of the time and area. The pool is in [units.md](units.md).

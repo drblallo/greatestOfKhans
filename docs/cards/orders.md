@@ -6,7 +6,7 @@ When you play a general, choose the order or one of the ordinary actions. **The 
 
 | General | Bid | Strength | Silver | Order | Or | Built on | Doubt |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Bo'orchu** | 5 | 3 | 1 | **Win Back:** Take a unit card from your discard pile and play it now. | Buy 2, Rest 1 | He helped a stranger win back stolen horses. SH §90 |  |
+| **Bo'orchu** | 5 | 3 | 1 | **Win Back:** Take a unit card from your discard pile. You may play it this turn. | Buy 2, Rest 1 | He helped a stranger win back stolen horses. SH §90 |  |
 | **Muqali** | 4 | 4 | 4 | **Left Wing:** Two of your units in the same region may each do Move 1 or Attack +0. | Recruit +1, Rest 1 | A commander of many men. SH §202 | That he led the left wing is from memory. We still have to check the passage |
 | **Jebe** | 8 | 3 | 4 | **The Arrow:** One of your units does Shoot +2, up to two regions away. | Recruit +1 | He shot Temüjin's horse from a ridge, and was named after an arrow. SH §147 |  |
 | **Sübe'etei** | 7 | 4 | 5 | **Pursuit:** One of your units does Move 4, and gets no exhaustion. | Recruit +1 | Sent after the sons of the Merkit, however far they fled. SH §199 |  |
@@ -19,7 +19,7 @@ When you play a general, choose the order or one of the ordinary actions. **The 
 | **Qudu** | 8 | 3 | 2 | **For the Father:** One of your units does Attack +1, or Attack +4 if you have lost a unit since your last turn. | Pillage 1 | The sons could only save their father's head. SH §198 | The revenge is ours. The source only has them flee |
 | **Megüjin Se'ültü** | 2 | 4 | 3 | **Stockade:** Until your next turn, your units in one region have +2 Strength when attacked. | Rest 1, Pillage 1 | Held out in a stockade until two armies broke it. SH §133 |  |
 | **Yeke Cheren** | 3 | 3 | 2 | **Hidden Knives:** Until your next turn, a unit that beats one of yours is lost too. | Buy 1, Recruit +1 | Had every man hide a knife in his sleeve. SH §154 |  |
-| **Senggüm** | 6 | 3 | 3 | **False Feast:** Buy off an enemy unit beside one of your discs: pay its price and 1 more. It is yours, with its card. | Buy 2 | Invited Temüjin to a betrothal feast, to seize him there. SH §168 | The source has a trap for one man, not a bribe |
+| **Senggüm** | 6 | 3 | 3 | **False Feast:** Buy off an enemy unit beside one of your discs: pay its price and 1 more. It comes to you, with its card. | Buy 2 | Invited Temüjin to a betrothal feast, to seize him there. SH §168 | The source has a trap for one man, not a bribe |
 | **Qadaq** | 3 | 4 | 3 | **Three Days:** Your khan does Move 2, and may pass through enemies. | Recruit +1, Rest 1 | Fought for three days so that his lord could escape. SH §185 |  |
 | **Qori Shilemün** | 1 | 4 | 3 | **Last Wave:** One of your units does Attack +1, or Attack +3 if you have already attacked this turn. | Recruit +1 | Led the khan's thousand bodyguards in the last wave. SH §170 |  |
 | **Kökse'ü Sabraq** | 3 | 5 | 4 | **Old Soldier:** Look at the top 3 cards of your deck, and put them back in any order. | Recruit +2, Rest 1 | The veteran who told his khan to stop boasting. SH §189 |  |

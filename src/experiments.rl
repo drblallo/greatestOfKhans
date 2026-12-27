@@ -11,7 +11,7 @@ fun experiment_winners(Game g, Vector<AnyGameAction> moves) -> Percentage:
         result.add(people_name(g.t.warlords[g.t.winner].people))
     return result
 
-# How do warlords get people?
+# What do generals and units do?
 # How often each of these was chosen.
 fun experiment_ways(Game g, Vector<AnyGameAction> moves) -> Percentage:
     let result : Percentage
@@ -21,12 +21,26 @@ fun experiment_ways(Game g, Vector<AnyGameAction> moves) -> Percentage:
             result.add("Bought a card"s)
         if move is GameBuyNothing:
             result.add("Looked and bought nothing"s)
-        if move is GameKeepGeneral:
-            result.add("Kept a captured general"s)
+        if move is GameAttack:
+            result.add("Attacked or shot"s)
+        if move is GameBuyOff:
+            result.add("Bought off an enemy unit"s)
+    return result
+
+# How many units does a game cost?
+# Units lost in fights by all khans. Every third unit that a khan loses costs him a standard.
+fun experiment_lost(Game g, Vector<AnyGameAction> moves) -> Distribution:
+    let result : Distribution
+    let count = 0
+    let i = 0
+    while i != g.t.players:
+        count = count + g.t.warlords[i].lost
+        i = i + 1
+    result.add(count)
     return result
 
 # How many rounds does a game last?
-# From round 9 on, the assembly takes a standard each round.
+# After round 40, the khan with the most standards wins.
 fun experiment_rounds(Game g, Vector<AnyGameAction> moves) -> Distribution:
     let result : Distribution
     result.add(g.t.round)

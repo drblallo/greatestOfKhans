@@ -15,10 +15,12 @@ const MOVE = 1
 const ATTACK = 2
 const SHOOT = 3
 const BUY = 4
-const FORCE = 5
+const RECRUIT = 5
 const PILLAGE = 6
 const REST = 7
 const GAIN = 8
+# The own order of a general. order_code() in table.rl says what it does.
+const ORDER = 9
 
 cls Cards:
     Int[63] kind

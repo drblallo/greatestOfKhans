@@ -35,145 +35,199 @@ fun at_most(Int a, Int b) -> Int:
         return a + 0
     return b + 0
 
-fun nearest_enemy(Table t, Int player, Int region) -> Int:
-    let best = 9
+# How far the nearest khan of another warlord is, less for those with few standards.
+fun nearest_prey(Table t, Int player, Int region) -> Int:
+    let best = 99
     let i = 0
-    while i != ARMIES:
-        if t.armies[i].owner != NOBODY and t.armies[i].owner != player:
-            best = at_most(best, DISTANCES.steps[(region * REGIONS) + t.armies[i].region])
+    while i != PLAYERS:
+        if t.discs[i].owner != NOBODY and t.discs[i].owner != player:
+            let far = (DISTANCES.steps[(region * REGIONS) + t.discs[i].region] * 10) - (5 * (STANDARDS - t.warlords[t.discs[i].owner].standards))
+            best = at_most(best, far)
         i = i + 1
     return best
 
 fun enemies_beside(Table t, Int player, Int region) -> Int:
     let count = 0
     let i = 0
-    while i != ARMIES:
-        if t.armies[i].owner != NOBODY and t.armies[i].owner != player and are_neighbours(region, t.armies[i].region):
+    while i != DISCS:
+        if is_shown(t, i) and t.discs[i].owner != player:
+            if are_neighbours(region, t.discs[i].region):
+                count = count + 1
+        i = i + 1
+    return count
+
+fun units_in(Table t, Int player, Int region) -> Int:
+    let count = 0
+    let i = PLAYERS + 0
+    while i != DISCS:
+        if t.discs[i].owner == player and t.discs[i].region == region:
             count = count + 1
         i = i + 1
     return count
 
 # All values are in hundredths. `peace` is 0 for a warlord who seeks fights, and higher for one who avoids them.
-fun worth_of_move(Table t, Int army, Int to, Int hard, Int peace) -> Int:
-    let player = t.armies[army].owner + 0
-    let here = t.armies[army].region + 0
-    let value = 50 * (at_most(count_in(t, to), 3) - at_most(count_in(t, here), 3))
-    value = value - (90 * hard)
-    let closer = (nearest_enemy(t, player, here) - nearest_enemy(t, player, to)) * (15 + (t.round * 5))
-    let beside = 30 * enemies_beside(t, player, to)
-    if t.armies[army].hurt:
-        return value - ((closer * 3) / 2) - (beside * 2)
-    if CARDS.kind[army] == KHAN or peace != 0:
-        return value - ((closer * 3) / 10) - beside
-    return value + closer + beside
-
-fun worth_of_fight(Table t, Int kind, Int code, Int number, Int army, Int foe, Int peace) -> Int:
-    let edge = CARDS.strength[kind] + number - CARDS.strength[foe]
-    if is_unit(kind) and CARDS.origin[kind] == origin_of(army):
-        edge = edge + 1
-    let ground = ground_of(t.armies[foe].region)
-    if ground == MOUNTAIN or ground == FOREST:
-        edge = edge - 1
-    if foe == MUQALI or foe == QA_ATAI:
-        edge = edge - 2
-    let value = (edge * 100) + 20 - peace
-    if t.armies[foe].hurt:
-        value = value + 180
-    if code == SHOOT:
-        value = value + 120
-    if CARDS.kind[foe] == KHAN:
-        value = value + 100 + (120 * (STANDARDS - t.warlords[t.armies[foe].owner].standards))
+# How good it is for a disc of a player to stand in a region.
+fun pull(Table t, Int player, Bool khan, Int here, Int region, Int peace) -> Int:
+    let value = 35 * at_most(count_in(t, region), 3)
+    let mates = units_in(t, player, region)
+    if khan:
+        return value + (90 * at_most(mates, 2)) - (50 * enemies_beside(t, player, region))
+    if region == here:
+        mates = mates - 1
+    if peace == 0:
+        value = value - ((nearest_prey(t, player, region) * (20 + (5 * t.round))) / 10)
+    else:
+        value = value - (30 * enemies_beside(t, player, region))
+    if mates < 1 and t.discs[khan_disc(t, player)].region == region:
+        value = value + 160
     return value
 
-fun best_foe(Table t, Int kind, Int code, Int number, Int army, Int peace) -> Int:
+fun worth_of_move(Table t, Int disc, Int to, Int hard, Int peace) -> Int:
+    let here = t.discs[disc].region + 0
+    let owner = t.discs[disc].owner + 0
+    return pull(t, owner, is_khan(disc), here, to, peace) - pull(t, owner, is_khan(disc), here, here, peace) - (70 * hard)
+
+fun worth_of_fight(Table t, Int code, Int number, Int disc, Int foe, Int peace) -> Int:
+    let edge = (CARDS.strength[t.discs[disc].kind] + number - defence_of(t, foe)) * 100
+    if code != SHOOT:
+        edge = edge - 80
+    # The chance to win, in hundredths, more or less
+    let chance = 50 + (edge / 5)
+    if chance > 95:
+        chance = 95
+    if chance < 4:
+        chance = 4
+    let prize = 150 + (60 * CARDS.price[t.discs[foe].kind])
+    if is_khan(foe):
+        prize = 400 + (250 * (STANDARDS - t.warlords[t.discs[foe].owner].standards))
+    else if t.warlords[t.discs[foe].owner].lost % ROUT == ROUT - 1:
+        prize = prize + 150
+    if is_khan(disc):
+        prize = (prize * 3) / 4
+    if peace != 0:
+        prize = prize / 2
+    return (prize * chance) / 100
+
+fun best_foe(Table t, Int code, Int number, Int disc, Int far, Int peace) -> Int:
     let best = -1
     let most = 0
     let foe = 0
-    while foe != ARMIES:
-        if can_fight(t, army, foe, code, t.warlords[t.turn].silver):
-            let value = worth_of_fight(t, kind, code, number, army, foe, peace)
-            if best == -1 or value > most:
-                best = foe + 0
-                most = value
+    while foe != DISCS:
+        if is_shown(t, foe) and t.discs[foe].owner != t.discs[disc].owner:
+            if within(t.discs[disc].region, t.discs[foe].region, far):
+                if can_be_attacked(t, t.discs[disc].owner, foe):
+                    let value = worth_of_fight(t, code, number, disc, foe, peace)
+                    if best == -1 or value > most:
+                        best = foe + 0
+                        most = value
         foe = foe + 1
     return best
 
-fun worth_of_army(Table t, Int kind, Int code, Int number, Int army, Int peace) -> Int:
-    let silver = t.warlords[t.turn].silver + 0
-    if code == BUY:
-        let value = 30 * (number + 1)
-        if silver >= 2:
-            value = value + 210
-        if cards_of(t, t.turn) > 16:
-            value = value - 200
-        return value
-    if code == FORCE:
-        return 130 + (40 * (CARDS.strength[kind] + number - 4))
-    if code == PILLAGE:
-        return (900 * number) / (5 + silver)
+# What the best move or fight of a disc is worth
+fun worth_of_disc(Table t, Int kind, Int code, Int number, Int disc, Int peace) -> Int:
+    let most = -900
+    let power = number + 0
+    let far = 1
+    if kind == JEBE:
+        far = 2
     if code == MOVE:
-        let steps = steps_of(t, army, number)
-        let reach = reach_of(t, army, steps)
-        let most = -900
+        let reach = reach_of(t, t.discs[disc].region, t.discs[disc].owner, number, goes_through(kind))
         let i = 0
         while i != REGIONS:
-            if reach.hard[i] != 9 and i != t.armies[army].region:
-                let value = worth_of_move(t, army, i, reach.hard[i], peace)
+            if reach.hard[i] != 9 and i != t.discs[disc].region:
+                let hard = reach.hard[i] + 0
+                if kind == SUBE_ETEI or kind == QUDUQA or kind == OYIRAT_GUIDES:
+                    hard = 0
+                let value = worth_of_move(t, disc, i, hard, peace)
                 if value > most:
                     most = value
             i = i + 1
-        return most
-    let foe = best_foe(t, kind, code, number, army, peace)
-    if foe == -1:
-        return -900
-    return worth_of_fight(t, kind, code, number, army, foe, peace)
+        power = 0
+        if kind != MUQALI:
+            return most
+    let foe = best_foe(t, code, power, disc, far, peace)
+    if foe != -1:
+        let value = worth_of_fight(t, code, power, disc, foe, peace)
+        if value > most:
+            most = value
+    return most
 
-fun best_army(Table t, Int kind, Int code, Int number, Int peace) -> Int:
+fun deck_worth(Table t, Int player, Int value) -> Int:
+    if cards_of(t, player) > 16:
+        return (value * 2) / 5
+    return value
+
+# How many enemies stand beside the discs of a player, where that is worst
+fun worst_region(Table t, Int player) -> Int:
     let best = -1
-    let most = 0
-    let army = 0
-    while army != ARMIES:
-        if can_use(t, t.turn, kind, code, number, army):
-            let value = worth_of_army(t, kind, code, number, army, peace)
-            if best == -1 or value > most:
-                best = army + 0
-                most = value
-        army = army + 1
+    let most = -1
+    let i = 0
+    while i != DISCS:
+        if is_shown(t, i) and t.discs[i].owner == player:
+            let count = enemies_beside(t, player, t.discs[i].region)
+            if count > most:
+                most = count
+                best = t.discs[i].region + 0
+        i = i + 1
     return best
 
 fun tired_cards(Table t, Int player) -> Int:
     let count = 0
-    let i = 0
+    let i = DISCS + 0
     while i != COPIES:
         if kind_of(i) == EXHAUSTION and (t.place[i].value == spot_of(player, DISCARD) or t.place[i].value == spot_of(player, HAND)):
             count = count + 1
         i = i + 1
     return count
 
-fun hurt_army(Table t, Int player) -> Int:
-    let i = 0
-    while i != ARMIES:
-        if t.armies[i].owner == player and t.armies[i].hurt:
-            return i
-        i = i + 1
-    return -1
-
 # The value of an action of a card in hand, or -1000 if it can't be played.
 fun worth_of_play(Table t, Int slot, Int choice, Int peace) -> Int:
     if !can_play(t, slot, choice):
         return -1000
-    let kind = kind_of(t.warlords[t.turn].hand[slot].value)
-    let code = action_in_hand(t, t.turn, kind, choice)
-    let number = number_in_hand(kind, choice)
+    let me = t.turn + 0
+    let kind = kind_of(t.warlords[me].hand[slot].value)
+    let code = code_of(kind, choice)
+    let number = number_of(t, me, kind, choice)
+    let silver = t.warlords[me].silver + 0
     if code == GAIN:
-        return (880 * number) / (8 + t.warlords[t.turn].silver)
+        return (660 * number) / (6 + silver)
     if code == REST:
-        if kind != EXHAUSTION and hurt_army(t, t.turn) != -1:
-            return 260
-        return 10 + (110 * at_most(number, tired_cards(t, t.turn)))
-    if kind == EXHAUSTION:
-        return worth_of_army(t, kind, code, number, BARCHUQ, peace)
-    return worth_of_army(t, kind, code, number, best_army(t, kind, code, number, peace), peace)
+        return 5 + (110 * at_most(number, tired_cards(t, me)))
+    if code == BUY:
+        if silver >= 2:
+            return deck_worth(t, me, 190 + (30 * number))
+        return deck_worth(t, me, 30 + (30 * number))
+    if code == RECRUIT:
+        return deck_worth(t, me, 130 + (35 * (CARDS.strength[kind] + number - 4)))
+    if code == TAKE:
+        return deck_worth(t, me, 240)
+    if code == PILLAGE:
+        return (640 * number) / (4 + silver)
+    if code == RECALL:
+        return 170
+    if code == WARN or code == TIRE:
+        return 160
+    if code == SORT:
+        return 40
+    if code == BRIBE:
+        return 300
+    if code == TOGETHER:
+        return 90 - (3 * peace) / 10
+    if code == GUARD or code == PEACE:
+        return 45 * enemies_beside(t, me, worst_region(t, me))
+    let most = -900
+    let i = 0
+    while i != DISCS:
+        if can_act(t, me, kind, code, number, i):
+            let value = worth_of_disc(t, kind, code, number, i, peace)
+            if value > most:
+                most = value
+        i = i + 1
+    if is_order(kind, choice) and (kind == MUQALI or kind == QUDUQA or kind == JURCHEDEI):
+        most = (most * 7) / 5
+    if is_order(kind, choice) and kind == QUYILDAR:
+        most = most - 80
+    return most
 
 fun best_worth(Table t, Int slot, Int peace) -> Int:
     let most = -1000
@@ -185,15 +239,29 @@ fun best_worth(Table t, Int slot, Int peace) -> Int:
         choice = choice + 1
     return most
 
-# The marked region farthest from enemies.
-fun safest_spot(Table t, Int player) -> Int:
+# The marked region that is best for a khan or for working there.
+fun best_spot(Table t, Int player, Bool khan, Int peace) -> Int:
     let best = -1
+    let most = 0
     let i = 0
     while i != REGIONS:
         if t.spots[i]:
+            let value = pull(t, player, khan, -1, i, peace)
+            if best == -1 or value > most:
+                best = i + 0
+                most = value
+        i = i + 1
+    return best
+
+# The marked disc that costs most, or with `cheap` the cheapest card that was looked at
+fun dearest_looked(Table t, Bool cheap) -> Int:
+    let best = -1
+    let i = 0
+    while i != 4:
+        if t.looked[i].value != -1:
             if best == -1:
                 best = i + 0
-            else if nearest_enemy(t, player, i) > nearest_enemy(t, player, best):
+            else if (strength_of(t.looked[i].value) < strength_of(t.looked[best].value)) == cheap:
                 best = i + 0
         i = i + 1
     return best
@@ -201,23 +269,19 @@ fun safest_spot(Table t, Int player) -> Int:
 fun choose(Game g, Int player, Int luck, Int peace) -> AnyGameAction:
     let any : AnyGameAction
     ref t = g.t
-    let commit : GameCommit
-    let play : GamePlayCard
-    let slot = 0
+    let i = 0
     if can g.end_turn():
+        let play : GamePlayCard
         let most = 0
         let found = false
-        while slot != 4:
-            let choice = 0
-            while choice != 4:
-                let value = worth_of_play(t, slot, choice, peace)
-                if value > most:
-                    most = value
-                    found = true
-                    play.card.value = slot + 0
-                    play.choice.value = choice + 0
-                choice = choice + 1
-            slot = slot + 1
+        while i != 16:
+            let value = worth_of_play(t, i / 4, i % 4, peace)
+            if value > most:
+                most = value
+                found = true
+                play.card.value = i / 4
+                play.choice.value = i % 4
+            i = i + 1
         if found:
             any = play
             return any
@@ -227,13 +291,11 @@ fun choose(Game g, Int player, Int luck, Int peace) -> AnyGameAction:
     if can g.buy_nothing():
         let buy : GameBuyCard
         let most = -1
-        let i = 0
         while i != 4:
             if can_buy(t, i):
-                let kind = kind_of(t.looked[i].value)
-                let value = CARDS.price[kind] * 2
-                if kind < ARMIES:
-                    value = value + 3
+                let value = CARDS.price[kind_of(t.looked[i].value)] * 2
+                if is_general(kind_of(t.looked[i].value)):
+                    value = value + 1
                 if value > most:
                     most = value
                     buy.which.value = i + 0
@@ -244,111 +306,129 @@ fun choose(Game g, Int player, Int luck, Int peace) -> AnyGameAction:
         let nothing : GameBuyNothing
         any = nothing
         return any
-    if can g.heal_nobody():
-        let heal : GameHeal
-        heal.army.value = hurt_army(t, player)
-        any = heal
-        return any
-    if can g.keep_general():
-        let keep : GameKeepGeneral
-        any = keep
-        return any
-    if can g.pay_them():
-        let pay : GamePayThem
-        any = pay
-        return any
-    if can g.hold_back():
-        let charge : GameCharge
-        if t.foe < PLAYERS:
-            if t.warlords[t.armies[t.foe].owner].standards == 1:
-                any = charge
-                return any
-        let hold : GameHoldBack
-        any = hold
-        return any
-    if can g.khan_stays():
-        let leave : GameKhanLeaves
-        leave.to.value = safest_spot(t, player)
-        if t.warlords[player].standards == 1:
-            any = leave
-            return any
-        let stays : GameKhanStays
-        any = stays
-        return any
-    if can g.stay():
-        let ride : GameRideOn
-        ride.to.value = safest_spot(t, player)
-        if t.armies[JEBE].hurt:
-            any = ride
-            return any
-        let stay : GameStay
-        any = stay
-        return any
     if can g.scout_nowhere():
         let nowhere : GameScoutNowhere
         any = nowhere
         return any
-    let use : GameUseArmy
-    let army = 0
-    if t.card != -1 and must_choose_army(t):
-        army = best_army(t, t.kind, t.act_code, t.number, peace)
-        if army != -1:
-            use.army.value = army
-            if can g.use_army(use.army):
-                any = use
-                return any
-    let to : GameMoveTo
-    if t.act_code == MOVE and t.army != -1:
-        let reach = reach_of(t, t.army, steps_of(t, t.army, t.number))
+    if looked_count(t) != 0:
+        let discard : GameDiscardCard
+        discard.which.value = dearest_looked(t, false)
+        if can g.discard_card(discard.which):
+            any = discard
+            return any
+        let take : GameTakeGeneral
+        take.which.value = dearest_looked(t, false)
+        if can g.take_general(take.which):
+            any = take
+            return any
+        let back : GamePutBack
+        back.which.value = dearest_looked(t, true)
+        any = back
+        return any
+    if t.card == -1:
+        # Commits a high bid that would do little on the board.
+        let commit : GameCommit
+        t.turn = player + 0
         let most = -9999
-        let i = 0
+        while i != 4:
+            if t.warlords[player].hand[i].value != -1:
+                let value = (CARDS.bid[kind_of(t.warlords[player].hand[i].value)] * 30) - best_worth(t, i, peace)
+                if value > most:
+                    most = value
+                    commit.card.value = i + 0
+            i = i + 1
+        any = commit
+        return any
+    let retreat : GameRetreatTo
+    let region = best_spot(t, player, true, peace)
+    if region != -1:
+        retreat.to.value = region
+        if can g.retreat_to(retreat.to):
+            any = retreat
+            return any
+        let pick : GamePickRegion
+        if t.act_code == GUARD:
+            region = worst_region(t, player)
+        pick.at.value = region
+        if can g.pick_region(pick.at):
+            any = pick
+            return any
+    let warlord : GamePickWarlord
+    while i != PLAYERS:
+        if t.seats[i]:
+            warlord.other.value = i + 0
+            if can g.pick_warlord(warlord.other):
+                any = warlord
+                return any
+        i = i + 1
+    # Which disc: the one that can do most. For Bo'orchu and Senggum, the dearest.
+    let best = -1
+    let most = -9999
+    i = 0
+    while i != DISCS:
+        if t.targets[i] or (t.act_code == BRIBE and t.foes[i]):
+            let value = CARDS.price[t.discs[i].kind] + 0
+            if needs_disc(t.act_code):
+                value = worth_of_disc(t, t.kind, t.act_code, t.number, i, peace)
+            if value > most:
+                best = i + 0
+                most = value
+        i = i + 1
+    if best != -1:
+        let stop : GameStop
+        if t.optional and most <= 0 and can g.stop():
+            any = stop
+            return any
+        let use : GameUseDisc
+        use.disc.value = best
+        if can g.use_disc(use.disc):
+            any = use
+            return any
+        let recall : GameRecallUnit
+        recall.disc.value = best
+        if can g.recall_unit(recall.disc):
+            any = recall
+            return any
+        let bribe : GameBuyOff
+        bribe.disc.value = best
+        any = bribe
+        return any
+    # Where to, or whom
+    let to : GameMoveTo
+    most = -9999
+    if t.act_code == MOVE or t.act_code == TOGETHER:
+        let reach = reach_of(t, t.discs[t.disc].region, player, t.number, t.through)
+        i = 0
         while i != REGIONS:
-            if t.spots[i] and reach.hard[i] != 9:
-                let value = worth_of_move(t, t.army, i, reach.hard[i], peace) + ((luck / (i + 1)) % 40)
+            if t.spots[i]:
+                let hard = reach.hard[i] + 0
+                if t.guided:
+                    hard = 0
+                let value = worth_of_move(t, t.disc, i, hard, peace) + ((luck / (i + 1)) % 40)
                 if value > most:
                     most = value
                     to.to.value = i + 0
             i = i + 1
-        if can g.move_to(to.to):
-            any = to
-            return any
-    let back : GameRetreatTo
-    let safe = safest_spot(t, player)
-    if safe != -1:
-        back.to.value = safe
-        if can g.retreat_to(back.to):
-            any = back
-            return any
     let attack : GameAttack
-    if t.army != -1:
-        let foe = best_foe(t, t.kind, t.act_code, t.number, t.army, peace)
-        if foe != -1:
-            attack.foe.value = foe
-            if can g.attack(attack.foe):
+    let power = t.number + 0
+    if t.act_code == MOVE:
+        power = 0
+    let foe = -1
+    if t.act_code != TOGETHER:
+        foe = best_foe(t, t.act_code, power, t.disc, t.far, peace)
+    if foe != -1:
+        attack.foe.value = foe
+        if can g.attack(attack.foe):
+            if worth_of_fight(t, t.act_code, power, t.disc, foe, peace) > most:
                 any = attack
                 return any
-    if can g.stop_attacking():
-        let stop : GameStopAttacking
-        any = stop
-        return any
-    # Commits a high bid that would do little on the board.
-    t.turn = player + 0
-    let most = -9999
-    slot = 0
-    while slot != 4:
-        if t.warlords[player].hand[slot].value != -1:
-            let value = (CARDS.bid[kind_of(t.warlords[player].hand[slot].value)] * 30) - best_worth(t, slot, peace)
-            if value > most:
-                most = value
-                commit.card.value = slot + 0
-        slot = slot + 1
-    any = commit
+    any = to
     return any
 
-# Buys and forces people to join, and attacks when it looks good. Weak generals and khans short of standards draw it.
+# Buys and recruits, goes for the khans of others and attacks what it can beat.
 fun bot_warlord(Game g, Int player, Int luck) -> AnyGameAction:
     return choose(g, player, luck, 0)
 
-# Gathers people and silver, and keeps away from other warlords. It only fights when it is much stronger.
+# Gathers people and silver, and keeps away from others. It fights when nothing else is better.
 fun bot_gatherer(Game g, Int player, Int luck) -> AnyGameAction:
     return choose(g, player, luck, 200)

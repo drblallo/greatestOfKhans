@@ -3,14 +3,13 @@ Usage: python tools/try_discs.py [games] [players] [NAME=number ...]. The orders
 Texts on units are left out."""
 import collections, csv, json, math, random, re, statistics as st, sys
 from pathlib import Path
-MOST, LIVES, CALL, GUARD, ONCE, CAMP, SEED, ROUT = 40, 3, 99, 1, 1, 1, 1, 3      # ROUT: how many lost units cost a standard. The others: when to give up, standards, first assembly, units guard their khan, one standard a round, only some units buy, seed
+MOST, LIVES, CALL, GUARD, ONCE, SEED, ROUT = 40, 3, 99, 1, 1, 1, 3      # ROUT: how many lost units cost a standard. The others: when to give up, standards, first assembly, units guard their khan, one standard a round, seed
 for a in sys.argv[3:]: globals()[a.split("=")[0]] = int(a.split("=")[1])
 D = Path(__file__).resolve().parents[1] / "docs"; read = lambda f: list(csv.DictReader(open(D / "cards" / f, encoding="utf-8")))
 CARDS = {q["id"]: q for q in read("cards.csv")}; ORDERS = {q["id"]: q for q in read("orders.csv")}
 acts = lambda s: [(a, int(k)) for a, k in re.findall(r"([a-z]+)(\d)", s)]
 for q in CARDS.values():
-    q["act"] = acts(ORDERS[q["id"]]["actions"]) + [("order", 0)] if q["id"] in ORDERS else acts(q["actions"].replace("force", "recruit")); q["S"], q["B"], q["P"] = int(q["strength"]), int(q["bid"]), int(q["price"])
-CARDS["tayichiut"]["act"] = acts("move2 shoot0")
+    q["act"] = acts(ORDERS[q["id"]]["actions"]) + [("order", 0)] if q["id"] in ORDERS else acts(q["actions"]); q["S"], q["B"], q["P"] = int(q["strength"]), int(q["bid"]), int(q["price"])
 CARDS["tired"] = dict(id="tired", kind="tired", S=0, B=0, P=0, act=[("rest", 1)]); CARDS["khan"] = dict(CARDS["khan-mongol"], id="khan")
 MAP = {q["id"]: q for q in json.load(open(D / "map/regions.json", encoding="utf-8")) if q["realm"] == "steppe"}
 NEAR = {a: [b for b in q["borders"] if b in MAP] for a, q in MAP.items()}; FAR = {}
@@ -181,7 +180,6 @@ class Game:
     def options(g, p, c):
         for act, k in CARDS[c]["act"]:
             if act == "order": yield from g.order(p, c)
-            elif CAMP and UNIT(c) and act in ("buy", "recruit") and CARDS[c]["S"] > 2 and c not in ("onggirat-riders",): continue
             else: yield from g.ordinary(p, c, act, k, [d for d in p.discs if d[0] == c] if UNIT(c) or c == "khan" else p.discs)
     def play(g):
         while len([p for p in g.players if p.discs]) > 1 and g.round < MOST:

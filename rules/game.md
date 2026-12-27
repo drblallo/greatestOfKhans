@@ -1,12 +1,14 @@
 # The greatest of Khans
 
-About the year 1200, warlords of the steppe compete to become khan of khans. Gather generals and riders from the tribes you meet: buy them, force them to join, or pillage them for silver. The last khan wins.
+About the year 1200, warlords of the steppe compete to become khan of khans. Gather generals and riders from the tribes you meet: buy them, recruit them, or pillage them for silver. The last khan wins.
 
-**This is a first draft of part one.** Part two, the march on Zhongdu, the capital of the Jin Empire, isn't written yet. All numbers and special rules are proposals.
+**This is a draft of part one.** Part two, the march on Zhongdu, the capital of the Jin Empire, isn't written yet. All numbers and special rules are proposals.
 
 ## Setup
 
-Three or four people play. Luck decides who leads the Mongols, the Kereyit, the Naiman or the Merkit. You start with your khan, one general and six units as your deck of cards, some silver, and three standards. Your khan and your generals are also armies on the map.
+Three or four people play. Luck decides who leads the Mongols, the Kereyit, the Naiman or the Merkit. You start with your khan, one general and six units as your deck of cards, some silver, and three standards.
+
+**Your khan and each of your unit cards have a disc on the map.** They all start in your home region. Units of the same kind in one region make a stack, with their number on it. The number at the bottom of a disc is its Strength. Generals are only cards.
 
 Each place of a tribe has a pile of cards face down. The number on it says how many are left. Nobody can enter the Jin Empire or Western Xia.
 
@@ -16,40 +18,42 @@ Each place of a tribe has a pile of cards face down. The number on it says how m
 2. Everybody commits one to initiative. The number in its corner is the bid.
 3. The highest bid goes first. On your turn, play your other 3 cards one after another. **Do one of the actions printed on each card.** You can also end your turn early.
 
-On a tied bid, whoever has fewer generals goes first, then the lower seat.
+On a tied bid, whoever has fewer discs goes first, then the lower seat.
 
-The card of a khan or general acts with that army. A unit can act with any of your armies, and has 1 more Strength if the general comes from the same people.
+A unit card acts with one disc of that unit, whichever you like. The khan's card acts with your khan. A general gives an order, or does one of the other actions in any region where you have a disc.
 
 ## Actions
 
-- **Move 2:** move up to 2 regions, but not into or through enemies. For each region of mountains or desert that you enter, you get an exhaustion card.
-- **Attack +1:** fight an enemy army in a region beside yours.
-- **Shoot +1:** the same, but you lose nothing if you fail, and don't move in if you win.
-- **Buy 2:** look at the top 2 cards where your army is. You may buy one. The others go to the bottom.
-- **Force +1:** turn over the top card where your army is, and fight it. If you win, it joins you. You get an exhaustion card either way.
-- **Pillage 1:** the top card where your army is leaves the game. You get its price in silver, at least 1.
-- **Rest 2:** give back 2 exhaustion cards. In place of one, you may heal a hurt general.
+- **Move 2:** move the disc up to 2 regions, but not into or through enemies. For each region of mountains or desert on the way, you get an exhaustion card.
+- **Attack +1:** fight an enemy disc in a region beside yours. If you win and no enemy is left there, you move in.
+- **Shoot +1:** the same, but the enemy turns over only one card, and you don't move in.
+- **Buy 2:** look at the top 2 cards in the region. You may buy one. The others go to the bottom.
+- **Recruit +1:** turn over the top card in the region, and fight it. If you win, it joins you. If not, it goes to the bottom. You get an exhaustion card either way.
+- **Pillage 1:** the top card in the region leaves the game. You get its price in silver, at least 1.
+- **Rest 2:** give back 2 exhaustion cards from your hand or discard pile.
 - **Gain 1:** take 1 silver.
 
-New cards go to your discard pile. A new general also stands on the map. An exhaustion card has a bid of 0, and only gives itself back when you play it.
+New cards go to your discard pile, and the disc of a new unit to the region where you got it. An exhaustion card has a bid of 0, and only gives itself back when you play it.
+
+## Orders
+
+Each general has an order of their own, on top of the card. The card says what it does. An order that lasts "until your next turn" is shown beside the map.
 
 ## Fights
 
-- The attacker adds the Strength of the card, the number on the action, and the Strength of the top card of their deck.
-- The defender adds the Strength of the khan or general, and the better of the top two cards of their deck. In mountains and forest, add 1.
+- The attacker adds the Strength of the unit, the number on the action, and the Strength of the top card of their deck.
+- The defender adds the Strength of the unit, and the better of the top two cards of their deck. In mountains and forest, add 1.
 - The attacker needs more than the defender.
-- When you force a card, it defends with its own Strength and that of the next card in the pile.
+- When you recruit a card, it defends with its own Strength and that of the next card in the pile.
 
-If the attacker wins, the defender's better card goes home if it is a unit, which means back into the pile where it is met. A beaten general is hurt and has to leave. One who was already hurt, or has nowhere to go, is captured: the winner may pay the price to keep them. A beaten khan loses a standard.
+**A beaten unit leaves the game,** with one card of its kind: from the hand first, then from the discard pile, then from the deck. **A failed attack costs nothing.**
 
-If an attack fails, the unit you played goes home. A general is hurt if you played their own card. A khan loses a standard, but never the last one that way.
+**A khan can't be attacked while one of his units stands with him.** A beaten khan loses a standard and goes to a region beside. That can happen to him only once a round.
 
-Each army fights once a round.
+**Every third unit you lose costs you a standard too.**
 
 ## Losing and winning
 
-A khan without standards is out. If that happens in a fight, the winner takes the silver and the most valuable unit. Everybody else goes home.
+A khan without standards is out. The winner takes his silver and one of his generals. Everything else he had leaves the game.
 
-**The assembly:** at the end of round 9 and of every round after it, the khan with the fewest generals loses a standard. On a tie, it is the one with the fewest cards, then the one with the lower bid.
-
-The last khan is khan of khans.
+The last khan is khan of khans. If more than one is left after round 40, the one with the most standards wins, then the one with the most discs, then the most silver.

@@ -1,6 +1,6 @@
 # Part one: the steppe (second draft)
 
-Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The playable version still follows the [first draft](steppe-first-draft.md).
+Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The game in `src` plays these rules. Version 3 on the website had the [first draft](steppe-first-draft.md).
 
 3 or 4 khans fight over the steppe until one is left.
 
@@ -64,6 +64,8 @@ Fighting units don't Buy or Recruit any more, so generals matter. That is every 
 
 A khan without standards is out. **The winner takes all his silver and one of his generals. Everything else he had leaves the game.** The last khan is khan of khans. There is no assembly any more.
 
+If more than one khan is left after round 40, the one with the most standards wins, then the most discs, then the most silver. Only so that every game ends.
+
 ## How it plays
 
 `python tools/try_discs.py 500 4` plays 500 games with simple bots. The orders count, but Alaqush's and Kökse'ü's are left out, and some others are simpler. Texts on units are left out. So these are rough numbers.
@@ -81,7 +83,14 @@ What we tried and left (150 or 200 games each, 4 players):
 - **The assembly from round 9, for the khan with the fewest discs:** 16 rounds, but it took five times as many standards as fights did, and the Naiman won 75%.
 - **A standard for every fourth or fifth lost unit:** 22 and 26 rounds.
 
-**Still wrong:** the Mongols and Kereyit are far too strong with 3 players. A lost unit costs the same whether it is strong or weak, so peoples with strong units gain. We balance this once the rules are agreed.
+The bots in the game itself play better, with all orders and all texts on units. 150 games each:
+
+| Players | Rounds on average | Mongols win | Kereyit | Naiman | Merkit |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 17 | 54 games | 59 | 16 | 21 |
+| 4 | 18 | 53 games | 40 | 24 | 33 |
+
+**Still wrong:** the Mongols and Kereyit are far too strong with 3 players. A lost unit costs the same whether it is strong or weak, so peoples with strong units gain. We still have to balance this.
 
 ## What we made up
 
@@ -92,11 +101,13 @@ What we tried and left (150 or 200 games each, 4 players):
 - **Shoot**, now that a failed attack costs nothing.
 - **Fighting units don't buy or recruit.**
 - **The order in which a lost card is looked for:** hand, discard pile, deck.
-- **Buying off enemy units**, as Senggüm's order.
+- **Buying off enemy units**, as Senggüm's order. The unit comes to a region beside where you have a disc, because enemies never share a region.
+- **Bo'orchu's card comes to your hand**, so that you may also play it later in the turn.
+- **The end after round 40.**
 
-## Texts on units that must change
+## Texts on units that changed
 
-- **Uru'ut** saved themselves when an attack failed. Proposal: "+1 Strength when attacked, if another of your units stands with it", for "their battle array holds" (SH §170).
+- **Uru'ut** saved themselves when an attack failed. Now: "+1 Strength when attacked, if another of your units stands with it", for "their battle array holds" (SH §170).
 - **Exhaustion** no longer moves Barchuq. His order does that now.
 - Same people no longer gives +1, because a unit doesn't follow a general any more.
 
