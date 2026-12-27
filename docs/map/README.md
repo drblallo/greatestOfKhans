@@ -4,6 +4,8 @@
 
 This is a reference map, not the game board. The battles run from Temüjin's early wars to 1211.
 
+There is also an [illustrated version](illustrated-map.svg) for the game, described at the end.
+
 ## How sure each part is
 
 | Part | Source | How exact |
@@ -31,6 +33,18 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - `places.csv`, `peoples.csv`: names and positions. Edit them to change the map.
 - `lines.json`: walls (`inner`, `outer`, `north`) and borders (`jin_ne`, `xia`), as longitude and latitude.
 
+## The illustrated map
+
+`make_illustrated_map.py` draws `illustrated-map.svg`, using `make_map.py` for the same land, water, walls, borders and places. It is all vector, with no pictures and no fonts needed to view it. The blue and green mountains follow a style of Chinese landscape painting from the Song period.
+
+- **From the data:** rivers, coasts, lakes, walls, realms and places. Mountains stand where the elevation data shows rugged country, but their number and size are only an impression.
+- **Decoration:** trees, grass, dunes, clouds, horses, and the number and kind of tents.
+- **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names are moved too.
+- **Great Assembly 1206:** the Secret History (§202) puts it at the source of the Onan. The exact point is my guess.
+- **For the program:** one unit is one kilometre. Each place is a group such as `place-zhongdu`, with `data-x`, `data-y`, `data-lon` and `data-lat`. The realms are `realm-jin` and `realm-western-xia`.
+
+Names, symbols and label positions are lists near the middle of the script (`PLACES`, `PEOPLES`, `STATES`, `WATERS`, `RANGES`). The script reports labels that overlap.
+
 ## Credits
 
-Natural Earth is in the public domain. The elevation data needs the credits listed at <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>. The EB Garamond font is under the SIL Open Font License. The two scholarly maps were only measured, not copied.
+Natural Earth is in the public domain. The elevation data needs the credits listed at <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>. The EB Garamond and IM Fell English fonts are under the SIL Open Font License. The two scholarly maps were only measured, not copied.
