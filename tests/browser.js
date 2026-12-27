@@ -17,15 +17,20 @@ const types = { '.mjs': 'text/javascript', '.html': 'text/html', '.wasm': 'appli
   for (let i = 0; i < 400; i++) {
     await mine();
     if (await height() !== first) { await page.screenshot({ path: `${out}/higher.png` }); throw new Error(`The screen is ${await height()} high instead of ${first}`); }
-    const s = await page.evaluate(() => { const g = test.state.game, t = g.t; return { done: test.state.is_done(), code: Number(t.act_code), card: Number(t.card), round: Number(t.round), end: test.rl.can_apply(new test.rl.GameEndTurn(), g) }; });
+    const s = await page.evaluate(() => { const g = test.state.game, t = g.t; return { done: test.state.is_done(), code: Number(t.act_code), card: Number(t.card), round: Number(t.round), discards: Number(String(test.rl.discard_shown(g, 0).title).match(/\d+/)?.[0]), end: test.rl.can_apply(new test.rl.GameEndTurn(), g) }; });
     const names = (await targets()).map(t => t.name).join(), base = s.done ? 'end' : s.end ? 'turn' : s.card === -1 ? 'commit' : 'code' + s.code, kind = base + (base.startsWith('code') ? (/MoveTo|RetreatTo|PickRegion/.test(names) ? '-land' : /UseDisc/.test(names) ? '-army' : '') : '');
     if (!seen.has(kind) || (kind === 'turn' && s.round === 6 && !seen.has('late'))) { if (kind === 'turn' && s.round === 6) seen.add('late'); await shot(seen.has('late') && kind === 'turn' ? 'late' : kind); seen.add(kind); }
     if (s.done) break;
+    // The discard pile: once with a few cards, once with many
+    const pile = !seen.has('discard') && s.discards >= 2 ? 'discard' : !seen.has('discard-late') && s.discards >= 5 ? 'discard-late' : '';
+    if (pile) { seen.add(pile);
+      const q = await page.evaluate(() => { const c = document.querySelector('canvas').getBoundingClientRect(), k = c.width / 1616, r = test.ctx.hints.map(([n]) => test.placeOf(n)).find(r => r.w === 352 && r.h === 34); return r && { x: c.x + (r.x + r.w / 2) * k, y: c.y + (r.y + r.h / 2) * k }; });
+      if (!q) throw new Error('No discard pile'); const top = await page.evaluate(() => { const r = test.ctx.hints.map(([n]) => test.placeOf(n)); return [r.find(r => r.w === 352), r.find(r => r.w === 56)]; }); if (top[0].y + top[0].h > top[1].y) throw new Error('The discard pile covers a plaque'); await page.mouse.move(q.x, q.y); await page.waitForTimeout(350); await shot(pile); await page.mouse.move(2, 2); }
     if (kind === 'turn' && !seen.has('tip')) { seen.add('tip'); const box = await page.evaluate(() => { const c = document.querySelector('canvas').getBoundingClientRect(), t = test.ctx.targets.find(t => t.rect && t.constructor.name.startsWith('TDiscs')).rect; const k = c.width / 1616; return [c.x + (t.x + t.w / 2) * k, c.y + (t.y + t.h / 2) * k]; }); await page.mouse.move(...box); await shot('tip');
       const rows = (await page.evaluate(() => test.ctx.targets.filter(t => t.rect && /^GameWithEvents/.test(t.constructor.name)).map(t => t.rect))).slice(4), k = (await page.evaluate(() => document.querySelector('canvas').getBoundingClientRect().width)) / 1616, left = await page.evaluate(() => { const c = document.querySelector('canvas').getBoundingClientRect(); return [c.x, c.y]; });
       for (let n = 0; n < 3; n++) { const q = rows[n * 5]; await page.mouse.move(left[0] + (q.x + 40) * k, left[1] + (q.y + 12) * k); await shot('action' + n); }
       const o = await page.evaluate(() => { const c = document.querySelector('canvas').getBoundingClientRect(); return { x: c.x, y: c.y, k: c.width / 1616 }; });
-      const hints = await page.evaluate(() => test.ctx.hints.map(([n]) => test.placeOf(n))); if (hints.length < 8 * 4) throw new Error('Tooltips of the plaques: ' + hints.length);
+      const hints = await page.evaluate(() => test.ctx.hints.map(([n]) => test.placeOf(n))); if (hints.length < 8 * 4 + 1) throw new Error('Tooltips of the plaques: ' + hints.length);
       for (const n of [2, 5, 7]) { const q = hints[n]; await page.mouse.move(o.x + (q.x + q.w / 2) * o.k, o.y + (q.y + q.h / 2) * o.k); await page.waitForTimeout(350); await shot('plaque' + n); }
       await page.mouse.move(2, 2); }
     // Zoom into the map, around something that can be clicked if there is one. The clicks after that are made while zoomed in.

@@ -482,6 +482,57 @@ using PlaqueLook = Layers<
     >>
 >
 
+# ---- your discard pile
+
+# Cards of the same kind in the discard pile
+cls Discarded:
+    Int kind
+    Int count
+
+cls DiscardPile:
+    String title
+    Vector<Discarded> cards
+
+# Only the pile of whoever looks at the screen
+fun discard_shown(Game game, Int viewer) -> DiscardPile { game.t.players != 0, seat_seen(game, viewer) >= 0, seat_seen(game, viewer) < game.t.players }:
+    let pile : DiscardPile
+    let here = spot_of(seat_seen(game, viewer), DISCARD)
+    let all = 0
+    let i = 0
+    while i != COPIES:
+        if game.t.place[i].value == here:
+            all = all + 1
+            let k = 0
+            while k < pile.cards.size() and pile.cards.get(k).kind != kind_of(i):
+                k = k + 1
+            if k == pile.cards.size():
+                let one : Discarded
+                one.kind = kind_of(i)
+                pile.cards.append(one)
+            pile.cards.get(k).count = pile.cards.get(k).count + 1
+        i = i + 1
+    pile.title = "Your discard pile: "s + number(all)
+    return pile
+
+fun no_discards(DiscardPile pile) -> Bool:
+    return pile.cards.size() == 0
+
+fun discarded_file(Discarded card) -> String:
+    return card_file(card.kind)
+
+fun is_repeated(Discarded card) -> Bool:
+    return card.count > 1
+
+using DiscardTab = Boxed<Area{width: 352, height: 34, centered: true, radius: 7, color: Rgb{r: 60, g: 74, b: 66}, border: Rgb{r: 200, g: 150, b: 46}}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<"title", Label<Text{}>>>>
+using DiscardedLook = Layers<
+    Computed<discarded_file, PictureOf<"hand/{}.webp", 228, 174>>,
+    When<is_repeated, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 98}, Caption<"">>, Row<Boxed<Area{width: 8, height: 10}, Caption<"">>, Boxed<Area{width: 30, height: 30, centered: true, radius: 15, color: Rgb{r: 20, g: 24, b: 22}}, WithSizes<Sizes{font: 28, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 226, b: 110}}, Field<"count", Label<Text{}>>>>>>>, Unseen>
+>
+using DiscardLook = Boxed<Area{width: 200, padding: 12, radius: 9, color: Rgb{r: 246, g: 231, b: 192}, border: Rgb{r: 200, g: 150, b: 46}, shadow: 10}, WithSizes<Sizes{gap: 8, font: 24, font_name: "fonts/alegreya.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Column<
+    WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"title", Label<Text{}>>>,
+    When<no_discards, Caption<"Nothing yet. Cards come here when they are played.">, Wrap<940, Field<"cards", List<>>>>
+>>>
+
 # ---- the last fight
 
 cls Fight:
@@ -652,6 +703,7 @@ map to_scene:
                 >>>
             >
         >>,
+        WithSizes<Sizes{gap: 0}, Row<Boxed<Area{width: 1240, height: 10}, Caption<"">>, Computed<discard_shown, WithTooltip<DiscardTab, DiscardLook>>>>,
         WithSizes<Sizes{gap: 0}, Column<
             Boxed<Area{width: 10, height: 595}, Caption<"">>,
             WithSizes<Sizes{gap: 8},
@@ -694,6 +746,7 @@ map to_scene:
     Piece -> DiscLook
     CardShown -> CardLook
     Plaque -> PlaqueLook
+    Discarded -> DiscardedLook
     ActionRow -> When<is_off, Filled<Rectangle{width: 173, height: 29, radius: 4, color: Rgb{r: 196, g: 178, b: 140, transparency: 28}}>, Boxed<Area{width: 173, height: 29}, Caption<"">>>
     KhanCard -> When<card_left, Field<"file", PictureOf<"tokens/{}.webp", 20, 20>>, Boxed<Area{width: 20, height: 20, radius: 10, border: Rgb{r: 200, g: 185, b: 150}}, Caption<"">>>
     NewsLine -> NewsLook
