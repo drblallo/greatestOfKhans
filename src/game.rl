@@ -8,16 +8,18 @@ act play() -> Game:
     frm acting = -1
     act set_players_count(frm BInt<3, 5> players)
     frm t : Table
-    act shuffle_cards(BInt<0, 256> luck)
+    act shuffle_cards(Luck luck)
     mix(t, luck.value)
-    act deal_peoples(BInt<0, 256> luck)
+    act cut_cards(Luck luck)
+    mix(t, luck.value)
+    act deal_peoples(Luck luck)
     mix(t, luck.value)
     set_up(t, players.value)
     frm seat : BInt<0, 5>
     frm count = 0
     while !t.over:
         acting = -1
-        act draw_cards(BInt<0, 256> luck)
+        act draw_cards(Luck luck)
         mix(t, luck.value)
         start_round(t)
         seat.value = 0
@@ -81,17 +83,18 @@ act play() -> Game:
                         if mark_recall(t) == 1:
                             recall(t, only_target(t))
                         else:
-                            act recall_unit(DiscId disc) { t.targets[disc.value] }
-                            recall(t, disc.value)
+                            act recall_unit(OwnDisc disc) { t.targets[own_disc(t, disc.value)] }
+                            recall(t, own_disc(t, disc.value))
                     else if t.act_code == BRIBE:
                         mark_bribes(t)
                         act buy_off(DiscId disc) { t.foes[disc.value] }
                         choose_bribed(t, disc.value)
-                        if mark_havens(t) == 1:
-                            choose_region(t, only_spot(t))
-                        else:
-                            act pick_region(RegionId at) { t.spots[at.value] }
-                            choose_region(t, at.value)
+                        if !knows_bribed(t):
+                            if mark_havens(t) == 1:
+                                choose_region(t, only_spot(t))
+                            else:
+                                act pick_region(RegionId at) { t.spots[at.value] }
+                                choose_region(t, at.value)
                         bribe(t)
                     else if t.act_code == SORT:
                         look_at_own(t)
@@ -113,8 +116,8 @@ act play() -> Game:
                             choose_disc(t, only_target(t))
                         else:
                             actions:
-                                act use_disc(DiscId disc) { t.targets[disc.value] }
-                                    choose_disc(t, disc.value)
+                                act use_disc(OwnDisc disc) { t.targets[own_disc(t, disc.value)] }
+                                    choose_disc(t, own_disc(t, disc.value))
                                 act stop() { t.optional }
                                     t.left = 0
                                     t.disc = -1

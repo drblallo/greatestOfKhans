@@ -57,7 +57,7 @@ fun hand_kind(Game now, Int seat, Int slot) -> Int:
 # How many exhaustion cards are in a player's deck, hand and discard pile
 fun tired_of(Game now, Int seat) -> Int:
     let count = 0
-    let i = DISCS + 0
+    let i = TROOPS + 0
     while i != COPIES:
         if kind_of(i) == EXHAUSTION and belongs_to(now.t, i, seat):
             count = count + 1
@@ -319,7 +319,7 @@ fun experiment_attackers(Game g, Vector<AnyGameAction> moves, Game start) -> Win
     return result
 
 # How often each unit holds when it is attacked
-# A unit that is attacked often and seldom holds is a burden: every third unit lost costs a standard.
+# A unit that is attacked often and seldom holds is a burden.
 fun experiment_defenders(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
     let result : WinRate
     result.unit = "fights"s
@@ -339,21 +339,27 @@ fun unit_name(Int kind) -> String:
         return "A khan"s
     return card_name(kind)
 
-# How standards are lost
-# By a khan who is beaten himself, or by every third unit that he loses.
-fun experiment_standards(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
+# Which cards are lost in fights
+# A khan is out when his last card is lost. The disc of a unit stays until its last card is lost.
+fun experiment_lost_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
     let result : Percentage
-    result.unit = "standards"s
+    result.unit = "cards"s
     let now = start
     for move in moves:
         replay_move(move, now)
         let i = 0
-        while i != 19:
-            if now.t.news[i].what == NEWS_STANDARD:
-                if now.t.news[i + 1].what == NEWS_LOST:
-                    result.add("Third unit lost"s)
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_BEATEN:
+                if news.b == 1:
+                    result.add("Khan, for a third lost unit"s)
                 else:
-                    result.add("Khan beaten"s)
+                    result.add("Khan, beaten"s)
+            if news.what == NEWS_LOST:
+                if news.b == 0:
+                    result.add("Last card of a unit"s)
+                else:
+                    result.add("Unit that has more"s)
             i = i + 1
     return result
 
@@ -383,7 +389,7 @@ fun experiment_disc_map(Game g, Vector<AnyGameAction> moves, Game start) -> Heat
             let i = 0
             while i != DISCS:
                 if now.t.discs[i].count != 0:
-                    add_region(result, now.t.discs[i].region, float(now.t.discs[i].count))
+                    add_region(result, now.t.discs[i].region, 1.0)
                 i = i + 1
     return result
 
@@ -446,7 +452,7 @@ fun experiment_exhaustion(Game g, Vector<AnyGameAction> moves, Game start) -> Li
 # ---- length
 
 # Rounds per game
-# After round 40 the khan with the most standards wins, so games of 40 rounds didn't come to an end by themselves.
+# After round 40 whoever has the most cards of their khan wins, so games of 40 rounds didn't come to an end by themselves.
 fun experiment_rounds(Game g, Vector<AnyGameAction> moves, Game start) -> Distribution:
     let result : Distribution
     result.x_label = "Rounds"s
@@ -478,20 +484,23 @@ fun set_up_game(RNG rng, Int players) -> Game:
     let count : BInt<3, 5>
     count.value = players + 0
     g.set_players_count(count)
-    let luck : BInt<0, 256>
-    luck.value = rng.randint(0, 256)
+    let luck : Luck
+    luck.value = rng.randint(0, 64)
     g.shuffle_cards(luck)
-    luck.value = rng.randint(0, 256)
+    luck.value = rng.randint(0, 64)
+    g.cut_cards(luck)
+    luck.value = rng.randint(0, 64)
     g.deal_peoples(luck)
     return g
 
-# Two standards for each khan
+# Two cards of the khan instead of three
 # Shows how much shorter the game gets, and whether the strong peoples win even more.
-fun configure_two_standards(RNG rng, Int players) -> Game:
+fun configure_two_khan_cards(RNG rng, Int players) -> Game:
     let g = set_up_game(rng, players)
     let i = 0
     while i != players:
-        g.t.warlords[i].standards = 2
+        put(g.t, take_card(g.t, khan_disc(g.t, i)), GONE)
+        uncount_card(g.t, khan_disc(g.t, i))
         i = i + 1
     return g
 

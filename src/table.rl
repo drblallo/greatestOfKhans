@@ -5,10 +5,14 @@ import cards
 
 # Everything on the table, and what the rules do to it. src/game.rl asks the players.
 const PLAYERS = 4
-const STANDARDS = 3
-# Every third unit that a khan loses costs a standard.
+# How many cards of their khan everybody starts with. Whoever loses the last of them is out.
+const KHAN_CARDS = 3
+# Every third unit card that a khan loses costs a card of the khan too.
 const ROUT = 3
-# After this round the khan with the most standards wins, so that every game ends.
+# Each player has a disc for their khan and one for each kind of unit, on the map or not. All cards of a kind share it.
+const EACH = 34
+const DISCS = 136
+# After this round whoever has the most cards of their khan wins, so that every game ends.
 const LAST_ROUND = 40
 
 # Where a card can be: in the pile of a region (0 to 57), or here. Each player has four places of their own from PILE on.
@@ -33,7 +37,11 @@ const TAKE = 16
 const WARN = 17
 const TIRE = 18
 
-using DiscId = BInt<0, 105>
+using DiscId = BInt<0, 136>
+# A disc of whoever has the turn, counted from their khan
+using OwnDisc = BInt<0, 34>
+# What luck brings. Few values make few moves to try. Three of them before the first cards make 262,144 setups, and each round adds one.
+using Luck = BInt<0, 64>
 using Slot = BInt<0, 4>
 using Seat = BInt<0, 4>
 
@@ -54,7 +62,7 @@ const NEWS_OUT = 14
 const NEWS_ORDER = 15
 const NEWS_WINNER = 16
 const NEWS_TOOK = 17
-const NEWS_STANDARD = 18
+const NEWS_BEATEN = 18
 const NEWS_BRIBED = 19
 const NEWS_WARNED = 20
 const NEWS_TIRED = 21
@@ -81,23 +89,22 @@ cls Duel:
     Int guard
     Bool recruited
 
-# A khan or a unit on the map. Its number is that of its card.
+# A khan or a unit. disc_of() says which number it has.
 cls Piece:
-    Int id
     Int kind
     # The people of the warlord who has it, for the screen.
     Int people
     Int owner
     Int region
-    # How many discs of this kind are in the region, or 0 if another disc stands for them.
+    # How many cards of this kind the owner has. Without any, the disc is not on the map and has no owner.
     Int count
 
 cls Warlord:
-    # Mongols, Kereyit, Naiman or Merkit, 0 to 3. It is also the number of the khan's card and disc.
+    # Mongols, Kereyit, Naiman or Merkit, 0 to 3. It is also the kind of the khan's card.
     Int people
     Bool playing
     Int silver
-    Int standards
+    # Cards of units lost in fights
     Int lost
     # The bid of this round, once everybody has chosen. -1 before that.
     Int bid
@@ -123,10 +130,14 @@ cls Table:
     Int round
     Hidden<Int> seed
     # For each copy of a card, where it is, and its order there. The lowest is on top.
-    Hidden<Int>[160] place
-    Hidden<Int>[160] order
-    Piece[105] discs
+    Hidden<Int>[168] place
+    Hidden<Int>[168] order
+    Piece[136] discs
     Warlord[4] warlords
+    # Whose discs stand in each region, or -1, how many, and how many cards its pile has. They follow from the rest, and save time.
+    Int[58] holder
+    Int[58] standing
+    Int[58] pile
     News[20] news
     Duel duel
     Bool over
@@ -165,8 +176,8 @@ cls Table:
     Int heir
     HiddenInformation<Int>[4] looked
     Bool[58] spots
-    Bool[105] targets
-    Bool[105] foes
+    Bool[136] targets
+    Bool[136] foes
     Bool[4] seats
 
 # ---- luck. The seed changes only by moves of the game, so a match can be played again.
@@ -195,6 +206,8 @@ fun is_general(Int kind) -> Bool:
     return CARDS.kind[kind] == GENERAL
 
 fun count_in(Table t, Int place) -> Int:
+    if place < REGIONS:
+        return t.pile[place] + 0
     let count = 0
     let i = 0
     while i != COPIES:
@@ -205,6 +218,9 @@ fun count_in(Table t, Int place) -> Int:
 
 # The card on top of a pile, or -1.
 fun top_of(Table t, Int place) -> Int:
+    if place < REGIONS:
+        if t.pile[place] == 0:
+            return -1
     let best = -1
     let i = 0
     while i != COPIES:
@@ -222,7 +238,13 @@ fun shuffle(Table t, Int place):
         i = i + 1
 
 fun put(Table t, Int card, Int place):
-    t.place[card].value = place + 0
+    let to = place + 0
+    let from = t.place[card].value + 0
+    if from < REGIONS:
+        t.pile[from] = t.pile[from] - 1
+    if to < REGIONS:
+        t.pile[to] = t.pile[to] + 1
+    t.place[card].value = to
 
 fun put_at_bottom(Table t, Int card, Int place):
     let last = 0
@@ -231,7 +253,7 @@ fun put_at_bottom(Table t, Int card, Int place):
         if t.place[i].value == place and t.order[i].value > last:
             last = t.order[i].value + 0
         i = i + 1
-    t.place[card].value = place + 0
+    put(t, card, place)
     t.order[card].value = last + 1
 
 fun put_on_top(Table t, Int card, Int place):
@@ -241,7 +263,7 @@ fun put_on_top(Table t, Int card, Int place):
         if t.place[i].value == place and t.order[i].value < first:
             first = t.order[i].value + 0
         i = i + 1
-    t.place[card].value = place + 0
+    put(t, card, place)
     t.order[card].value = first - 1
 
 # The next card of a player's pile, or -1. An empty pile is made from the discarded cards.
@@ -313,7 +335,7 @@ fun cards_of(Table t, Int player) -> Int:
 
 fun generals_of(Table t, Int player) -> Int:
     let count = 0
-    let i = DISCS + 0
+    let i = TROOPS + 0
     while i != COPIES:
         if is_general(kind_of(i)) and belongs_to(t, i, player):
             count = count + 1
@@ -338,54 +360,77 @@ fun tell(Table t, Int what, Int player, Int a, Int b, Int c, Int d):
 
 # ---- discs
 
+# The disc of a khan or a unit of a player
+fun disc_of(Int player, Int kind) -> Int:
+    if kind < PLAYERS:
+        return player * EACH
+    return (player * EACH) + kind - UNITS + 1
+
+fun own_disc(Table t, Int disc) -> Int:
+    return (t.turn * EACH) + disc
+
+fun is_shown(Table t, Int disc) -> Bool:
+    return t.discs[disc].owner != NOBODY
+
+fun is_khan(Int disc) -> Bool:
+    return disc % EACH == 0
+
+fun khan_disc(Table t, Int player) -> Int:
+    return player * EACH
+
+# How many cards of their khan a player has left
+fun khan_cards(Table t, Int player) -> Int:
+    return t.discs[player * EACH].count + 0
+
 fun discs_of(Table t, Int player) -> Int:
     let count = 0
-    let i = 0
-    while i != DISCS:
+    let i = player * EACH
+    let end = i + EACH
+    while i != end:
         if t.discs[i].owner == player:
             count = count + 1
         i = i + 1
     return count
 
-# Discs of the same kind in the same region are one stack. The first of them stands for all.
-fun restack(Table t):
-    let i = 0
-    while i != DISCS:
-        t.discs[i].count = 0
-        if t.discs[i].owner != NOBODY:
-            let first = i + 0
-            while first > 0:
-                if t.discs[first - 1].kind != t.discs[i].kind:
-                    break
-                first = first - 1
-            while t.discs[first].owner == NOBODY or t.discs[first].region != t.discs[i].region:
-                first = first + 1
-            t.discs[first].count = t.discs[first].count + 1
-        i = i + 1
+fun enter(Table t, Int disc, Int region):
+    let to = region + 0
+    t.discs[disc].region = to
+    t.holder[to] = t.discs[disc].owner + 0
+    t.standing[to] = t.standing[to] + 1
 
-fun is_shown(Table t, Int disc) -> Bool:
-    return t.discs[disc].count != 0
+fun leave(Table t, Int disc):
+    let from = t.discs[disc].region + 0
+    t.standing[from] = t.standing[from] - 1
+    if t.standing[from] == 0:
+        t.holder[from] = NOBODY + 0
 
-fun is_khan(Int disc) -> Bool:
-    return disc < PLAYERS
+# A disc goes to another region.
+fun go(Table t, Int disc, Int region):
+    let to = region + 0
+    leave(t, disc)
+    enter(t, disc, to)
 
-fun khan_disc(Table t, Int player) -> Int:
-    return t.warlords[player].people + 0
+# A player gets a card of a khan or a unit. If it is the first of its kind, the disc comes to the region.
+fun count_card(Table t, Int player, Int kind, Int region):
+    let disc = disc_of(player, kind)
+    ref d = t.discs[disc]
+    d.count = d.count + 1
+    if d.owner == NOBODY:
+        d.owner = player + 0
+        d.people = t.warlords[player].people + 0
+        d.kind = kind + 0
+        enter(t, disc, region)
 
-fun set_disc(Table t, Int disc, Int player, Int region):
-    t.discs[disc].owner = player + 0
-    t.discs[disc].people = t.warlords[player].people + 0
-    t.discs[disc].region = region + 0
+# The owner of a disc has lost a card of its kind. With the last one, the disc leaves the map.
+fun uncount_card(Table t, Int disc):
+    ref d = t.discs[disc]
+    d.count = d.count - 1
+    if d.count == 0:
+        leave(t, disc)
+        d.owner = NOBODY + 0
 
 fun is_free(Table t, Int region, Int player) -> Bool:
-    if realm_of(region) != STEPPE:
-        return false
-    let i = 0
-    while i != DISCS:
-        if t.discs[i].owner != NOBODY and t.discs[i].owner != player and t.discs[i].region == region:
-            return false
-        i = i + 1
-    return true
+    return realm_of(region) == STEPPE and (t.holder[region] == NOBODY or t.holder[region] == player)
 
 fun is_hard(Int region) -> Bool:
     return ground_of(region) == MOUNTAIN or ground_of(region) == DESERT
@@ -402,13 +447,7 @@ cls Reach:
 
 fun reach_of(Table t, Int from, Int owner, Int steps, Bool through) -> Reach:
     let reach : Reach
-    let enemy : Bool[58]
     let i = 0
-    while i != DISCS:
-        if t.discs[i].owner != NOBODY and t.discs[i].owner != owner:
-            enemy[t.discs[i].region] = true
-        i = i + 1
-    i = 0
     while i != REGIONS:
         reach.hard[i] = 9
         i = i + 1
@@ -419,22 +458,25 @@ fun reach_of(Table t, Int from, Int owner, Int steps, Bool through) -> Reach:
         i = 0
         while i != REGIONS:
             if before.hard[i] != 9:
-                let to = 0
-                while to != REGIONS:
-                    if are_neighbours(i, to) and realm_of(to) == STEPPE and (through or !enemy[to]):
+                let k = 0
+                let many = near_count(i)
+                while k != many:
+                    let to = near(i, k)
+                    if through or t.holder[to] == NOBODY or t.holder[to] == owner:
                         let hard = before.hard[i] + 0
                         if is_hard(to):
                             hard = hard + 1
                         if hard < reach.hard[to]:
                             reach.hard[to] = hard
-                    to = to + 1
+                    k = k + 1
             i = i + 1
         step = step + 1
-    i = 0
-    while i != REGIONS:
-        if enemy[i]:
-            reach.hard[i] = 9
-        i = i + 1
+    if through:
+        i = 0
+        while i != REGIONS:
+            if t.holder[i] != NOBODY and t.holder[i] != owner:
+                reach.hard[i] = 9
+            i = i + 1
     return reach
 
 # Marks where somebody can go. Returns how many regions that are.
@@ -452,10 +494,11 @@ fun mark_reach(Table t, Int from, Int owner, Int steps, Bool through) -> Int:
 
 fun can_leave(Table t, Int from, Int owner, Int steps, Bool through) -> Bool:
     let i = 0
-    while i != REGIONS:
-        if are_neighbours(from, i):
-            if is_free(t, i, owner):
-                return true
+    let many = near_count(from)
+    while i != many:
+        let to = near(from, i)
+        if t.holder[to] == NOBODY or t.holder[to] == owner:
+            return true
         i = i + 1
     if !through or steps < 2:
         return false
@@ -485,14 +528,14 @@ fun march(Table t, Int to):
         hard = 0
     tell(t, NEWS_MOVE, owner, t.discs[t.disc].kind, to, hard, 0)
     if t.act_code == TOGETHER:
-        let i = 0
-        while i != DISCS:
+        let i = owner * EACH
+        let end = i + EACH
+        while i != end:
             if t.discs[i].owner == owner and t.discs[i].region == from:
-                t.discs[i].region = to + 0
+                go(t, i, to)
             i = i + 1
     else:
-        t.discs[t.disc].region = to + 0
-    restack(t)
+        go(t, t.disc, to)
     while hard != 0:
         exhaust(t, owner)
         hard = hard - 1
@@ -581,14 +624,21 @@ fun within(Int from, Int to, Int far) -> Bool:
         i = i + 1
     return false
 
+# How many units of its holder stand in a region, without the khan
+fun units_in(Table t, Int region) -> Int:
+    let count = t.standing[region] + 0
+    if count != 0:
+        ref khan = t.discs[t.holder[region] * EACH]
+        if khan.owner != NOBODY and khan.region == region:
+            count = count - 1
+    return count
+
 # Whether other units of its owner stand with a disc.
 fun has_company(Table t, Int disc) -> Bool:
-    let i = PLAYERS + 0
-    while i != DISCS:
-        if i != disc and t.discs[i].owner == t.discs[disc].owner and t.discs[i].region == t.discs[disc].region:
-            return true
-        i = i + 1
-    return false
+    let mates = units_in(t, t.discs[disc].region)
+    if !is_khan(disc):
+        mates = mates - 1
+    return mates > 0
 
 fun can_be_attacked(Table t, Int player, Int foe) -> Bool:
     if !is_shown(t, foe) or t.discs[foe].owner == player:
@@ -600,13 +650,29 @@ fun can_be_attacked(Table t, Int player, Int foe) -> Bool:
         return !w.shamed and !has_company(t, foe)
     return true
 
+# Whether somebody in a region can be attacked by a player.
+fun has_prey(Table t, Int player, Int region) -> Bool:
+    let owner = t.holder[region] + 0
+    if owner == NOBODY or owner == player:
+        return false
+    ref w = t.warlords[owner]
+    if w.peace == player or w.safe == region:
+        return false
+    return !w.shamed or units_in(t, region) != 0
+
 fun has_foe(Table t, Int player, Int from, Int far) -> Bool:
     let i = 0
-    while i != DISCS:
-        if is_shown(t, i) and t.discs[i].owner != player:
-            if within(from, t.discs[i].region, far):
-                if can_be_attacked(t, player, i):
-                    return true
+    if far == 1:
+        let many = near_count(from)
+        while i != many:
+            if has_prey(t, player, near(from, i)):
+                return true
+            i = i + 1
+        return false
+    while i != REGIONS:
+        if has_prey(t, player, i):
+            if within(from, i, far):
+                return true
         i = i + 1
     return false
 
@@ -646,17 +712,13 @@ fun can_act(Table t, Int player, Int kind, Int code, Int number, Int disc) -> Bo
 
 # Whether a card can buy, recruit, pillage and so on in a region.
 fun can_work_in(Table t, Int player, Int kind, Int code, Int region) -> Bool:
-    if code != TOGETHER and count_in(t, region) == 0:
+    if t.holder[region] != player:
         return false
-    let i = 0
-    while i != DISCS:
-        if t.discs[i].region == region and t.discs[i].owner == player:
-            if code == TOGETHER:
-                return can_leave(t, region, player, 1, false)
-            if is_general(kind) or t.discs[i].kind == kind:
-                return true
-        i = i + 1
-    return false
+    if code == TOGETHER:
+        return can_leave(t, region, player, 1, false)
+    if t.pile[region] == 0:
+        return false
+    return is_general(kind) or t.discs[disc_of(player, kind)].region == region
 
 fun can_bribe(Table t, Int player, Int foe) -> Bool:
     if is_khan(foe) or !is_shown(t, foe) or t.discs[foe].owner == player:
@@ -668,10 +730,10 @@ fun can_bribe(Table t, Int player, Int foe) -> Bool:
 # Whether a player has a disc beside a region.
 fun is_beside(Table t, Int player, Int region) -> Bool:
     let i = 0
-    while i != DISCS:
-        if t.discs[i].owner == player:
-            if are_neighbours(t.discs[i].region, region):
-                return true
+    let many = near_count(region)
+    while i != many:
+        if t.holder[near(region, i)] == player:
+            return true
         i = i + 1
     return false
 
@@ -685,9 +747,9 @@ fun can_choose_seat(Table t, Int player, Int code, Int other) -> Bool:
         return hand_size(t, other) != 0
     if code == TIRE:
         let i = 0
-        while i != DISCS:
-            if t.discs[i].owner == other:
-                if is_beside(t, player, t.discs[i].region):
+        while i != REGIONS:
+            if t.holder[i] == other:
+                if is_beside(t, player, i):
                     return true
             i = i + 1
         return false
@@ -699,41 +761,50 @@ fun can_recall(Table t, Int player, Int disc) -> Bool:
     return card_in(t, t.discs[disc].kind, spot_of(player, DISCARD)) != -1
 
 fun card_in(Table t, Int kind, Int place) -> Int:
-    let i = 0
-    while i != COPIES:
-        if t.place[i].value == place and kind_of(i) == kind:
+    let i = CARDS.first[kind] + 0
+    let end = i + CARDS.many[kind]
+    while i != end:
+        if t.place[i].value == place:
             return i
         i = i + 1
     return -1
 
 fun can_do(Table t, Int player, Int kind, Int code, Int number) -> Bool:
-    let i = 0
-    if needs_disc(code):
-        while i != DISCS:
-            if can_act(t, player, kind, code, number, i):
-                return true
-            i = i + 1
-        return false
-    if needs_region(code):
-        while i != DISCS:
-            if is_shown(t, i) and t.discs[i].owner == player:
-                if can_work_in(t, player, kind, code, t.discs[i].region):
+    let i = player * EACH
+    let end = i + EACH
+    if needs_disc(code) or needs_region(code):
+        # Only generals can use more than one disc
+        if !is_general(kind):
+            i = disc_of(player, kind)
+            end = i + 1
+        while i != end:
+            if t.discs[i].owner == player:
+                if needs_disc(code):
+                    if can_act(t, player, kind, code, number, i):
+                        return true
+                else if can_work_in(t, player, kind, code, t.discs[i].region):
                     return true
             i = i + 1
         return false
     if code == PEACE or code == WARN or code == TIRE:
         if code == PEACE and t.warlords[player].silver < 2:
             return false
+        i = 0
         while i != PLAYERS:
             if can_choose_seat(t, player, code, i):
                 return true
             i = i + 1
         return false
-    if code == RECALL or code == BRIBE:
-        while i != DISCS:
-            if code == RECALL and can_recall(t, player, i):
+    if code == RECALL:
+        while i != end:
+            if can_recall(t, player, i):
                 return true
-            if code == BRIBE and can_bribe(t, player, i):
+            i = i + 1
+        return false
+    if code == BRIBE:
+        i = 0
+        while i != DISCS:
+            if can_bribe(t, player, i):
                 return true
             i = i + 1
         return false
@@ -767,8 +838,14 @@ fun set_up(Table t, Int players):
     let i = 0
     while i != DISCS:
         t.discs[i].owner = NOBODY + 0
-        t.discs[i].id = i + 0
-        t.discs[i].kind = kind_of(i)
+        i = i + 1
+    i = 0
+    while i != COPIES:
+        t.place[i].value = GONE + 0
+        i = i + 1
+    i = 0
+    while i != REGIONS:
+        t.holder[i] = NOBODY + 0
         i = i + 1
     t.duel.mine = -1
     # Luck decides who leads which people. With three players, one people has no khan.
@@ -806,7 +883,6 @@ fun set_up(Table t, Int players):
         if i < players:
             w.playing = true
             w.silver = CARDS.silver[people[i]] + 0
-            w.standards = STANDARDS + 0
         i = i + 1
     i = 0
     while i != COPIES:
@@ -816,8 +892,8 @@ fun set_up(Table t, Int players):
             let home = CARDS.home[start - 60] + 0
             if player < players:
                 put(t, i, spot_of(player, PILE))
-                if i < DISCS:
-                    set_disc(t, i, player, home)
+                if i < TROOPS:
+                    count_card(t, player, kind_of(i), home)
             else if CARDS.kind[kind_of(i)] == KHAN:
                 put(t, i, GONE)
             else:
@@ -833,7 +909,6 @@ fun set_up(Table t, Int players):
     while i != players:
         shuffle(t, spot_of(i, PILE))
         i = i + 1
-    restack(t)
     clear_turn(t)
 
 fun no_targets(Table t):
@@ -988,13 +1063,14 @@ fun may_act(Table t, Int disc) -> Bool:
         return false
     return can_act(t, t.turn, t.kind, t.act_code, t.number, disc)
 
-# Marks which discs can act, and returns how many. A stack of which one has acted can still act if it has another disc.
+# Marks which discs can act, and returns how many.
 fun mark_actors(Table t) -> Int:
     no_targets(t)
     let count = 0
-    let i = 0
-    while i != DISCS:
-        if may_act(t, i) and !(i == t.not_disc and t.discs[i].count == 1):
+    let i = t.turn * EACH
+    let end = i + EACH
+    while i != end:
+        if i != t.not_disc and may_act(t, i):
             t.targets[i] = true
             count = count + 1
         i = i + 1
@@ -1008,12 +1084,8 @@ fun only_target(Table t) -> Int:
         i = i + 1
     return -1
 
-# In a stack the first disc is chosen. If that is the one that has acted, take the next.
 fun choose_disc(Table t, Int disc):
     t.disc = disc + 0
-    if disc == t.not_disc:
-        while t.disc == t.not_disc or t.discs[t.disc].owner != t.turn or t.discs[t.disc].region != t.discs[disc].region:
-            t.disc = t.disc + 1
     t.left = t.left - 1
     if t.kind == MUQALI:
         t.only_region = t.discs[t.disc].region + 0
@@ -1021,7 +1093,7 @@ fun choose_disc(Table t, Int disc):
 
 # Güchülük: everybody of the player in the region goes.
 fun choose_group(Table t):
-    let i = 0
+    let i = t.turn * EACH
     while t.discs[i].owner != t.turn or t.discs[i].region != t.region:
         i = i + 1
     t.disc = i
@@ -1097,12 +1169,11 @@ fun can_buy(Table t, Int slot) -> Bool:
         return false
     return CARDS.price[kind_of(t.looked[slot].value)] <= t.warlords[t.turn].silver
 
-# A card comes to a player, and a unit's disc to the region where they got it.
+# A card comes to a player. The first of a kind of unit brings its disc to the region.
 fun join(Table t, Int player, Int card, Int region):
     put(t, card, spot_of(player, DISCARD))
-    if card < DISCS:
-        set_disc(t, card, player, region)
-        restack(t)
+    if card < TROOPS:
+        count_card(t, player, kind_of(card), region)
 
 # Buys one of the cards that were looked at, or none with -1. The others go to the bottom.
 fun buy(Table t, Int slot):
@@ -1253,14 +1324,12 @@ fun guard_needs_region(Table t) -> Bool:
     return t.act_code == GUARD and (t.kind == MEGUJIN or t.kind == TERGE_EMEL)
 
 fun mark_own_regions(Table t) -> Int:
-    no_spots(t)
     let count = 0
     let i = 0
-    while i != DISCS:
-        if t.discs[i].owner == t.turn:
-            if !t.spots[t.discs[i].region]:
-                count = count + 1
-            t.spots[t.discs[i].region] = true
+    while i != REGIONS:
+        t.spots[i] = t.holder[i] == t.turn
+        if t.spots[i]:
+            count = count + 1
         i = i + 1
     return count
 
@@ -1317,18 +1386,21 @@ fun mark_havens(Table t) -> Int:
         i = i + 1
     return count
 
-# Senggüm: an enemy unit changes sides, with a card, and comes to the region that was chosen.
+# Whether the turn's player has a disc of the unit that is bought off. Then its card needs no region.
+fun knows_bribed(Table t) -> Bool:
+    return is_shown(t, disc_of(t.turn, t.discs[t.foe].kind))
+
+# Senggüm: a card of an enemy unit changes sides.
 fun bribe(Table t):
-    let disc = t.foe + 0
-    let price = CARDS.price[t.discs[disc].kind] + 1
-    let owner = t.discs[disc].owner + 0
+    let kind = t.discs[t.foe].kind + 0
+    let price = CARDS.price[kind] + 1
+    let owner = t.discs[t.foe].owner + 0
     ref w = t.warlords[t.turn]
     w.silver = w.silver - price
-    free_card(t, disc)
-    put(t, disc, spot_of(t.turn, DISCARD))
-    set_disc(t, disc, t.turn, t.region)
-    restack(t)
-    tell(t, NEWS_BRIBED, t.turn, t.discs[disc].kind, price, t.warlords[owner].people, 0)
+    let card = take_card(t, t.foe)
+    uncount_card(t, t.foe)
+    join(t, t.turn, card, t.region)
+    tell(t, NEWS_BRIBED, t.turn, kind, price, t.warlords[owner].people, 0)
 
 # Kökse'ü: the top three cards of the own pile.
 fun look_at_own(Table t):
@@ -1432,27 +1504,28 @@ fun settle(Table t):
     let knives = t.warlords[other].knives and !is_khan(t.foe) and !is_khan(t.disc)
     if is_khan(t.foe):
         t.warlords[other].shamed = true
-        lose_standard(t, other, mine)
+        lose_khan_card(t, other, mine, false)
     else if t.warlords[other].save:
         t.warlords[other].save = false
-        t.discs[t.foe].region = t.discs[khan_disc(t, other)].region + 0
-        restack(t)
+        go(t, t.foe, t.discs[khan_disc(t, other)].region)
         tell(t, NEWS_SAVED, other, t.discs[t.foe].kind, 0, 0, 0)
     else:
         lose_unit(t, t.foe, mine)
     if knives and !t.over and t.warlords[other].playing:
         lose_unit(t, t.disc, other)
-        t.disc = -1
+        if !is_shown(t, t.disc):
+            t.disc = -1
 
-# Finds a card of the kind of this disc: the one that is played, else in hand, discarded or in the pile. It changes places with
-# the disc's own card, so that the own card can go wherever the disc goes.
-fun free_card(Table t, Int disc):
+# Takes a card of the kind of a disc from its owner: the one that is played, else from the hand, the discarded cards or the pile.
+fun take_card(Table t, Int disc) -> Int:
     let owner = t.discs[disc].owner + 0
-    let best = disc + 0
+    let kind = t.discs[disc].kind + 0
+    let best = -1
     let rank = 9
-    let i = 0
-    while i != DISCS:
-        if t.discs[i].owner == owner and kind_of(i) == kind_of(disc):
+    let i = CARDS.first[kind] + 0
+    let end = i + CARDS.many[kind]
+    while i != end:
+        if belongs_to(t, i, owner):
             let here = 3
             let place = t.place[i].value + 0
             if place == PLAYED:
@@ -1461,7 +1534,7 @@ fun free_card(Table t, Int disc):
                 here = 1
             if place == spot_of(owner, DISCARD):
                 here = 2
-            if here < rank or (here == rank and i == disc):
+            if here < rank:
                 best = i + 0
                 rank = here
         i = i + 1
@@ -1470,43 +1543,33 @@ fun free_card(Table t, Int disc):
         if t.warlords[owner].hand[i].value == best:
             t.warlords[owner].hand[i].value = -1
         i = i + 1
-    if best != disc:
-        if t.place[disc].value == spot_of(owner, HAND):
-            i = 0
-            while i != 4:
-                if t.warlords[owner].hand[i].value == disc:
-                    t.warlords[owner].hand[i].value = best
-                i = i + 1
-        let order = t.order[best].value + 0
-        t.place[best].value = t.place[disc].value + 0
-        t.order[best].value = t.order[disc].value + 0
-        t.order[disc].value = order
+    return best
 
+# A beaten unit loses a card, for good.
 fun lose_unit(Table t, Int disc, Int taker):
     let owner = t.discs[disc].owner + 0
     ref w = t.warlords[owner]
-    free_card(t, disc)
-    put(t, disc, GONE)
-    t.discs[disc].owner = NOBODY + 0
-    restack(t)
+    put(t, take_card(t, disc), GONE)
+    uncount_card(t, disc)
     w.lost = w.lost + 1
     w.bereft = true
-    tell(t, NEWS_LOST, owner, t.discs[disc].kind, w.lost % ROUT, 0, 0)
+    tell(t, NEWS_LOST, owner, t.discs[disc].kind, t.discs[disc].count, 0, 0)
     if w.lost % ROUT == 0:
-        lose_standard(t, owner, taker)
+        lose_khan_card(t, owner, taker, true)
 
-fun lose_standard(Table t, Int player, Int taker):
-    ref w = t.warlords[player]
-    w.standards = w.standards - 1
-    tell(t, NEWS_STANDARD, player, w.standards, 0, 0, 0)
-    if w.standards == 0:
+# Because the khan was beaten, or because of a third lost unit
+fun lose_khan_card(Table t, Int player, Int taker, Bool rout):
+    let khan = khan_disc(t, player)
+    put(t, take_card(t, khan), GONE)
+    uncount_card(t, khan)
+    tell(t, NEWS_BEATEN, player, khan_cards(t, player), int(rout), 0, 0)
+    if khan_cards(t, player) == 0:
         end_warlord(t, player, taker)
 
 # Ends a warlord's game. The winner takes the silver and may choose one general. Everything else leaves the game.
 fun end_warlord(Table t, Int player, Int taker):
     ref w = t.warlords[player]
     w.playing = false
-    w.standards = 0
     let i = 0
     while i != 4:
         w.hand[i].value = -1
@@ -1525,18 +1588,20 @@ fun end_warlord(Table t, Int player, Int taker):
             else:
                 put(t, i, GONE)
         i = i + 1
-    i = 0
-    while i != DISCS:
+    i = player * EACH
+    let end = i + EACH
+    while i != end:
         if t.discs[i].owner == player:
+            leave(t, i)
             t.discs[i].owner = NOBODY + 0
+            t.discs[i].count = 0
         i = i + 1
-    restack(t)
     # The four dearest generals. More than that hardly ever happens.
     i = 0
     t.heir = taker + 0
     while i != 4:
         let best = -1
-        let k = DISCS + 0
+        let k = TROOPS + 0
         while k != COPIES:
             if t.place[k].value == LOOKED:
                 if best == -1:
@@ -1549,7 +1614,7 @@ fun end_warlord(Table t, Int player, Int taker):
         if best != -1:
             put(t, best, GONE)
         i = i + 1
-    i = DISCS + 0
+    i = TROOPS + 0
     while i != COPIES:
         if t.place[i].value == LOOKED:
             put(t, i, GONE)
@@ -1590,16 +1655,14 @@ fun mark_retreat(Table t) -> Int:
     return mark_reach(t, t.discs[t.foe].region, t.discs[t.foe].owner, 1, false)
 
 fun retreat(Table t, Int to):
-    t.discs[t.foe].region = to + 0
-    restack(t)
+    go(t, t.foe, to)
 
 # The winner of an attack takes the region, if nobody else holds it.
 fun move_in(Table t):
     if !t.won or t.act_code == SHOOT or t.disc == -1 or t.over:
         return
     if t.discs[t.disc].owner == t.turn and is_free(t, t.region, t.turn):
-        t.discs[t.disc].region = t.region + 0
-        restack(t)
+        go(t, t.disc, t.region)
 
 # Jürchedei: a unit that won may attack once more.
 fun attacks_again(Table t) -> Bool:
@@ -1613,7 +1676,7 @@ fun attacks_again(Table t) -> Bool:
 
 # ---- the end of a long game
 
-# The khan with the most standards wins, then the one with the most discs, then the most silver, then the lower seat.
+# Whoever has the most cards of their khan wins, then the one with the most discs, then the most silver, then the lower seat.
 fun end_by_time(Table t):
     let best = -1
     let i = 0
@@ -1624,8 +1687,8 @@ fun end_by_time(Table t):
                 best = i + 0
             else:
                 ref b = t.warlords[best]
-                let mine = (((w.standards * 200) + discs_of(t, i)) * 1000) + w.silver
-                let theirs = (((b.standards * 200) + discs_of(t, best)) * 1000) + b.silver
+                let mine = (((khan_cards(t, i) * 200) + discs_of(t, i)) * 1000) + w.silver
+                let theirs = (((khan_cards(t, best) * 200) + discs_of(t, best)) * 1000) + b.silver
                 if mine > theirs:
                     best = i + 0
         i = i + 1

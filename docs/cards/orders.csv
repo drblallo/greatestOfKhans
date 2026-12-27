@@ -11,8 +11,8 @@ dayir-usun,Make Peace,"Pay a khan 2 silver. Until your next turn, he can't attac
 qa-atai,Into the Woods,"One of your units does Move 2, and may pass through enemies.",recruit1,Said to flee into a dark forest at the sight of blowing weeds,SH §105,
 qudu,For the Father,"One of your units does Attack +1, or Attack +4 if you have lost a unit since your last turn.",pillage1,The sons could only save their father's head,SH §198,The revenge is ours. The source only has them flee
 megujin,Stockade,"Until your next turn, your units in one region have +2 Strength when attacked.",rest1 pillage1,Held out in a stockade until two armies broke it,SH §133,
-yeke-cheren,Hidden Knives,"Until your next turn, a unit that beats one of yours is lost too.",buy1 recruit1,Had every man hide a knife in his sleeve,SH §154,
-senggum,False Feast,"Buy off an enemy unit beside one of your discs: pay its price and 1 more. It comes to you, with its card.",buy2,"Invited Temüjin to a betrothal feast, to seize him there",SH §168,"The source has a trap for one man, not a bribe"
+yeke-cheren,Hidden Knives,"Until your next turn, a unit that beats one of yours loses a card too.",buy1 recruit1,Had every man hide a knife in his sleeve,SH §154,
+senggum,False Feast,"Buy off an enemy unit beside one of your discs: pay its price and 1 more. One card of it joins you.",buy2,"Invited Temüjin to a betrothal feast, to seize him there",SH §168,"The source has a trap for one man, not a bribe"
 qadaq,Three Days,"Your khan does Move 2, and may pass through enemies.",recruit1 rest1,Fought for three days so that his lord could escape,SH §185,
 qori-shilemun,Last Wave,"One of your units does Attack +1, or Attack +3 if you have already attacked this turn.",recruit1,Led the khan's thousand bodyguards in the last wave,SH §170,
 kokse-u,Old Soldier,"Look at the top 3 cards of your deck, and put them back in any order.",recruit2 rest1,The veteran who told his khan to stop boasting,SH §189,

@@ -1,18 +1,23 @@
-# Part one: the steppe (second draft)
+# Part one: the steppe (third draft)
 
-Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The game in `src` plays these rules. Version 3 on the website had the [first draft](steppe-first-draft.md).
+Status: a proposal. **Bold** marks what the designer decided. The rest is ours, and is listed under [What we made up](#what-we-made-up). The game in `src` plays these rules. The [first draft](steppe-first-draft.md) is kept to compare. Versions 4 and 5 on the website had the second: standards, eight cards at the start, and a disc for every single unit card.
 
 3 or 4 khans fight over the steppe until one is left.
 
 ## What you have
 
-- **A deck of cards.** You start with 8: your khan, one general and six units.
-- **A disc on the map for each unit card, and one for your khan.** They all start in your home region.
-- **Generals are only cards.** They have no disc, and nobody can attack them.
-- **Three standards** for your khan.
+- **A deck of 6 cards: 3 of your khan, and 3 weak units.** Any more you have to win.
+- **The cards of your khan are his lives.** There are no standards any more. When the last card is gone, you are out.
+- **One disc for each kind of card you have.** Identical cards refer to the same disc. They all start in your home region.
+- **Generals are only cards.** They have no disc, and nobody can attack them. You start without any.
 - **Silver.** Mongols 5, Merkit 4, Kereyit 3, Naiman 3.
 
-Your discs always match your unit cards: two cards of Nightguards, two discs of Nightguards. Discs of the same kind in one region make a stack. Any copy of a card can use any of your discs of that kind.
+| People | Units at the start |
+| --- | --- |
+| Mongols | Quiverbearers, Nightguards, Reserve Horses |
+| Kereyit | Tümen Tübegen, Olon Dongqayit twice |
+| Naiman | Naiman Riders twice, Naiman Patrol |
+| Merkit | Uduyit Merkit, U'as Merkit, River Hunters |
 
 Each place of a tribe has a face-down deck, as before. [decks.csv](cards/decks.csv) has the contents. With 3 players, the cards of the fourth people, without the khan, go into the deck of their home.
 
@@ -22,7 +27,7 @@ Each place of a tribe has a face-down deck, as before. [decks.csv](cards/decks.c
 2. **Bid 1 of them**, face down. All show them together. The highest goes first. On a tie, the khan with fewer discs goes first.
 3. **In that order, each khan plays the other 3 cards.** For each card, **do one of the actions on it.**
 
-A **unit card** acts with one disc of that unit. **Your khan's card** acts with your khan. A **general's card** gives an order.
+A **unit card** acts with the disc of that unit. **Your khan's card** acts with your khan. A **general's card** gives an order.
 
 ## The actions
 
@@ -37,7 +42,7 @@ A **unit card** acts with one disc of that unit. **Your khan's card** acts with 
 | Rest 2 | Give back 2 exhaustion cards from your hand or discard pile |
 | Gain 1 | Take 1 silver |
 
-A new card goes to your discard pile. **A new unit's disc goes to the region where you got it.** A new general has no disc.
+A new card goes to your discard pile. **A new unit's disc goes to the region where you got it.** If you already have that unit, the card joins it and the disc stays where it is, however far that is. A new general has no disc.
 
 ## Generals
 
@@ -52,47 +57,47 @@ Fighting units don't Buy or Recruit any more, so generals matter. That is every 
 - The attacker must be higher. Turned cards go to the discard pile, and aren't lost.
 - Against a card you recruit, the defender is that card + the next one in its deck.
 
-**If the attacker wins against a unit, that disc and one card of that unit leave the game.** Take the card from the hand, else the discard pile, else the deck. After an Attack, you may move in if no enemy is left there.
+**If the attacker wins against a unit, one card of that unit leaves the game.** Take it from the hand, else the discard pile, else the deck. The disc stays until the last card is gone. After an Attack, you may move in if no enemy is left there.
 
 **If the attacker fails, nothing happens.**
 
-**The khan** can't be attacked while one of his units stands with him. If he is beaten, he loses a standard and moves to a region beside, if he can. This happens to him at most once a round.
+**The khan** can't be attacked while one of his units stands with him. If he is beaten, he loses one of his cards and moves to a region beside, if he can. This happens to him at most once a round.
 
-**Every third unit you lose costs a standard too.** Keep the lost cards in rows of three beside your standards.
+Every third unit card you lose costs a card of your khan too. Keep the lost cards in rows of three.
 
 ## When a khan falls
 
-A khan without standards is out. **The winner takes all his silver and one of his generals. Everything else he had leaves the game.** The last khan is khan of khans. There is no assembly any more.
+A khan without cards is out. **The winner takes all his silver and one of his generals. Everything else he had leaves the game.** The last khan is khan of khans. There is no assembly any more.
 
-If more than one khan is left after round 40, the one with the most standards wins, then the most discs, then the most silver. Only so that every game ends.
+If more than one khan is left after round 40, the one with the most khan cards wins, then the most discs, then the most silver. Only so that every game ends.
 
 ## How it plays
 
-`python tools/try_discs.py 500 4` plays 500 games with simple bots. The orders count, but Alaqush's and Kökse'ü's are left out, and some others are simpler. Texts on units are left out. So these are rough numbers.
+`python tools/experiments.py 1000 4` plays 1000 games with the bots of the game. [implementation.md](implementation.md#balance) has the results: about 22 rounds with 4 players.
 
-| Players | Games | Usual length | First khan out | Mongols win | Kereyit | Naiman | Merkit | Even |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 3 | 1000 | 15 rounds (11 to 21) | round 10 (6 to 16) | 48% | 54% | 16% | 15% | 33% |
-| 4 | 1000 | 17 rounds (13 to 23) | round 9 (6 to 13) | 26% | 35% | 21% | 17% | 25% |
+**The third lost unit has to cost something.** We first left that rule out together with the standards. Then games took 37 rounds on average, and half of them ran into the limit of 40. Nothing else we tried helped as much (300 games each, 4 players, no price for lost units):
 
-The ranges leave out the shortest and longest tenth of the games. In a game with 4 players, about 29 units are lost.
+| Change | Rounds |
+| --- | --- |
+| None | 37 |
+| A khan can be beaten more than once a round | 36 |
+| Units don't guard their khan | 35 |
+| Both | 34 |
+| Both, and 2 khan cards | 29 |
+| **Every third lost unit costs a khan card** | **22** |
 
-What we tried and left (150 or 200 games each, 4 players):
-
-- **No assembly, and no price for lost units:** 70% of 40 test games weren't over after 40 rounds.
-- **The assembly from round 9, for the khan with the fewest discs:** 16 rounds, but it took five times as many standards as fights did, and the Naiman won 75%.
-- **A standard for every fourth or fifth lost unit:** 22 and 26 rounds.
-
-The bots in the game itself use all orders and all texts on units. What they show is in [implementation.md](implementation.md#balance).
+`tools/try_discs.py` still has the rules of the second draft.
 
 **Still wrong:** the Mongols and Kereyit are far too strong with 3 players. A lost unit costs the same whether it is strong or weak, so peoples with strong units gain. We still have to balance this.
 
 ## What we made up
 
 - **Every number**, all orders, and all texts on units.
-- **Every third lost unit costs a standard.** It replaces the assembly.
+- **Every third lost unit card costs a card of the khan.** It replaces the assembly.
+- **Three cards of the khan**, and which three weak units each people has. The rest of the old starting decks, with the four first generals, went into the pile of their home.
+- **A new card joins its disc wherever that is**, and a beaten disc stays until its last card is gone.
 - **Units guard their khan.** Khans had bodyguards (SH §170), but this rule is ours.
-- **One standard a round** at most when the khan is beaten.
+- **One khan card a round** at most when the khan is beaten.
 - **Shoot**, now that a failed attack costs nothing.
 - **Fighting units don't buy or recruit.**
 - **The order in which a lost card is looked for:** hand, discard pile, deck.
@@ -108,6 +113,6 @@ The bots in the game itself use all orders and all texts on units. What they sho
 
 ## Open questions
 
-- **What does a beaten khan's player do until part two?** With 4 players the first one is out about 8 rounds before the end.
+- **What does a beaten khan's player do until part two?** With 4 players, the bots' beaten khans wait 6 rounds on average, and one in ten waits 15 or more.
 - Does "buying off units" mean buying cards from the tribes, or also bribing enemy units? We did the first for most generals, and the second only for Senggüm.
 - May khans make deals, trade or give silver?

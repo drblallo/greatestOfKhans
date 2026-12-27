@@ -5,7 +5,7 @@
 | Part | Implementation | Evidence |
 | --- | --- | --- |
 | 58 regions with ground, realm, name and neighbours | `src/board.rl`, and `src/board_data.rl` made by `tools/make_board.py` | `tests/rules.rl` checks borders from both sides, and that all regions are connected |
-| 59 cards of the steppe and exhaustion, with 160 copies | `src/cards.rl`, and `src/cards_data.rl` made by `tools/make_cards.py` from `docs/cards` | `tests/invariants.rl`: every copy is always in exactly one place that makes sense |
+| 59 cards of the steppe and exhaustion, with 168 copies | `src/cards.rl`, and `src/cards_data.rl` made by `tools/make_cards.py` from `docs/cards` | `tests/invariants.rl`: every copy is always in exactly one place that makes sense |
 | The rules, with 25 orders and the texts of units | `src/table.rl` does things, `src/game.rl` asks the players | `tests/rules.rl` for setup, order, fights, khans, piles, moves and orders. River Hunters, Smiths, Storm Callers and Oyirat Guides only ran in whole games |
 | Two bots, `warlord` and `gatherer` | `src/bot.rl` | `tests/bots.rl`: 60 whole games, each played again from its moves |
 | The screen | `src/ui.rl`, `src/texts.rl`, pictures from `tools/make_images.js` | `tests/browser.js` plays a whole game in Chromium with the mouse |
@@ -15,7 +15,7 @@
 - Luck decides who leads which people.
 - Shuffles come from a number that changes with one luck move at the start of each round, so a match can be played again from its moves.
 - There are 30 exhaustion cards. If the box is empty, nobody gets more.
-- The disc of a unit has the number of its card. Which copy of a card goes with which disc never matters: when a unit is lost, a card of its kind from the hand changes places with the disc's own card.
+- Each warlord has 34 numbers for discs, one for the khan and one for each kind of unit. A disc knows how many cards it stands for, so the rules never have to search the cards for it.
 - A khan who is beaten and has nowhere to go stays where he is.
 - The winner chooses among the four dearest generals of a fallen khan. With more than four, the cheapest are left out.
 - Yeke Cheren's order doesn't touch a khan who attacks.
@@ -27,32 +27,42 @@
 
 | Players | Mongols win | Kereyit | Naiman | Merkit | Even | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | 56% | 51% | 11% | 15% | 33% | 16 |
-| 4 | 38% | 29% | 16% | 18% | 25% | 18 |
-| 4, all with 5 silver | 35% | 34% | 13% | 18% | 25% | 18 |
-| 4, two standards each | 30% | 40% | 15% | 16% | 25% | 12 |
+| 3 | 51% | 45% | 18% | 19% | 33% | 20 |
+| 4 | 39% | 28% | 15% | 18% | 25% | 22 |
+| 4, two khan cards each | 31% | 39% | 13% | 17% | 25% | 16 |
 
 With 4 players:
 
-- **Silver isn't what makes peoples unequal.** The same silver for all hardly changes who wins.
-- **Weak units are a burden.** Khans with the most discs at round 6 win 18%, those with the fewest 28%.
-- **Units decide the game, not khans.** 86% of lost standards come from every third lost unit.
+- **Games are longer than before**, 22 rounds instead of 18. One in ten takes 30 or more. Two khan cards make it 16.
+- **Khans are rarely beaten in a fight.** 8% of lost cards are khans beaten themselves, 21% are khan cards lost for a third unit.
+- **Weak units are still a small burden.** Khans with the most discs at round 6 win 22%, those with the fewest 28%.
 - **Exhaustion hardly matters.** A khan has less than 1 such card on average, in every round.
-- **Orders are used** for 38% of played generals, and buying for 41%.
-- **Attacks that cost nothing are tried a lot.** Naiman Riders start 17% of all attacks and shots, and win 19% of theirs.
+
+## Speed
+
+100 games on one core, on the same computer:
+
+| | Before | Now | Moves in a second |
+| --- | --- | --- | --- |
+| Bots | 0.37 s | 0.08 s | 109,000, now 560,000 |
+| Random moves | 0.40 s | 0.23 s | 185,000, now 350,000 |
+
+- The table keeps who holds each region, how many cards are where, and which pile lies there, instead of counting them each time.
+- Fewer moves have to be tried: a warlord's own discs are counted from their khan, so there are 34 and not 136, and luck has 64 values and not 256. There are three such moves before the first cards instead of two, so there are 262,144 different setups. Before there were 65,536.
 
 ## The screen
 
 `src/ui.rl` lays it out on 1616 by 843 pixels, so that it fits a laptop. The question and its buttons are on top, then the map and the hand. The warlords, the last fight and the news are at the right.
 
 - `docs/cards/make_cards.py` also draws `hand/`, a wide version of each card with large actions, and `screen/`, the plaques, the frame of a fight and the cover. `tools/make_images.js` turns them into `images/`.
-- The map is the bottom layer and fills the window; the bar, the panel and the cards lie on it. It is in a `Viewport`, new in Rulebook 0.5.7, and zooms to four times its size. So `images/steppe.jpg` is 5484 pixels wide, and discs and piles are drawn that large too.
+- The map is the bottom layer and fills the window; the bar, the panel and the cards lie on it. It is in a `Viewport`, and zooms to four times its size. So `images/steppe.jpg` is 5484 pixels wide, and discs and piles are drawn that large too.
 - At first all land in play is clear of the cards and the panel. When zoomed in, land under them can be dragged out.
-- **Workaround:** Rulebook 0.5.7 sends clicks through a panel to what is behind it. An invisible widget behind each panel takes them (`CoverLook` in `src/ui.rl`). The wheel and dragging still move the map there.
+- The bar, the panel and the cards are in an `InputBlocking`, new in Rulebook 0.5.8. It keeps clicks, tooltips, dragging and the wheel from the map behind them.
+- The log shows only as much as fits. A longer one would make the whole screen higher.
 - Regions where a disc can go light up. Their outlines come from the map: `docs/map/outlines.json`, then `tools/make_board.py` writes `src/outlines.rl`.
-- Discs show their Strength, and how many are in a stack. The ring has the colour of the warlord, and khans have a golden edge.
+- Discs show their Strength, and how many cards they stand for. The ring has the colour of the warlord, and khans have a golden edge.
 - The mouse shows the card of a disc, and what an action does. Actions that can't be used are pale, and the tooltip says why. There is one function for each place in the hand, because only those know who looks.
-- The website keeps no font files. So Marcellus is only in the pictures, and text that changes uses a serif font of the computer: Palatino, or Georgia.
+- Titles and numbers are in Marcellus, other text in Alegreya, from `images/fonts`. Both are under the SIL Open Font License, which is there too.
 
 ## Browser
 

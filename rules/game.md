@@ -6,9 +6,9 @@ About the year 1200, warlords of the steppe compete to become khan of khans. Gat
 
 ## Setup
 
-Three or four people play. Luck decides who leads the Mongols, the Kereyit, the Naiman or the Merkit. You start with your khan, one general and six units as your deck of cards, some silver, and three standards.
+Three or four people play. Luck decides who leads the Mongols, the Kereyit, the Naiman or the Merkit. Your deck starts with only six cards: three of your khan, and three weak units. You also get some silver.
 
-**Your khan and each of your unit cards have a disc on the map.** They all start in your home region. Units of the same kind in one region make a stack, with their number on it. The number at the bottom of a disc is its Strength. Generals are only cards.
+**All your cards of the same kind share one disc on the map.** The number at its top says how many cards they are, if more than one. The number at the bottom is its Strength. Your discs start in your home region. Generals are only cards.
 
 Each place of a tribe has a pile of cards face down. The number on it says how many are left. Nobody can enter the Jin Empire or Western Xia.
 
@@ -22,7 +22,7 @@ Zoom the map with the mouse wheel or two fingers, and drag it to move around. Tw
 
 On a tied bid, whoever has fewer discs goes first, then the lower seat.
 
-A unit card acts with one disc of that unit, whichever you like. The khan's card acts with your khan. A general gives an order, or does one of the other actions in any region where you have a disc.
+A unit card acts with the disc of that unit. The khan's card acts with your khan. A general gives an order, or does one of the other actions in any region where you have a disc.
 
 ## Actions
 
@@ -35,7 +35,7 @@ A unit card acts with one disc of that unit, whichever you like. The khan's card
 - **Rest 2:** give back 2 exhaustion cards from your hand or discard pile.
 - **Gain 1:** take 1 silver.
 
-New cards go to your discard pile, and the disc of a new unit to the region where you got it. An exhaustion card has a bid of 0, and only gives itself back when you play it.
+New cards go to your discard pile, and the disc of a new unit to the region where you got it. If you already have that unit, the card only joins it, and its disc stays where it is. An exhaustion card has a bid of 0, and only gives itself back when you play it.
 
 ## Orders
 
@@ -48,14 +48,16 @@ Each general has an order of their own, on top of the card. The card says what i
 - The attacker needs more than the defender.
 - When you recruit a card, it defends with its own Strength and that of the next card in the pile.
 
-**A beaten unit leaves the game,** with one card of its kind: from the hand first, then from the discard pile, then from the deck. **A failed attack costs nothing.**
+**A beaten unit loses one card, which leaves the game:** from the hand first, then from the discard pile, then from the deck. Its disc stays until the last card is gone. **A failed attack costs nothing.**
 
-**A khan can't be attacked while one of his units stands with him.** A beaten khan loses a standard and goes to a region beside. That can happen to him only once a round.
+**A khan can't be attacked while one of his units stands with him.** A beaten khan loses one of his cards and goes to a region beside. That can happen to him only once a round.
 
-**Every third unit you lose costs you a standard too.**
+**Every third unit card you lose costs you a card of your khan too.**
 
 ## Losing and winning
 
-A khan without standards is out. The winner takes his silver and one of his generals. Everything else he had leaves the game.
+When the last card of your khan is gone, you are out. The winner takes his silver and one of his generals. Everything else he had leaves the game.
 
-The last khan is khan of khans. If more than one is left after round 40, the one with the most standards wins, then the one with the most discs, then the most silver.
+The last khan is khan of khans. If more than one is left after round 40, the one with the most cards of their khan wins, then the one with the most discs, then the most silver.
+
+Fonts: Marcellus by Brian J. Bonislawsky (Astigmatic) and Alegreya by The Alegreya Project Authors, both under the [SIL Open Font License 1.1](https://openfontlicense.org).

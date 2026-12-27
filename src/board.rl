@@ -33,6 +33,9 @@ cls Board:
     Int[58] y
     # For two regions a and b, at a * 58 + b: 0 if they don't touch, or 1 plus what lies between them.
     Int[3364] border
+    # The neighbours of each region that are in the steppe, at region * 12, and how many there are.
+    Int[696] near
+    Int[58] near_count
 
 fun digit(String text, Int at) -> Int:
     return int(text.get(at)) - 48
@@ -56,6 +59,10 @@ fun make_board() -> Board:
     i = 0
     while i != 3364:
         board.border[i] = digit(border, i)
+        if board.border[i] != 0 and board.realm[i % 58] == STEPPE:
+            let from = i / 58
+            board.near[(from * 12) + board.near_count[from]] = i % 58
+            board.near_count[from] = board.near_count[from] + 1
         i = i + 1
     return board
 
@@ -70,6 +77,13 @@ fun realm_of(Int region) -> Int:
 
 fun are_neighbours(Int from, Int to) -> Bool:
     return BOARD.border[(from * REGIONS) + to] != 0
+
+# How many regions of the steppe are beside a region, and which
+fun near_count(Int region) -> Int:
+    return BOARD.near_count[region]
+
+fun near(Int region, Int i) -> Int:
+    return BOARD.near[(region * 12) + i]
 
 # Whether two regions touch, with a wall, river, road or trail between them.
 fun lies_between(Int from, Int to, Int what) -> Bool:

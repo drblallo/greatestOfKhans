@@ -33,8 +33,11 @@ cls Cards:
     Int[252] code
     Int[252] number
     # The kind of each copy, and where it starts.
-    Int[160] copy
-    Int[160] start
+    Int[168] copy
+    Int[168] start
+    # The copies of a kind follow each other: the first of them, and how many there are.
+    Int[63] first
+    Int[63] many
     Int[4] silver
 
 fun two_digits(String text, Int at) -> Int:
@@ -63,6 +66,9 @@ fun make_cards() -> Cards:
     while i != COPIES:
         cards.copy[i] = two_digits(copies, i * 4)
         cards.start[i] = two_digits(copies, (i * 4) + 2)
+        if cards.many[cards.copy[i]] == 0:
+            cards.first[cards.copy[i]] = i
+        cards.many[cards.copy[i]] = cards.many[cards.copy[i]] + 1
         i = i + 1
     let silver = silver_text()
     i = 0

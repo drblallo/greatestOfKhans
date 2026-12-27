@@ -3,9 +3,9 @@
 # Kinds of cards. The first 4 are the khans, and those before UNITS are generals.
 const KINDS = 63
 const UNITS = 29
-const COPIES = 160
-# The first copies are the khans and the units. Each has a disc with the same number.
-const DISCS = 105
+const COPIES = 168
+# The first copies are the khans and the units, those with a disc.
+const TROOPS = 113
 
 # 16 digits for each kind: khan/general/unit/exhaustion, origin, bid, Strength, price, a 0, two for its home, and two for each action (1 move, 2 attack, 3 shoot, 4 buy, 5 recruit, 6 pillage, 7 rest, 8 gain, 9 order; and its number)
 fun kinds_text() -> String:
@@ -13,7 +13,7 @@ fun kinds_text() -> String:
 
 # Four digits for each copy: its kind, and where it starts (a region, 59 for the box, or 60 plus the number of a people)
 fun copies_text() -> String:
-    return "0060016102620363291429143014301430603115311531153217321732173316336033603416346034603512351236163612366037183718371838043805386338633904390439633963400540054063410441054163422242224322432244234423442345134561461346614661471347614761476148134907490749104910490949064962496249624962500750105009500950625062510651065220522052205221532053215321542654265526552656015601560157005700570058025802580259035903590360306030613061300460051806170712081609141014111512631305140515231623176118131913201021622221231724262501260227002830625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259"s
+    return "006000600060016101610161026202620262036303630363291429143016301430143115311531153217321732173316331633603416341634603512351236163612366037183718371838043804380538633904390439043963400440054005410441054163422242224322432244234423442345134513461346134661471347134761476148134907490749074907491049104909490649624962500750075010500950095062510651065220522052205221532053215321542654265526552656015601560157005700570058025802580259035903590360306030613061300416051806170712081609141014111512041305140515231623171318131913201021072221231724262501260227002830625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259625962596259"s
 
 # The silver each people starts with
 fun silver_text() -> String:
@@ -282,13 +282,13 @@ fun card_file(Int kind) -> String:
 # Its special rule, or the order of a general
 fun card_text(Int kind) -> String:
     if kind == 0:
-        return "When he has no standards left, you are out."s
+        return "When you lose his last card, you are out."s
     if kind == 1:
-        return "When he has no standards left, you are out."s
+        return "When you lose his last card, you are out."s
     if kind == 2:
-        return "When he has no standards left, you are out."s
+        return "When you lose his last card, you are out."s
     if kind == 3:
-        return "When he has no standards left, you are out."s
+        return "When you lose his last card, you are out."s
     if kind == 4:
         return "Take a unit card from your discard pile. You may play it this turn."s
     if kind == 5:
@@ -314,9 +314,9 @@ fun card_text(Int kind) -> String:
     if kind == 15:
         return "Until your next turn, your units in one region have +2 Strength when attacked."s
     if kind == 16:
-        return "Until your next turn, a unit that beats one of yours is lost too."s
+        return "Until your next turn, a unit that beats one of yours loses a card too."s
     if kind == 17:
-        return "Buy off an enemy unit beside one of your discs: pay its price and 1 more. It comes to you, with its card."s
+        return "Buy off an enemy unit beside one of your discs: pay its price and 1 more. One card of it joins you."s
     if kind == 18:
         return "Your khan does Move 2, and may pass through enemies."s
     if kind == 19:

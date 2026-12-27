@@ -35,13 +35,13 @@ fun at_most(Int a, Int b) -> Int:
         return a + 0
     return b + 0
 
-# How far the nearest khan of another warlord is, less for those with few standards.
+# How far the nearest khan of another warlord is, less for those who have lost cards.
 fun nearest_prey(Table t, Int player, Int region) -> Int:
     let best = 99
     let i = 0
-    while i != PLAYERS:
-        if t.discs[i].owner != NOBODY and t.discs[i].owner != player:
-            let far = (DISTANCES.steps[(region * REGIONS) + t.discs[i].region] * 10) - (5 * (STANDARDS - t.warlords[t.discs[i].owner].standards))
+    while i != t.players:
+        if i != player and t.warlords[i].playing:
+            let far = (DISTANCES.steps[(region * REGIONS) + t.discs[i * EACH].region] * 10) - (5 * (KHAN_CARDS - khan_cards(t, i)))
             best = at_most(best, far)
         i = i + 1
     return best
@@ -49,19 +49,11 @@ fun nearest_prey(Table t, Int player, Int region) -> Int:
 fun enemies_beside(Table t, Int player, Int region) -> Int:
     let count = 0
     let i = 0
-    while i != DISCS:
-        if is_shown(t, i) and t.discs[i].owner != player:
-            if are_neighbours(region, t.discs[i].region):
-                count = count + 1
-        i = i + 1
-    return count
-
-fun units_in(Table t, Int player, Int region) -> Int:
-    let count = 0
-    let i = PLAYERS + 0
-    while i != DISCS:
-        if t.discs[i].owner == player and t.discs[i].region == region:
-            count = count + 1
+    let many = near_count(region)
+    while i != many:
+        let at = near(region, i)
+        if t.holder[at] != player:
+            count = count + t.standing[at]
         i = i + 1
     return count
 
@@ -69,7 +61,9 @@ fun units_in(Table t, Int player, Int region) -> Int:
 # How good it is for a disc of a player to stand in a region.
 fun pull(Table t, Int player, Bool khan, Int here, Int region, Int peace) -> Int:
     let value = 35 * at_most(count_in(t, region), 3)
-    let mates = units_in(t, player, region)
+    let mates = 0
+    if t.holder[region] == player:
+        mates = units_in(t, region)
     if khan:
         return value + (90 * at_most(mates, 2)) - (50 * enemies_beside(t, player, region))
     if region == here:
@@ -99,9 +93,11 @@ fun worth_of_fight(Table t, Int code, Int number, Int disc, Int foe, Int peace) 
         chance = 4
     let prize = 150 + (60 * CARDS.price[t.discs[foe].kind])
     if is_khan(foe):
-        prize = 400 + (250 * (STANDARDS - t.warlords[t.discs[foe].owner].standards))
+        prize = 400 + (250 * (KHAN_CARDS - khan_cards(t, t.discs[foe].owner)))
     else if t.warlords[t.discs[foe].owner].lost % ROUT == ROUT - 1:
         prize = prize + 150
+    else if t.discs[foe].region == t.discs[khan_disc(t, t.discs[foe].owner)].region:
+        prize = prize + 100
     if is_khan(disc):
         prize = (prize * 3) / 4
     if peace != 0:
@@ -162,18 +158,18 @@ fun worst_region(Table t, Int player) -> Int:
     let best = -1
     let most = -1
     let i = 0
-    while i != DISCS:
-        if is_shown(t, i) and t.discs[i].owner == player:
-            let count = enemies_beside(t, player, t.discs[i].region)
+    while i != REGIONS:
+        if t.holder[i] == player:
+            let count = enemies_beside(t, player, i)
             if count > most:
                 most = count
-                best = t.discs[i].region + 0
+                best = i + 0
         i = i + 1
     return best
 
 fun tired_cards(Table t, Int player) -> Int:
     let count = 0
-    let i = DISCS + 0
+    let i = TROOPS + 0
     while i != COPIES:
         if kind_of(i) == EXHAUSTION and (t.place[i].value == spot_of(player, DISCARD) or t.place[i].value == spot_of(player, HAND)):
             count = count + 1
@@ -216,8 +212,12 @@ fun worth_of_play(Table t, Int slot, Int choice, Int peace) -> Int:
     if code == GUARD or code == PEACE:
         return 45 * enemies_beside(t, me, worst_region(t, me))
     let most = -900
-    let i = 0
-    while i != DISCS:
+    let i = me * EACH
+    let end = i + EACH
+    if !is_general(kind):
+        i = disc_of(me, kind)
+        end = i + 1
+    while i != end:
         if can_act(t, me, kind, code, number, i):
             let value = worth_of_disc(t, kind, code, number, i, peace)
             if value > most:
@@ -380,12 +380,13 @@ fun choose(Game g, Int player, Int luck, Int peace) -> AnyGameAction:
             any = stop
             return any
         let use : GameUseDisc
-        use.disc.value = best
+        let recall : GameRecallUnit
+        if t.discs[best].owner == player:
+            use.disc.value = best % EACH
+            recall.disc.value = best % EACH
         if can g.use_disc(use.disc):
             any = use
             return any
-        let recall : GameRecallUnit
-        recall.disc.value = best
         if can g.recall_unit(recall.disc):
             any = recall
             return any

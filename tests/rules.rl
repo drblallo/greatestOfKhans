@@ -10,6 +10,12 @@ fun disc_id(Int n) -> DiscId:
     a.value = n + 0
     return a
 
+# For discs of whoever has the turn
+fun own_id(Int n) -> OwnDisc:
+    let a : OwnDisc
+    a.value = n % EACH
+    return a
+
 fun seat(Int n) -> Seat:
     let s : Seat
     s.value = n + 0
@@ -84,20 +90,24 @@ fun hold(Game g, Int player, Int kind):
     assert(card != -1, "A copy for this test")
     hold_card(g, player, card)
 
-# Gives a player a unit with a disc in a region. Its card is discarded.
+# Gives a player a card of a unit, discarded. The first one brings the disc, whose number is returned.
 fun give(Game g, Int player, Int kind, Int at) -> Int:
     let card = free_copy(g, kind)
     assert(card != -1, "A copy for this test")
-    put(g.t, card, spot_of(player, DISCARD))
-    set_disc(g.t, card, player, at)
-    restack(g.t)
-    return card
+    join(g.t, player, card, at)
+    return disc_of(player, kind)
 
 # The same, with the card in hand
 fun give_in_hand(Game g, Int player, Int kind, Int at) -> Int:
-    let card = give(g, player, kind, at)
+    let disc = give(g, player, kind, at)
+    hold_own(g, player, kind)
+    return disc
+
+# Takes a card that a player has discarded into the hand.
+fun hold_own(Game g, Int player, Int kind):
+    let card = card_in(g.t, kind, spot_of(player, DISCARD))
+    assert(card != -1, "A discarded card of this kind")
     hold_card(g, player, card)
-    return card
 
 fun commit_all(Game g):
     let i = 0
@@ -108,7 +118,7 @@ fun commit_all(Game g):
         g.commit(slot(k))
         i = i + 1
 
-fun near(Int at, Int place) -> Bool:
+fun is_near(Int at, Int place) -> Bool:
     return at == place or within(at, place, 2)
 
 # A game of four on the first turn. Nobody has cards but their khans, who wait far from the places of these tests.
@@ -125,22 +135,22 @@ fun ready(Int luck) -> Game:
     i = 0
     while i != COPIES:
         if g.t.place[i].value >= PILE:
-            if i < PLAYERS:
-                put(g.t, i, spot_of(g.t.discs[i].owner, DISCARD))
+            let owner = (g.t.place[i].value - PILE) / 4
+            if kind_of(i) < PLAYERS:
+                put(g.t, i, spot_of(owner, DISCARD))
             else:
                 put(g.t, i, GONE)
-                if i < DISCS:
-                    g.t.discs[i].owner = NOBODY + 0
+                if i < TROOPS:
+                    uncount_card(g.t, disc_of(owner, kind_of(i)))
         i = i + 1
     let at = 0
     i = 0
     while i != PLAYERS:
-        while realm_of(at) != STEPPE or near(at, KELUREN) or near(at, LAKE_BALJUNA) or near(at, KEREYIT):
+        while realm_of(at) != STEPPE or is_near(at, KELUREN) or is_near(at, LAKE_BALJUNA) or is_near(at, KEREYIT):
             at = at + 1
-        g.t.discs[i].region = at + 0
+        go(g.t, khan_disc(g.t, i), at)
         at = at + 1
         i = i + 1
-    restack(g.t)
     # A second card, so that the turn goes on after the first
     let more = free_copy(g, QA_ATAI)
     put(g.t, more, spot_of(g.acting, HAND))
@@ -160,12 +170,19 @@ fun check_setup():
         assert(g.t.round == 1 and g.acting == 0, "Everybody commits first")
         let k = 0
         while k != count:
-            assert(hand_size(g.t, k) == 4 and count_in(g.t, spot_of(k, PILE)) == 4, "Eight cards, four of them in hand")
-            assert(generals_of(g.t, k) == 1 and g.t.warlords[k].standards == 3, "A general and three standards")
-            assert(discs_of(g.t, k) == 7, "A disc for the khan and for each of six units")
+            assert(hand_size(g.t, k) == 4 and count_in(g.t, spot_of(k, PILE)) == 2, "Six cards, four of them in hand")
+            assert(generals_of(g.t, k) == 0 and khan_cards(g.t, k) == 3, "Three cards of the khan, and no general")
+            assert(discs_of(g.t, k) == 3 or discs_of(g.t, k) == 4, "A disc for the khan and for each kind of unit")
+            let i = 0
+            let units = 0
+            while i != EACH:
+                if i != 0:
+                    units = units + g.t.discs[(k * EACH) + i].count
+                i = i + 1
+            assert(units == 3, "Three units")
             k = k + 1
         assert(count_in(g.t, BOX) == 30, "Exhaustion waits in the box")
-        assert(count_in(g.t, GONE) == 4 - count, "The khan of the unused people is out")
+        assert(count_in(g.t, GONE) == (4 - count) * 3, "The khan of the unused people is out")
         check_state(g)
         i = i + 1
 
@@ -186,7 +203,7 @@ fun check_order():
 # Makes sure that a player turns over nothing but exhaustion, or nothing but strong units.
 fun weaken(Game g, Int player):
     let left = 6
-    let i = DISCS + 0
+    let i = TROOPS + 0
     while left != 0:
         if g.t.place[i].value == BOX:
             put(g.t, i, spot_of(player, PILE))
@@ -201,32 +218,35 @@ fun check_fights():
     let you = other_than(me)
     let mine = give_in_hand(g, me, URUUT, KELUREN)
     let first = give(g, you, RIVER_HUNTERS, LAKE_BALJUNA)
-    let second = give(g, you, RIVER_HUNTERS, KEREYIT)
+    assert(give(g, you, RIVER_HUNTERS, KEREYIT) == first and g.t.discs[first].region == LAKE_BALJUNA and g.t.discs[first].count == 2, "Cards of a kind share a disc, which stays where it is")
     let third = give(g, you, BODYGUARDS, LAKE_BALJUNA)
     weaken(g, me)
     weaken(g, you)
-    assert(g.t.discs[first].count == 1, "Two regions, two stacks")
-    # The second card is in hand, so that is the one that goes
-    hold_card(g, you, second)
+    hold_own(g, you, RIVER_HUNTERS)
     check_state(g)
     g.play_card(slot(0), slot(0))
-    assert(can g.attack(disc_id(first)) and can g.attack(disc_id(third)) and !(can g.attack(disc_id(second))), "Any disc beside, and no other")
+    assert(can g.attack(disc_id(first)) and can g.attack(disc_id(third)), "Any disc beside")
     assert(!(can g.end_turn()), "One question at a time")
     g.attack(disc_id(first))
-    assert(g.t.discs[first].owner == NOBODY and g.t.discs[second].owner == you, "The disc that was attacked is lost")
-    assert(count_in(g.t, GONE) != 0 and hand_size(g.t, you) == 0, "With a card of its kind, from the hand first")
-    assert(g.t.warlords[you].lost == 1 and g.t.warlords[you].standards == 3, "One unit lost")
-    assert(g.t.discs[mine].region == KELUREN, "Somebody else holds the region")
+    assert(g.t.discs[first].owner == you and g.t.discs[first].count == 1 and g.t.discs[first].region == LAKE_BALJUNA, "One card is lost, and the disc stays with the other")
+    assert(count_in(g.t, GONE) != 0 and hand_size(g.t, you) == 0, "From the hand first")
+    assert(g.t.warlords[you].lost == 1 and khan_cards(g.t, you) == 3, "One unit lost")
+    assert(g.t.discs[mine].region == KELUREN, "They still hold the region")
+    check_state(g)
+    # The last card takes the disc with it, but somebody else is there
+    hold_own(g, me, URUUT)
+    g.play_card(slot(0), slot(0))
+    g.attack(disc_id(first))
+    assert(g.t.discs[first].owner == NOBODY and g.t.discs[mine].region == KELUREN, "Gone with the last card")
     check_state(g)
     # Now against the last one there
-    g.t.warlords[you].lost = 2
-    hold_card(g, me, mine)
+    hold_own(g, me, URUUT)
     g.play_card(slot(0), slot(0))
     g.attack(disc_id(third))
     assert(g.t.discs[mine].region == LAKE_BALJUNA, "The winner moves in")
-    assert(g.t.warlords[you].standards == 2, "The third lost unit costs a standard")
+    assert(khan_cards(g.t, you) == 2 and g.t.warlords[you].lost == 3, "The third lost unit costs a card of the khan")
     check_state(g)
-    # A failed attack costs nothing: Scribes would need more than 4
+    # A failed attack costs nothing: Smiths would need more than 4
     g = ready(3)
     let weak = give(g, me, SMITHS, KELUREN)
     third = give(g, you, BODYGUARDS, LAKE_BALJUNA)
@@ -241,8 +261,7 @@ fun check_fights():
 
 fun khans_meet(Game g, Int me, Int you) -> Int:
     let khan = khan_disc(g.t, you)
-    g.t.discs[khan].region = LAKE_BALJUNA + 0
-    restack(g.t)
+    go(g.t, khan, LAKE_BALJUNA)
     weaken(g, me)
     weaken(g, you)
     give_in_hand(g, me, URUUT, KELUREN)
@@ -259,24 +278,29 @@ fun check_khans():
     # Alone
     g = ready(11)
     khans_meet(g, me, you)
-    let mine = g.t.warlords[me].hand[0].value + 0
+    let mine = disc_of(me, URUUT)
     g.play_card(slot(0), slot(0))
     g.attack(disc_id(khan))
-    assert(g.t.won and g.t.warlords[you].standards == 2 and g.t.warlords[you].playing, "A beaten khan loses a standard")
+    assert(g.t.won and khan_cards(g.t, you) == 2 and g.t.warlords[you].playing, "A beaten khan loses one of his cards")
     assert(g.acting == you and !(can g.retreat_to(region(KELUREN))), "He chooses where to go, but not to the winner")
     let to = only_spot(g.t)
     g.retreat_to(region(to))
     assert(g.t.discs[khan].region == to and g.t.discs[mine].region == LAKE_BALJUNA and g.acting == me, "He leaves, and the winner moves in")
     assert(!can_be_attacked(g.t, me, khan), "Only once in a round")
     check_state(g)
-    # The last standard. The winner chooses one of two generals.
+    # The last card. The winner chooses one of two generals.
     g = ready(11)
     khans_meet(g, me, you)
     let one = free_copy(g, JEBE)
     put(g.t, one, spot_of(you, DISCARD))
     put(g.t, free_copy(g, SENGGUM), spot_of(you, PILE))
-    let lost = give(g, you, UAS, KEREYIT)
-    g.t.warlords[you].standards = 1
+    give(g, you, UAS, KEREYIT)
+    let lost = card_in(g.t, UAS, spot_of(you, DISCARD))
+    let cards = 3
+    while cards != 1:
+        put(g.t, take_card(g.t, khan), GONE)
+        uncount_card(g.t, khan)
+        cards = cards - 1
     g.t.warlords[you].silver = 7
     let silver = g.t.warlords[me].silver + 0
     g.play_card(slot(0), slot(0))
@@ -301,25 +325,23 @@ fun check_piles():
     let g = ready(21)
     let me = g.acting + 0
     let khan = khan_disc(g.t, me)
-    g.t.discs[khan].region = KELUREN + 0
-    restack(g.t)
+    go(g.t, khan, KELUREN)
     let all = count_in(g.t, KELUREN)
     g.t.warlords[me].silver = 9
-    hold_card(g, me, khan)
+    hold_own(g, me, g.t.warlords[me].people)
     g.play_card(slot(0), slot(2))
     assert(count_in(g.t, LOOKED) == 2 and g.t.looked[0].owner == me and can g.buy_card(slot(1)) and !(can g.buy_card(slot(2))), "Two cards to look at")
     let card = g.t.looked[1].value + 0
     g.buy_card(slot(1))
     assert(g.t.warlords[me].silver == 9 - CARDS.price[kind_of(card)] and count_in(g.t, KELUREN) == all - 1, "Paid, and the other one is back")
-    if card < DISCS:
-        assert(g.t.discs[card].owner == me and g.t.discs[card].region == KELUREN, "A bought unit has a disc there")
+    if card < TROOPS:
+        assert(g.t.discs[disc_of(me, kind_of(card))].region == KELUREN, "A bought unit has a disc there")
     check_state(g)
     # Too dear
     g = ready(21)
-    g.t.discs[khan].region = KELUREN + 0
-    restack(g.t)
+    go(g.t, khan, KELUREN)
     g.t.warlords[me].silver = 0
-    hold_card(g, me, khan)
+    hold_own(g, me, g.t.warlords[me].people)
     g.play_card(slot(0), slot(2))
     assert(!(can g.buy_card(slot(0))) and can g.buy_nothing(), "Not without silver")
     g.buy_nothing()
@@ -334,7 +356,7 @@ fun check_piles():
     # Recruiting always tires, and a general needs a region where the player has a disc
     g = ready(21)
     give(g, me, UAS, KELUREN)
-    give(g, me, UAS, KEREYIT)
+    give(g, me, JIRGIN, KEREYIT)
     hold(g, me, JEBE)
     g.play_card(slot(0), slot(1))
     assert(can g.pick_region(region(KELUREN)) and can g.pick_region(region(KEREYIT)) and !(can g.pick_region(region(LAKE_BALJUNA))), "Only where one has a disc")
@@ -364,10 +386,10 @@ fun check_moves_and_rest():
     let me = g.acting + 0
     let up = hard_region(KEREYIT)
     assert(up != -1, "Mountains or desert beside the Kereyit")
-    # Two of a kind are a stack, and any of their cards moves one of them
-    let first = give(g, me, UAS, KEREYIT)
-    let second = give_in_hand(g, me, UAS, KEREYIT)
-    assert(g.t.discs[first].count + g.t.discs[second].count == 2 and g.t.discs[first].count != 1, "A stack of two")
+    # Any card of a kind moves their disc
+    give(g, me, UAS, KEREYIT)
+    let disc = give_in_hand(g, me, UAS, KEREYIT)
+    assert(g.t.discs[disc].count == 2, "Two cards, one disc")
     g.play_card(slot(0), slot(0))
     assert(!(can g.move_to(region(KEREYIT))) and !(can g.move_to(region(ZHONGDU))), "Not to stay, and not to the Jin")
     let i = 0
@@ -375,7 +397,7 @@ fun check_moves_and_rest():
         assert(!(can g.move_to(region(i))) or realm_of(i) == STEPPE, "Only the steppe is open")
         i = i + 1
     g.move_to(region(up))
-    assert(units_there(g, me, up) == 1 and units_there(g, me, KEREYIT) == 1 and tired(g, me) >= 1, "One goes, and hard land tires")
+    assert(units_there(g, me, up) == 1 and units_there(g, me, KEREYIT) == 0 and tired(g, me) >= 1, "It goes, and hard land tires")
     check_state(g)
     # Playing exhaustion gives back that card
     let before = tired(g, me)
@@ -384,13 +406,9 @@ fun check_moves_and_rest():
     assert(tired(g, me) == before, "Rest gives it back")
 
 fun units_there(Game g, Int player, Int at) -> Int:
-    let count = 0
-    let i = PLAYERS + 0
-    while i != DISCS:
-        if g.t.discs[i].owner == player and g.t.discs[i].region == at:
-            count = count + 1
-        i = i + 1
-    return count
+    if g.t.holder[at] != player:
+        return 0
+    return units_in(g.t, at)
 
 # My unit in the Kelüren, yours at Lake Baljuna, and a general of mine in hand
 fun with_general(Int kind) -> Game:
@@ -430,8 +448,7 @@ fun check_orders():
     assert(tired(g, me) == before, "Mountains don't tire him")
     # Jebe shoots two regions away
     g = with_general(JEBE)
-    g.t.discs[theirs].region = far_from_kelueren()
-    restack(g.t)
+    go(g.t, theirs, far_from_kelueren())
     g.play_card(slot(0), slot(0))
     g.attack(disc_id(theirs))
     assert(g.t.won and g.t.discs[theirs].owner == NOBODY and g.t.discs[mine].region == KELUREN, "Hit from far, and nobody moves")
@@ -455,35 +472,31 @@ fun check_orders():
     # Muqali: one attacks, another one moves
     g = with_general(MUQALI)
     let friend = give(g, me, JIRGIN, KELUREN)
-    let away = give(g, me, JIRGIN, KEREYIT)
+    let away = give(g, me, BODYGUARDS, KEREYIT)
     g.play_card(slot(0), slot(0))
-    g.use_disc(disc_id(friend))
+    g.use_disc(own_id(friend))
     g.attack(disc_id(theirs))
-    assert(g.t.won and can g.use_disc(disc_id(mine)) and !(can g.use_disc(disc_id(friend))) and can g.stop(), "Another one from the same region")
-    assert(!(can g.use_disc(disc_id(away))), "Not from elsewhere")
-    g.use_disc(disc_id(mine))
+    assert(g.t.won and can g.use_disc(own_id(mine)) and !(can g.use_disc(own_id(friend))) and can g.stop(), "Another one from the same region")
+    assert(!(can g.use_disc(own_id(away))), "Not from elsewhere")
+    g.use_disc(own_id(mine))
     g.move_to(region(LAKE_BALJUNA))
     assert(units_there(g, me, LAKE_BALJUNA) == 2, "Both are there")
     check_state(g)
-    # Quduqa: both units of a stack
+    # Quduqa: two units, one after the other
     g = with_general(QUDUQA)
-    let twin = give(g, me, NIGHTGUARDS, KELUREN)
+    let twin = give(g, me, JIRGIN, KELUREN)
     g.play_card(slot(0), slot(0))
+    g.use_disc(own_id(twin))
     g.move_to(region(way_out()))
-    assert(units_there(g, me, KELUREN) == 1 and can g.stop(), "One left")
-    i = 0
-    while !(can g.use_disc(disc_id(i))):
-        i = i + 1
-    g.use_disc(disc_id(i))
-    assert(g.t.discs[g.t.disc].region == KELUREN, "The one that has not moved")
+    assert(units_there(g, me, KELUREN) == 1 and can g.stop() and !(can g.use_disc(own_id(twin))), "The other one is left")
+    g.use_disc(own_id(mine))
     g.move_to(region(way_out()))
     assert(units_there(g, me, KELUREN) == 0 and g.t.discs[mine].region == g.t.discs[twin].region, "Together again")
     check_state(g)
     # Gueechueluek: everybody
     g = with_general(GUCHULUK)
     give(g, me, JIRGIN, KELUREN)
-    g.t.discs[khan_disc(g.t, me)].region = KELUREN + 0
-    restack(g.t)
+    go(g.t, khan_disc(g.t, me), KELUREN)
     g.play_card(slot(0), slot(0))
     g.move_to(region(way_out()))
     assert(units_there(g, me, way_out()) == 2 and g.t.discs[khan_disc(g.t, me)].region == way_out(), "All of them, with the khan")
@@ -493,37 +506,50 @@ fun check_orders():
     g.play_card(slot(0), slot(0))
     assert(hand_size(g.t, me) == 2 and kind_of(g.t.warlords[me].hand[0].value) == NIGHTGUARDS, "The unit is back in hand")
     check_state(g)
-    # Senggum: the unit changes sides, with its card
+    # Senggum: a card of the unit changes sides. The first one brings a disc.
     g = with_general(SENGGUM)
+    give(g, you, UAS, LAKE_BALJUNA)
     g.t.warlords[me].silver = 1
     assert(!(can g.play_card(slot(0), slot(0))), "One silver isn't enough for a price of 1 and 1 more")
     g.t.warlords[me].silver = 2
-    hold_card(g, you, theirs)
+    hold_own(g, you, UAS)
     g.play_card(slot(0), slot(0))
     g.buy_off(disc_id(theirs))
-    assert(g.t.discs[theirs].region == KELUREN, "It comes to me")
-    assert(g.t.discs[theirs].owner == me and g.t.warlords[me].silver == 0 and hand_size(g.t, you) == 0 and g.t.warlords[you].lost == 0, "Bought off, not lost")
+    let ours = disc_of(me, UAS)
+    assert(g.t.discs[ours].region == KELUREN and g.t.discs[ours].count == 1 and g.t.discs[theirs].count == 1, "One card comes to me")
+    assert(g.t.warlords[me].silver == 0 and hand_size(g.t, you) == 0 and g.t.warlords[you].lost == 0, "Bought off, not lost")
     check_state(g)
+    # And once more, to the disc that I have now
+    hold_own(g, me, SENGGUM)
+    if hand_size(g.t, me) != 0 and g.acting == me:
+        g.t.warlords[me].silver = 2
+        g.play_card(slot(0), slot(0))
+        g.buy_off(disc_id(theirs))
+        assert(g.t.discs[ours].count == 2 and g.t.discs[theirs].owner == NOBODY, "The last card takes its disc away")
+        check_state(g)
     # Hoeeluen: a unit for free, a general not
     g = with_general(HO_ELUN)
     let top = top_of(g.t, KELUREN)
     g.play_card(slot(0), slot(0))
     if can g.pick_region(region(KELUREN)):
         g.pick_region(region(KELUREN))
-    assert((g.t.place[top].value == spot_of(me, DISCARD)) == (top < DISCS), "Only units turn back")
+    assert((g.t.place[top].value == spot_of(me, DISCARD)) == (top < TROOPS), "Only units turn back")
     check_state(g)
     # Alaqush
     g = with_general(ALAQUSH)
-    hold_card(g, you, theirs)
+    hold_own(g, you, UAS)
+    let seen = g.t.warlords[you].hand[0].value + 0
     g.play_card(slot(0), slot(0))
-    assert(g.acting == me and g.t.looked[0].value == theirs and g.t.looked[0].owner == me, "I see your hand")
+    assert(g.acting == me and g.t.looked[0].value == seen and g.t.looked[0].owner == me, "I see your hand")
     g.discard_card(slot(0))
-    assert(hand_size(g.t, you) == 0 and g.t.place[theirs].value == spot_of(you, DISCARD), "Discarded")
+    assert(hand_size(g.t, you) == 0 and g.t.place[seen].value == spot_of(you, DISCARD), "Discarded")
     check_state(g)
     # Botoqui
     g = with_general(BOTOQUI)
     before = tired(g, you)
     g.play_card(slot(0), slot(0))
+    if can g.pick_warlord(seat(you)):
+        g.pick_warlord(seat(you))
     assert(tired(g, you) == before + 2, "Lost on the trail")
     # Dayir Usun
     g = with_general(DAYIR_USUN)
@@ -546,9 +572,7 @@ fun check_orders():
     assert(defence_of(g.t, mine) == defence + 2, "Behind the stockade")
     # Koekseue: the last one is on top
     g = with_general(KOKSE_U)
-    hold_card(g, me, free_copy(g, TUMAT))
-    set_disc(g.t, g.t.warlords[me].hand[0].value, me, KELUREN)
-    restack(g.t)
+    give_in_hand(g, me, TUMAT, KELUREN)
     let old = free_copy(g, KOKSE_U)
     if old == -1:
         old = card_in(g.t, KOKSE_U, spot_of(me, DISCARD))
@@ -564,13 +588,13 @@ fun check_orders():
     assert(looked_count(g.t) == 0 and count_in(g.t, LOOKED) == 0, "All are back")
     # Barchuq rests, and a unit may move
     g = with_general(BARCHUQ)
-    i = DISCS + 0
+    i = TROOPS + 0
     while g.t.place[i].value != BOX:
         i = i + 1
     put(g.t, i, spot_of(me, DISCARD))
     g.play_card(slot(0), slot(0))
-    assert(can g.stop() and can g.use_disc(disc_id(mine)), "May move")
-    g.use_disc(disc_id(mine))
+    assert(can g.stop() and can g.use_disc(own_id(mine)), "May move")
+    g.use_disc(own_id(mine))
     assert(g.t.number == 1, "One region for one card")
     # Yedi Inal
     g = with_general(YEDI_INAL)
@@ -603,15 +627,14 @@ fun check_orders():
     g.t.attacks = 1
     assert(order_number(g.t, me, QUDU) == 4 and order_number(g.t, me, QORI_SHILEMUN) == 3, "With one")
     # Qa'atai goes through enemies: here they are on all sides
-    let next = PLAYERS + 0
+    let next = URUUT + 0
     i = 0
     while i != REGIONS:
-        if are_neighbours(KELUREN, i) and realm_of(i) == STEPPE:
-            while g.t.discs[next].owner != NOBODY:
+        if are_neighbours(KELUREN, i) and realm_of(i) == STEPPE and i != LAKE_BALJUNA:
+            while is_shown(g.t, disc_of(you, next)) or free_copy(g, next) == -1:
                 next = next + 1
-            set_disc(g.t, next, you, i)
+            give(g, you, next, i)
         i = i + 1
-    restack(g.t)
     let through = reach_of(g.t, KELUREN, me, 2, true)
     let around = reach_of(g.t, KELUREN, me, 2, false)
     let gain = 0

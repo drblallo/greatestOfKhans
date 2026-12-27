@@ -9,7 +9,9 @@ fun check_state(Game g):
     assert(g.is_done() or (g.acting >= -1 and g.acting < t.players), "Somebody's turn")
     assert(t.round <= LAST_ROUND, "Every game ends")
     let hands : Int[4]
-    let held_cards : Bool[160]
+    let owned : Int[136]
+    let waiting : Int[58]
+    let held_cards : Bool[168]
     let i = 0
     while i != t.players:
         let k = 0
@@ -42,53 +44,53 @@ fun check_state(Game g):
                 hands[owner] = hands[owner] - 1
         if owner != NOBODY:
             assert(t.warlords[owner].playing, "Who is out has no cards")
-        if i < DISCS and (place != LOOKED or t.act_code != SORT):
-            assert(t.discs[i].owner == owner, "A card and its disc belong together")
-            assert(t.discs[i].kind == kind_of(i) and t.discs[i].id == i, "A disc keeps its kind")
+        if place < REGIONS:
+            waiting[place] = waiting[place] + 1
+        if place == LOOKED and t.act_code == SORT:
+            owner = t.turn + 0
+        if i < TROOPS and owner != NOBODY:
+            owned[disc_of(owner, kind_of(i))] = owned[disc_of(owner, kind_of(i))] + 1
+            assert(t.discs[disc_of(owner, kind_of(i))].kind == kind_of(i), "A disc of its kind")
         i = i + 1
     i = 0
     while i != t.players:
         ref w = t.warlords[i]
         assert(hands[i] == 0, "The hand, and what is committed")
         assert(w.silver >= 0, "No debts")
-        assert(w.playing == (w.standards > 0), "Standards keep a khan in the game")
-        assert(w.playing == (t.discs[w.people].owner == i), "The khan is on the board")
-        assert(!w.playing or w.standards + (w.lost / ROUT) <= STANDARDS, "Three lost units cost a standard")
+        assert(w.playing == (khan_cards(t, i) > 0), "Cards of the khan keep him in the game")
+        assert(!w.playing or khan_cards(t, i) + (w.lost / ROUT) <= KHAN_CARDS, "Three lost units cost one")
         i = i + 1
+    let standing : Int[58]
     i = 0
     while i != DISCS:
         ref a = t.discs[i]
-        let stack = 0
-        let first = true
+        assert(a.count == owned[i], "A disc stands for all cards of its kind")
+        assert((a.owner == NOBODY) == (a.count == 0), "And leaves with the last of them")
         if a.owner != NOBODY:
+            assert(a.owner == i / EACH and disc_of(a.owner, a.kind) == i, "In its own place")
             assert(t.warlords[a.owner].playing and realm_of(a.region) == STEPPE, "Discs stay on the steppe")
             assert(a.people == t.warlords[a.owner].people, "The colour of the owner")
-            let k = 0
-            while k != DISCS:
-                if t.discs[k].owner != NOBODY and t.discs[k].region == a.region:
-                    assert(t.discs[k].owner == a.owner, "Enemies don't share a region")
-                    if t.discs[k].kind == a.kind:
-                        stack = stack + 1
-                        if k < i:
-                            first = false
-                k = k + 1
-        if !first:
-            stack = 0
-        assert(a.count == stack, "The first disc of a stack stands for all")
+            assert(t.holder[a.region] == a.owner, "Enemies don't share a region")
+            standing[a.region] = standing[a.region] + 1
+        i = i + 1
+    i = 0
+    while i != REGIONS:
+        assert(t.standing[i] == standing[i] and (t.holder[i] == NOBODY) == (standing[i] == 0), "Who stands where")
+        assert(t.pile[i] == waiting[i], "How many cards a pile has")
         i = i + 1
 
 fun check_transition(Game before, Game after):
     let i = 0
     while i != 4:
-        assert(before.t.players == 0 or before.t.warlords[i].standards >= after.t.warlords[i].standards, "Standards don't come back")
+        assert(before.t.players == 0 or khan_cards(before.t, i) >= khan_cards(after.t, i), "Cards of a khan don't come back")
         assert(before.t.players == 0 or before.t.warlords[i].lost <= after.t.warlords[i].lost, "Lost units don't come back")
         i = i + 1
     assert(after.t.round == before.t.round or after.t.round == before.t.round + 1, "One round at a time")
     check_state(after)
 
-fun luck_of(Int n) -> BInt<0, 256>:
-    let luck : BInt<0, 256>
-    luck.value = n % 256
+fun luck_of(Int n) -> Luck:
+    let luck : Luck
+    luck.value = n % 64
     return luck
 
 fun after_setup() -> Game:
@@ -101,7 +103,8 @@ fun start(Int count, Int luck) -> Game:
     players.value = count + 0
     g.set_players_count(players)
     g.shuffle_cards(luck_of(luck))
-    g.deal_peoples(luck_of(luck / 256))
+    g.cut_cards(luck_of(luck / 64))
+    g.deal_peoples(luck_of(luck / 4096))
     g.draw_cards(luck_of(luck * 3))
     return g
 

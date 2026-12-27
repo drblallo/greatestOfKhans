@@ -152,10 +152,6 @@ for k, name in (("mongol", "Mongols"), ("kereyit", "Kereyit"), ("naiman", "Naima
     add('<g transform="translate(232 138) scale(1.2)">'); icon("price", 0, 0); add("</g>")
     add('<g transform="translate(436 138) rotate(-8)">'); add(f'<rect x="-20" y="-28" width="40" height="56" rx="6" fill="#2f4a40" stroke="{GOLD}" stroke-width="4"/>'); add("</g>")
     oval(640, 124, 13, 13, "#f0dfb4", 2); path("M614 166Q614 138 640 138Q666 138 666 166Z", "#f0dfb4", INK, 2); screen("plaque-" + k, w, h)
-for name, on in (("standard", True), ("standard-lost", False)):                                                        # a white standard, or its bare pole
-    path("M30 6V112", "none", "#3a2412", 6); path("M22 16L30 0L38 16Z", GOLD, INK, 2)
-    if on: path("M12 22H48L52 78Q46 70 42 84Q36 72 30 88Q24 72 18 84Q14 70 8 78Z", "#fbf6e8", INK, 2.4); path("M20 30V74M30 30V80M40 30V74", "none", "#b9ad92", 2)
-    screen(name, 60, 116)
 for i in range(3): add(f'<g transform="translate({12-i*6} {i*6})"><rect width="90" height="122" rx="10" fill="#22352e" stroke="{GOLD}" stroke-width="4"/><rect x="12" y="12" width="66" height="98" rx="5" fill="#3a5a4e"/>'); add("</g>")
 path("M24 48h42v42h-30v-22h16", "none", "#6f9583", 5); screen("pile", 108, 140)                                      # a face-down pile
 w, h = 1056, 822                                                                                                       # the place for the last fight

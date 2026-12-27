@@ -5,7 +5,8 @@ import invariants
 import rng
 
 # Every experiment counts something, and those that count the same things agree.
-fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start):
+# Returns how many orders were counted, because a short game may have none.
+fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start) -> Int:
     let attacks = 0
     for move in moves:
         if move is GameAttack:
@@ -21,14 +22,13 @@ fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start):
     let lost = 0
     let i = 0
     while i != g.t.players:
-        lost = lost + STANDARDS - g.t.warlords[i].standards
+        lost = lost + g.t.warlords[i].lost + KHAN_CARDS - khan_cards(g.t, i)
         i = i + 1
-    assert(experiment_standards(g, moves, start).labels.size() == lost, "Every standard that was lost")
+    assert(experiment_lost_cards(g, moves, start).labels.size() == lost, "Every card that was lost")
     assert(experiment_turn_order(g, moves, start).choices.size() != 0, "experiment_turn_order")
     assert(experiment_drawn(g, moves, start).labels.size() != 0, "experiment_drawn")
     assert(experiment_played(g, moves, start).choices.size() != 0, "experiment_played")
     assert(experiment_generals(g, moves, start).labels.size() != 0, "experiment_generals")
-    assert(experiment_orders(g, moves, start).choices.size() != 0, "experiment_orders")
     assert(experiment_new_cards(g, moves, start).labels.size() != 0, "experiment_new_cards")
     assert(experiment_fights(g, moves, start).choices.size() != 0, "experiment_fights")
     assert(experiment_disc_map(g, moves, start).rows.size() != 0, "experiment_disc_map")
@@ -37,11 +37,13 @@ fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start):
     assert(experiment_exhaustion(g, moves, start).names.size() != 0, "experiment_exhaustion")
     assert(experiment_rounds(g, moves, start).values.size() != 0, "experiment_rounds")
     assert(experiment_lead(g, moves, start).choices.size() != 0 or g.t.round < 6, "experiment_lead")
+    return experiment_orders(g, moves, start).choices.size()
 
 # Whole games of the bots. The same moves have to give the same game again.
 fun main() -> Int:
     let wins : Int[4]
     let games = 0
+    let orders = 0
     let rounds = 0
     let longest = 0
     while games != 60:
@@ -60,8 +62,12 @@ fun main() -> Int:
             let who = get_current_player(g)
             if who == -1:
                 let shuffle : GameShuffleCards
-                shuffle.luck.value = rng.randint(0, 256)
+                shuffle.luck.value = rng.randint(0, 64)
                 move = shuffle
+                if !(can apply(move, g)):
+                    let cut : GameCutCards
+                    cut.luck.value = shuffle.luck.value
+                    move = cut
                 if !(can apply(move, g)):
                     let deal : GameDealPeoples
                     deal.luck.value = shuffle.luck.value
@@ -89,11 +95,12 @@ fun main() -> Int:
             i = i + 1
         assert(total == 1.0, "One winner")
         if games < 8:
-            check_experiments(g, moves, begin)
+            orders = orders + check_experiments(g, moves, begin)
         wins[g.t.warlords[g.t.winner].people] = wins[g.t.warlords[g.t.winner].people] + 1
         rounds = rounds + g.t.round
         if moves.size() > longest:
             longest = moves.size()
         games = games + 1
+    assert(orders != 0, "experiment_orders")
     print("Average rounds "s + to_string(rounds / games) + ", most moves "s + to_string(longest) + ", wins "s + to_string(wins[0]) + " "s + to_string(wins[1]) + " "s + to_string(wins[2]) + " "s + to_string(wins[3]))
     return 0

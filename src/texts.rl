@@ -77,9 +77,9 @@ fun action_text(Int kind, Int code, Int count) -> String:
     if code == MOVE:
         return actor(kind) + " moves up to "s + some(count, "region"s, "regions"s) + ", but not into or through enemies. You get an exhaustion card for each region of mountains or desert."s
     if code == ATTACK:
-        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. If you win, you move in. If you fail, nothing happens."s
+        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. If you win, the enemy loses a card. If nobody is left there, you move in. If you fail, nothing happens."s
     if code == SHOOT:
-        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. The enemy turns over only one card. You don't move in."s
+        return actor(kind) + " fights an enemy in a region beside, with +"s + number(count) + " Strength. The enemy turns over only one card. If you win, the enemy loses a card. You don't move in."s
     if code == BUY:
         if count == 1:
             return "Look at the top card"s + place_text(kind) + ". You may buy it. If you don't, it goes to the bottom."s
@@ -166,10 +166,10 @@ fun question(Game game) -> String:
         return "where does "s + name + " go, or whom do they attack?"s
     return "where does "s + name + " go?"s
 
-fun left_text(Int standards) -> String:
-    if standards == 0:
-        return "the last standard"s
-    return "a standard, "s + number(standards) + " left"s
+fun left_text(Int cards) -> String:
+    if cards == 0:
+        return ", the last one"s
+    return ", "s + number(cards) + " left"s
 
 fun news_text(News news) -> String:
     let what = news.what
@@ -188,7 +188,7 @@ fun news_text(News news) -> String:
     if what == NEWS_FIGHT_LOST:
         return people + card_name(news.a) + " failed against "s + card_name(news.b) + ", "s + number(news.c) + " to "s + number(news.d)
     if what == NEWS_LOST:
-        return people + "lost "s + card_name(news.a) + " for good"s
+        return people + "lost a card of "s + card_name(news.a) + left_text(news.b)
     if what == NEWS_SAVED:
         return people + "Boroqul saved "s + card_name(news.a)
     if what == NEWS_BOUGHT:
@@ -215,8 +215,10 @@ fun news_text(News news) -> String:
         return people + "khan of khans"s
     if what == NEWS_TOOK:
         return people + card_name(news.a) + " serves a new khan"s
-    if what == NEWS_STANDARD:
-        return people + "the khan lost "s + left_text(news.a)
+    if what == NEWS_BEATEN and news.b == 1:
+        return people + "a third lost unit costs a card of the khan"s + left_text(news.a)
+    if what == NEWS_BEATEN:
+        return people + "the khan was beaten, and lost a card"s + left_text(news.a)
     if what == NEWS_BRIBED:
         return people + "bought off "s + card_name(news.a) + " for "s + number(news.b) + " silver"s
     if what == NEWS_WARNED:
@@ -245,7 +247,7 @@ fun memory(Game game, Int viewer) -> String:
             if o.save:
                 text = text + name + ": the next unit lost is saved. "s
             if o.knives:
-                text = text + name + ": a unit that beats theirs is lost too. "s
+                text = text + name + ": a unit that beats theirs loses a card too. "s
             if o.peace != -1:
                 text = text + name + ": peace with the "s + people_name(game.t.warlords[o.peace].people) + ". "s
         i = i + 1

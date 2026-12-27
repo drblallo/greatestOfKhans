@@ -1,7 +1,7 @@
 """Plays games of the first bot on this computer and prints what every experiment of src/experiments.rl says.
 
     python tools/experiments.py [games] [players] [configuration] [experiment ...]
-    python tools/experiments.py 1000 4 two_standards rounds peoples
+    python tools/experiments.py 1000 4 two_khan_cards rounds peoples
 
 Without a configuration, or with "normal", games start as usual. The website shows the same experiments as charts."""
 import collections as C, re, statistics as st, subprocess, sys
@@ -27,8 +27,12 @@ fun main() -> Int:
             let who = get_current_player(g)
             if who == -1:
                 let shuffle : GameShuffleCards
-                shuffle.luck.value = rng.randint(0, 256)
+                shuffle.luck.value = rng.randint(0, 64)
                 move = shuffle
+                if !(can apply(move, g)):
+                    let cut : GameCutCards
+                    cut.luck.value = shuffle.luck.value
+                    move = cut
                 if !(can apply(move, g)):
                     let deal : GameDealPeoples
                     deal.luck.value = shuffle.luck.value
