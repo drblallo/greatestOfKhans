@@ -46,7 +46,7 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - `board.svg`: the same picture with 21 by 14 hexes, 145 km wide, with a corner at the top.
 - `hexes.csv`: what is in each hex. Ground, realm, place or people, and the directions of walls, roads and trails (0 east, then clockwise to 5 north-east).
 
-The game with hexes is on the branch `main`.
+The game with hexes is under the git tag `hexes`.
 
 No hexes lie under the key. `hexes.py` holds the rules for all this. They are made up, and listed in [sources.md](sources.md#hexes-of-the-board).
 
@@ -54,7 +54,7 @@ No hexes lie under the key. `hexes.py` holds the rules for all this. They are ma
 
 `make_illustrated_map.py ../../build/map-data scroll silk regions` draws the other version of the board, with 58 regions in place of hexes. It writes three files:
 
-- `board-regions.svg`: the picture. On this branch `images/board.jpg` is made from it.
+- `board-regions.svg`: the picture. `images/board.jpg` is made from it.
 - `regions.json`: what each region holds, its neighbours, and what lies between them (wall, old wall, river, road, trail). `tools/make_board.py` turns it into `src/board_data.rl`.
 - [regions.md](regions.md): the source of each region, and what we made up. It comes from `regions.csv`, which is the file to edit.
 

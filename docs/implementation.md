@@ -1,6 +1,6 @@
 # Implementation status
 
-This branch tries a board of regions. The one with hexes is on `main`.
+The board has regions. The earlier one with hexes is under the git tag `hexes`. The [cards](cards/README.md) are drawn, but not in the game yet.
 
 **Built:** the board. **Not built:** the game, because its rules are not agreed yet.
 

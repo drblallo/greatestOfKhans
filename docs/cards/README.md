@@ -1,0 +1,48 @@
+# Cards
+
+First draft: 38 generals and 48 units from 13 origins. **The game doesn't use them yet**, because the rules aren't agreed.
+
+- [cards.csv](cards.csv) holds every card. It is the only file to edit.
+- [list.md](list.md) shows them in a table, with the source of each one and what we made up about it.
+- `make_cards.py` draws `svg/` (cards of 63 by 88 mm) and `tokens/` (one for each general). `figures.py` has the people, horses and land. All is drawn from code, with no pictures made by AI:
+
+```bash
+python make_cards.py ../../build/map-data
+```
+
+It needs the fonts that `../map/make_illustrated_map.py` downloads. Add card ids to draw only those.
+
+## What is on a card
+
+| Part | Meaning | Status |
+| --- | --- | --- |
+| Number at the top | The bid for initiative. The highest goes first | Bidding a card is agreed. The numbers and "highest first" are a proposal |
+| Name, general or unit, origin | Colour and seal show the origin | Agreed that units have an origin |
+| Clan, after the origin | The clan or people within the origin | From the source |
+| Picture | The background is the ground of the region where the card is met | Invented |
+| Text | What the card does | Proposal, built on the source |
+| Line in italics | What the source says | From the source |
+| Strength | For fights | Proposal |
+| Met in | The region where a warlord or official meets this card | A proposal, from the source where it says |
+| Silver | The price to buy it | Buying is agreed. Silver and the prices are a proposal |
+
+## Sources
+
+- **SH** is *The Secret History of the Mongols*, translated by Igor de Rachewiltz. Lines in quotation marks from it are his words.
+- **JS** is the *History of Jin*, **YS** the *History of Yuan* and **SoS** the *History of Song*, by chapter (juan). Lines in quotation marks from these are our own translations. We read uncorrected digital copies.
+- Longer notes are in [units.md](../units.md) and [references.md](../references.md).
+
+## What we made up
+
+- **Every number and every effect.** None has been tested.
+- **Every face.** We found no portrait of these people from their lifetime.
+- **Clothes and hair.** They follow what is generally known: loops of braided hair for the steppe, a shaved crown for Khitan and Jurchen, a tall hat for married women, the winged hat of officials, and golden petals for Tangut nobles. We did not check them against finds or paintings. The Uighur crown and the forest hoods are the least certain.
+- **Weapons and armour in the pictures**, unless the text names them, and the colours of robes and horses.
+- **Origins as groups.** "Mongol" includes clans that were often enemies, and also the Jalayir and Uriangqai. "Forest Peoples" joins the Oyirat, Tumat and Kirgisut.
+- **The seals.** They are the names of the peoples as Chinese writers wrote them, in modern type. They are not real seals. 林木中 is short for "the hundred clans in the forest".
+- **The Tangut units** come from descriptions of the 11th and early 12th century.
+
+## Left out on purpose
+
+- Temüjin, Ong Khan, Tayang Khan, Toqto'a and Jamuqa are khans, and may fit the players' own warlords. Those stay unnamed for now.
+- Several Jin generals here, such as Chenghui, Gaoqi and Hushahu, could also become the officials that beaten players take.

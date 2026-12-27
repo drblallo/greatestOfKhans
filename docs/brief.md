@@ -18,7 +18,8 @@ Status: the board is built, but no rules have been agreed yet. `src/` holds the 
 - *Undaunted*'s "fog of war" cards are called **exhaustion** here.
 - **Officials rise in rank**: each player who is eliminated becomes a higher-ranked official than the one before, and starts with better cards. The first one out holds the lowest rank.
 - The warlords the players control stay **unnamed** for now.
-- **Board**: the map on old silk. First with a grid of hexes (branch `main`), then as a trial with regions of any shape, based on historical ones (branch `regions`). Not decided yet.
+- **Board**: the map on old silk. It is divided into 58 regions based on historical ones. An earlier version with hexes is kept under the git tag `hexes`.
+- **Cards**: general cards and unit cards. Generals are historical characters, and can be on the board as tokens. Units are historical units, and each has an origin, such as Merkit or Mongol. First draft: [cards/](cards/README.md).
 - The map should be historically accurate. See [map/](map/README.md).
 - **Sources**: record where each historical claim comes from. Whatever we make up is listed and told to the designer. For the map, see [What we made up](map/sources.md#what-we-made-up).
 - The game needs plenty of military units of the time and area. The pool is in [units.md](units.md).
@@ -28,6 +29,8 @@ Status: the board is built, but no rules have been agreed yet. `src/` holds the 
 - **Goal**: do the officials win together if Beijing holds? What makes it hold: a number of rounds, or something else?
 - **Elimination**: what eliminates a khan?
 - **Between the phases**: officials gather cards in China while warlords still fight. The later ones start with better cards, which may balance the time they missed. To be tested.
+- **Generals and units**: does a unit belong to one general, or can it follow any? Does a shared origin help? Is a general the army that a card moves? What happens to a general who loses?
+- **Card values**: every number and effect on the draft cards.
 - **Recruiting**: what is the price paid in? How is someone forced, and what happens if it fails? Do forced people behave differently from bought ones?
 - **Undaunted**: are casualties also paid by losing cards of the army that was hit? How does a deck gain exhaustion cards?
 - **The beaten warlord's cards**: the player takes a new deck as an official. *Proposed, not agreed:* the winner takes some of the old cards and the rest return to the steppe.
