@@ -16,6 +16,8 @@ fun get_current_player(Game g) -> Int:
         return -4
     return g.acting
 
-# Nobody wins the test of the board.
+# The last khan wins.
 fun score(Game g, Int player_id) -> Float:
+    if g.is_done() and g.t.winner == player_id:
+        return 1.0
     return 0.0

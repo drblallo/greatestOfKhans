@@ -59,7 +59,7 @@ Run these commands yourself or ask the agent to run them in order. Each target r
 | `cmake --build build --target check` | Play scripted turns, and test the bots and experiments, with CTest. |
 | `cmake --build build --target fuzz` | Run three complementary checks with 10,000 inputs each. See [Fuzz the rules](#fuzz-the-rules). |
 | `cmake --build build --target fuzz-report` | Measure the depth and coverage of saved inputs by mode. |
-| `cmake --build build --target serve` | [Play in a browser](docs/browser.md) with Emscripten. |
+| `cmake --build build --target serve` | [Play in a browser](docs/browser.md). |
 | `cmake --build build --target hotseat` | Try the [private turns example](examples/hotseat/README.md). |
 | `cmake --build build --target preview` | Render the opening screen without a desktop. |
 | `cmake --build build --target clicks` | Click generated controls and check the actual game state. |

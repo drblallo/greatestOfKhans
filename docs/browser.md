@@ -1,5 +1,7 @@
 # Play in a browser
 
+**This game links with `ziglang` instead: `web/build.sh` needs no Emscripten.** `?players=3&bots=1,2` in the address chooses how many play and which seats the bot has.
+
 Complete the [normal setup](../README.md#install-once). Install
 [Emscripten](https://emscripten.org/docs/getting_started/downloads.html)
 and activate its environment in the shell that runs the build. Check

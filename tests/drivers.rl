@@ -6,17 +6,17 @@ fun main() -> Int:
     assert(decode_moves(input).acting == -1, "Empty input")
     input.append(byte(1))
     assert(decode_moves(input).acting == -1, "Truncated action")
-    assert(walk(input, true).players.value == 4, "The second choice is four players")
+    assert(walk(input, true).t.players == 0, "Still shuffling")
     let i = 0
-    while i != 400:
-        input.append(byte(i * 7 % 100))
+    while i != 6000:
+        input.append(byte((i * 37) % 100))
         i = i + 1
-    assert(walk(input, false).is_done(), "Through a whole game")
-    let move : GameMarch
-    move.to.value = LAKE_BALJUNA + 0
-    let any : AnyGameAction
-    any = move
+    let g = walk(input, false)
+    assert(g.is_done() and g.t.winner >= 0, "Through a whole game")
     let encoded : Vector<Byte>
+    let commit : GameCommit
+    let any : AnyGameAction
+    any = commit
     append_to_byte_vector(any, encoded)
     assert(decode_moves(encoded, after_setup()).acting == 1, "Replay from setup")
     return 0

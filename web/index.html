@@ -18,7 +18,15 @@ import {gameState, run} from "./base.mjs";
 const status = document.querySelector("#status");
 try {
   await rl.load(factory);
-  run(build, gameState(rl, rl.play()), document.querySelector("canvas"));
+  // ?bots=1,2,3 gives these seats to the warlord bot. Everybody at this screen sees the hand of whoever has to choose.
+  const bots = (new URLSearchParams(location.search).get("bots") ?? "").split(",").filter(Boolean);
+  const state = gameState(rl, rl.play());
+  const count = new rl.GameSetPlayersCount();
+  count.players.value = Number(new URLSearchParams(location.search).get("players") ?? 4);
+  state.step(count);
+  const ctx = run(build, state, document.querySelector("canvas"), {
+    viewer: new URLSearchParams(location.search).has("viewer") ? Number(new URLSearchParams(location.search).get("viewer")) : "all", delay: 0, players: Object.fromEntries(bots.map((seat) => [seat, "rl:bot_warlord"])) });
+  window.test = { rl, state, ctx };     // for tests/browser.js
   status.remove();
 } catch (error) {
   status.textContent = String(error);

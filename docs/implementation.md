@@ -1,25 +1,39 @@
 # Implementation status
 
-The board has regions. The earlier one with hexes is under the git tag `hexes`. The [cards](cards/README.md) are drawn, but not in the game yet.
-
-**Built:** the board. **Not built:** the game, because its rules are not agreed yet.
+**Built:** part one, as drafted in [steppe.md](steppe.md). **Not built:** part two with the Jin officials and Zhongdu, because its rules aren't written.
 
 | Part | Implementation | Evidence |
 | --- | --- | --- |
-| 58 regions with ground, realm, name and neighbours, and the walls, rivers, roads and trails between them | `src/board.rl`, and `src/board_data.rl` made by `tools/make_board.py` | `tests/rules.rl` checks that borders agree from both sides, and that all regions are connected |
-| Placeholder: 3 or 4 warlords with one army each | `src/game.rl` | `tests/rules.rl`, `tests/scoring.rl`, `tests/bots.rl` (40 whole games) and the fuzzers |
-| The map with armies to click | `src/ui.rl` | `tests/clicks.py` plays a whole game |
+| 58 regions with ground, realm, name and neighbours | `src/board.rl`, and `src/board_data.rl` made by `tools/make_board.py` | `tests/rules.rl` checks borders from both sides, and that all regions are connected |
+| 59 cards of the steppe and exhaustion, with 160 copies | `src/cards.rl`, and `src/cards_data.rl` made by `tools/make_cards.py` from `docs/cards` | `tests/invariants.rl`: every copy is always in exactly one place that makes sense |
+| The rules, with the special text of every card but Alaqush's | `src/table.rl` does things, `src/game.rl` asks the players | `tests/rules.rl` for setup, order, fights, khans, piles, moves, the assembly and some special texts. Other texts only ran in whole games |
+| Two bots, `warlord` and `gatherer` | `src/bot.rl` | `tests/bots.rl`: 60 whole games, each played again from its moves |
+| The screen | `src/ui.rl`, `src/texts.rl`, pictures from `tools/make_images.js` | `tests/browser.js` plays a whole game in Chromium with the mouse |
 
-## Placeholders, not rules
+## Choices made while building
 
-These only exist to try the board. The designer has not asked for them.
+- Luck decides who leads which people.
+- Shuffles come from a number that changes with one luck move at the start of each round, so a match can be played again from its moves.
+- There are 30 exhaustion cards. If the box is empty, nobody gets more.
+- On a tied bid, fewer generals go first, then the lower seat.
+- On a tie at the assembly after generals and cards, the lower bid loses.
+- A khan who is beaten and has nowhere to go stays where he is.
+- Quyildar's charge works only when his own card is played.
+- Yeke Cheren sends the attacker's card home only if it is a unit.
+- Qadaq's text changed: only your khan may leave before the fight, not any army.
+- Alaqush's text has no effect yet, because no border wall can be crossed in part one.
 
-- Warlords start in Kelüren (the Mongols), Kereyit, Naiman and Talqun Aral (the Merkit).
-- An army moves one region or rests. Mountains, desert, walls and roads change nothing.
-- An army can go anywhere, also into the Jin Empire, Western Xia and Koryo.
-- Two armies can't share a region.
-- It ends after ten rounds, and nobody wins.
+## Balance
 
-## Checks
+600 games of the warlord bot against itself for each number of players. With 3 players each people played about 450 of them.
 
-The browser version was not built here, because Emscripten is not installed. The fuzzers need `libclang-rt-18-dev`.
+| Players | Mongols | Kereyit | Naiman | Merkit | Even |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 35% | 43% | 26% | 29% | 33% |
+| 4 | 26% | 24% | 24% | 26% | 25% |
+
+A game took 12 rounds on average with 4 players, and 11 with 3.
+
+## Browser
+
+`bash web/build.sh build/web` builds the page with `ziglang`, without Emscripten. `node tests/browser.js` then plays it. The fuzzers need `libclang-rt-18-dev`.

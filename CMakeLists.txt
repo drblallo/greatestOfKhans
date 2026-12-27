@@ -49,7 +49,7 @@ rlc_add_pygame(desk INPUT tools/desk.rl INCLUDES src)
 set(show ${tools} rlc-pygame desk-pygame/wrapper.py --ui desk-pygame/ui.py
   --assets "${CMAKE_CURRENT_SOURCE_DIR}/images" --move-every 0)
 add_custom_target(play COMMAND ${show} DEPENDS desk-files USES_TERMINAL VERBATIM)
-set(BOT wanderer CACHE STRING "The bot that play-bot plays against")
+set(BOT warlord CACHE STRING "The bot that play-bot plays against")
 add_custom_target(play-bot COMMAND ${show} --player "1=rl:bot_${BOT}" DEPENDS desk-files USES_TERMINAL VERBATIM)
 add_custom_target(preview
   COMMAND ${CMAKE_COMMAND} -E env SDL_VIDEODRIVER=dummy ${show} --frames 2
@@ -78,7 +78,8 @@ foreach(entry IN ITEMS skirmish/src/full_game blackjack/black_jack battleship/bo
 endforeach()
 
 add_custom_target(clicks
-  COMMAND ${tools} SDL_VIDEODRIVER=dummy "${bin}/python" "${CMAKE_CURRENT_SOURCE_DIR}/tests/clicks.py"
+  COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/web/build.sh" "${CMAKE_CURRENT_BINARY_DIR}/web"
+  COMMAND node "${CMAKE_CURRENT_SOURCE_DIR}/tests/browser.js"
   VERBATIM)
 
 add_custom_target(web

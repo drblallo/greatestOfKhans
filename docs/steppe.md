@@ -1,6 +1,6 @@
 # Part one: the steppe (first draft)
 
-Status: a proposal, not agreed. **Bold** marks what the designer asked for. The rest is ours, and is listed under [What we made up](#what-we-made-up). It isn't in the playable game yet.
+Status: a proposal, not agreed. **Bold** marks what the designer asked for. The rest is ours, and is listed under [What we made up](#what-we-made-up). It is playable: [implementation.md](implementation.md) has the choices made while building it, and how the real game balances.
 
 3 or 4 khans fight over the steppe until one is left. Here nobody plays a Jin official yet: a khan who is out waits for part two (see the open questions).
 
@@ -70,6 +70,8 @@ At the end of round 9, and of each round after it, the khans count their followe
 The last khan is proclaimed khan of khans, and part two begins.
 
 ## How it plays
+
+This is an earlier simulation, before the special texts were built. The table in [implementation.md](implementation.md#balance) is newer.
 
 `python tools/try_steppe.py 400 4` plays 400 games with simple bots. They follow the rules above, but ignore the special texts on the cards. So this tests the frame, not the cards.
 
