@@ -200,20 +200,6 @@ fun experiment_played(Game g, Vector<AnyGameAction> moves, Game start) -> WinRat
         replay_move(move, now)
     return result
 
-# Order or ordinary action, when a general is played
-# If orders are rare, they are too weak next to buying, recruiting and the rest.
-fun experiment_generals(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
-    let result : Percentage
-    result.unit = "generals"s
-    let now = start
-    for move in moves:
-        if move is GamePlayCard:
-            let kind = hand_kind(now, now.t.turn, move.card.value)
-            if is_general(kind):
-                result.add(code_name(action_of(kind, move.choice.value)))
-        replay_move(move, now)
-    return result
-
 # Win rate by order given
 # Which orders of generals are used, and how often whoever gives them wins the game. The rarest are under "Other".
 fun experiment_orders(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
@@ -421,12 +407,12 @@ fun experiment_disc_map(Game g, Vector<AnyGameAction> moves, Game start) -> Heat
 
 # ---- round by round
 
-# Discs on the map by round
-# For the later winner and the others. If the lines part early, the game is decided early.
-fun experiment_discs(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
+# Cards in the deck by round
+# All cards of a khan at the start of each round: hand, deck and discard pile, with exhaustion and the khan. Only of khans still in the game.
+fun experiment_deck(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
     let result : Lines
     result.x_label = "Round"s
-    result.y_label = "Discs of a khan"s
+    result.y_label = "Cards of a khan"s
     result.unit = "khans"s
     let now = start
     for move in moves:
@@ -435,7 +421,28 @@ fun experiment_discs(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
             let i = 0
             while i != now.t.players:
                 if now.t.warlords[i].playing:
-                    result.add(line_of(g, i), now.t.round, discs_of(now.t, i))
+                    let cards = cards_of(now.t, i)
+                    result.add("All khans"s, now.t.round, cards)
+                    result.add(people_name(now.t.warlords[i].people), now.t.round, cards)
+                i = i + 1
+    return result
+
+# Khan cards left per player by round
+# At the start of each round, for games that are still going on. Whoever is out counts as 0.
+fun experiment_khan_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
+    let result : Lines
+    result.x_label = "Round"s
+    result.y_label = "Khan cards left"s
+    result.unit = "players"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameDrawCards:
+            let i = 0
+            while i != now.t.players:
+                let left = khan_cards(now.t, i)
+                result.add("All players"s, now.t.round, left)
+                result.add(people_name(now.t.warlords[i].people), now.t.round, left)
                 i = i + 1
     return result
 
