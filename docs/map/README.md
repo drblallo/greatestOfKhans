@@ -44,6 +44,18 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - **Great Assembly 1206:** the Secret History (§202) puts it at the source of the Onan. The exact point is my guess.
 - **For the program:** one unit is one kilometre. Each place is a group such as `place-zhongdu`, with `data-x`, `data-y`, `data-lon` and `data-lat`. The realms are `realm-jin` and `realm-western-xia`.
 
+### Candidates
+
+The same map in five styles, to choose from. `styles.py` holds the colours and brushwork of each; add a style's name after the data folder to draw it.
+
+| Style | File | After | How closely |
+| --- | --- | --- | --- |
+| `scroll` | [illustrated-map.svg](illustrated-map.svg) | *A Thousand Li of Rivers and Mountains*, 1113 | From a small picture |
+| `ink` | [candidates/ink.svg](candidates/ink.svg) | *The Shu River*, 13th century | From detailed pictures |
+| `mist` | [candidates/mist.svg](candidates/mist.svg) | *A Diplomatic Mission to the Jin*, about the late 1150s | Only from the Metropolitan Museum's description |
+| `gold` | [candidates/gold.svg](candidates/gold.svg) | Sutras in gold and silver on indigo. Dated 12th century examples found so far are Japanese | From a Ming album in the Freer Gallery (F1917.132) with the same technique |
+| `stone` | [candidates/stone.svg](candidates/stone.svg) | Rubbings of the stone maps of 1136, *Hua yi tu* and *Yu ji tu*. Not a scroll | From descriptions. The squares are about 100 li (56 km), as on the *Yu ji tu* |
+
 Names, symbols and label positions are lists near the middle of the script (`PLACES`, `PEOPLES`, `STATES`, `WATERS`, `RANGES`). The script reports labels that overlap.
 
 ## Credits
