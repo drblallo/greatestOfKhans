@@ -29,7 +29,7 @@ fun check_state(Game g):
     while i != COPIES:
         let place = t.place[i].value + 0
         assert(place >= 0 and place < PILE + 16 and place != 62 and place != 63, "Every card is somewhere")
-        assert(place != LOOKED or t.act_code == BUY or t.act_code == SORT, "Nobody forgets cards that were looked at")
+        assert(place != LOOKED or t.act_code == BUY or t.act_code == SORT or t.heir != NOBODY, "Nobody forgets cards that were looked at")
         let owner = NOBODY + 0
         if place < REGIONS:
             assert(CARDS.kind[kind_of(i)] != KHAN and kind_of(i) != EXHAUSTION, "Only people wait in a region")

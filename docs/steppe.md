@@ -76,7 +76,7 @@ If several can't pay, whoever lacks most goes first, then the lower seat. A khan
 
 ## When a khan falls
 
-A khan without cards is out. **The winner takes all his silver and one of his generals. Everything else he had leaves the game.** The last khan is khan of khans. There is no assembly any more.
+A khan without cards is out. **The winner takes all his silver, and may then keep any of his cards for 3 silver each.** Kept cards go to the winner's discard pile. The disc of a kept unit changes sides where it stands, or the card joins the disc of the same unit. Everything else he had leaves the game. The last khan is khan of khans. There is no assembly any more.
 
 If more than one khan is left after round 40, the one with the most khan cards wins, then the most discs, then the most silver. Only so that every game ends.
 
@@ -116,6 +116,7 @@ If more than one khan is left after round 40, the one with the most khan cards w
 - **The 5 silver** on top of the price, for a pillaged card and for a beaten unit.
 - **Pillage 1 instead of Rest 2 on the khan's card.** The Mongols and Kereyit had no unit at the start that could get silver.
 - **Who keeps Rest:** Reserve Horses, Camel Carts and Boroqul. The Smiths, the Uighur Scribes, Megüjin and Mother Hö'elün lost it and got nothing for it. The other generals have Pillage 1 instead.
+- **Where kept units stand:** where they stood before. Exhaustion can't be kept, and goes back to the box. When the last two khans fight, nothing is left to choose.
 - **Exhaustion and the khan count for the pay**, it is paid without asking, and whoever can't pay keeps the silver.
 - **Whoever lacks most silver goes first**, so that one khan always remains.
 - **Three cards of the khan**, and which three weak units each people has. The rest of the old starting decks, with the four first generals, went into the pile of their home.

@@ -320,6 +320,22 @@ fun choose(Game g, Int player, Int luck, Int peace) -> AnyGameAction:
         let nothing : GameBuyNothing
         any = nothing
         return any
+    if can g.keep_no_more():
+        # The dearest cards, as long as the horde can still be paid
+        let keeps : GameKeepCard
+        let most = -1
+        i = PLAYERS + 0
+        while i != KINDS:
+            if can_keep(t, i) and CARDS.price[i] > most and t.warlords[player].silver - KEEP > pay_of(t, player):
+                most = CARDS.price[i] + 0
+                keeps.kind.value = i
+            i = i + 1
+        if most != -1:
+            any = keeps
+            return any
+        let no_more : GameKeepNoMore
+        any = no_more
+        return any
     if can g.scout_nowhere():
         let nowhere : GameScoutNowhere
         any = nowhere
@@ -329,11 +345,6 @@ fun choose(Game g, Int player, Int luck, Int peace) -> AnyGameAction:
         discard.which.value = dearest_looked(t, false)
         if can g.discard_card(discard.which):
             any = discard
-            return any
-        let take : GameTakeGeneral
-        take.which.value = dearest_looked(t, false)
-        if can g.take_general(take.which):
-            any = take
             return any
         let back : GamePutBack
         back.which.value = dearest_looked(t, true)

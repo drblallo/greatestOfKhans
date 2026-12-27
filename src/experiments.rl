@@ -237,7 +237,7 @@ fun experiment_new_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Per
             if news.what == NEWS_BRIBED:
                 result.add("Bought off from an enemy"s)
             if news.what == NEWS_TOOK:
-                result.add("General of a fallen khan"s)
+                result.add("Kept from a fallen khan"s)
             i = i + 1
     return result
 

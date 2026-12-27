@@ -9,6 +9,8 @@ const PLAYERS = 4
 const KHAN_CARDS = 3
 # What a pillaged card or a beaten unit brings on top of its price
 const LOOT = 5
+# What the winner pays for each card of a fallen khan
+const KEEP = 3
 # Each player has a disc for their khan and one for each kind of unit, on the map or not. All cards of a kind share it.
 const EACH = 34
 const DISCS = 136
@@ -43,6 +45,7 @@ using OwnDisc = BInt<0, 34>
 # What luck brings. Few values make few moves to try. Three of them before the first cards make 262,144 setups, and each round adds one.
 using Luck = BInt<0, 64>
 using Slot = BInt<0, 4>
+using KindId = BInt<0, 63>
 using Seat = BInt<0, 4>
 
 # What happened, for the texts on the screen.
@@ -173,8 +176,10 @@ cls Table:
     Bool scouting
     Bool forge
     Bool won
-    # Who takes a general of a fallen khan
+    # Who chooses among the cards of a fallen khan, or whose hand Alaqush looks at
     Int heir
+    # Where the discs of the last fallen khan stood
+    Int[34] fallen_at
     HiddenInformation<Int>[4] looked
     Bool[58] spots
     Bool[136] targets
@@ -1600,7 +1605,7 @@ fun lose_khan_card(Table t, Int player, Int taker, Bool unpaid):
     if khan_cards(t, player) == 0:
         end_warlord(t, player, taker)
 
-# Ends a warlord's game. The winner, if there is one, takes the silver and may choose one general. Everything else leaves the game.
+# Ends a warlord's game. The winner, if there is one, takes the silver, and may keep cards for silver. Everything else leaves the game.
 fun end_warlord(Table t, Int player, Int taker):
     ref w = t.warlords[player]
     w.playing = false
@@ -1618,7 +1623,7 @@ fun end_warlord(Table t, Int player, Int taker):
             let kind = kind_of(i)
             if kind == EXHAUSTION:
                 put(t, i, BOX)
-            else if is_general(kind) and taker != NOBODY:
+            else if taker != NOBODY and kind >= PLAYERS:
                 put(t, i, LOOKED)
             else:
                 put(t, i, GONE)
@@ -1627,33 +1632,12 @@ fun end_warlord(Table t, Int player, Int taker):
     let end = i + EACH
     while i != end:
         if t.discs[i].owner == player:
+            t.fallen_at[i % EACH] = t.discs[i].region + 0
             leave(t, i)
             t.discs[i].owner = NOBODY + 0
             t.discs[i].count = 0
         i = i + 1
-    # The four dearest generals. More than that hardly ever happens.
-    i = 0
     t.heir = taker + 0
-    while i != 4:
-        let best = -1
-        let k = TROOPS + 0
-        while k != COPIES:
-            if t.place[k].value == LOOKED:
-                if best == -1:
-                    best = k + 0
-                else if CARDS.price[kind_of(k)] > CARDS.price[kind_of(best)]:
-                    best = k + 0
-            k = k + 1
-        t.looked[i].value = best
-        t.looked[i].owner = taker + 0
-        if best != -1:
-            put(t, best, GONE)
-        i = i + 1
-    i = TROOPS + 0
-    while i != COPIES:
-        if t.place[i].value == LOOKED:
-            put(t, i, GONE)
-        i = i + 1
     tell(t, NEWS_OUT, player, taker, 0, 0, 0)
     let left = 0
     i = 0
@@ -1670,15 +1654,54 @@ fun end_warlord(Table t, Int player, Int taker):
 fun finish_game(Table t):
     t.over = true
     forget_looked(t)
-    t.heir = NOBODY + 0
+    let_go(t)
     tell(t, NEWS_WINNER, t.winner, 0, 0, 0, 0)
 
-fun take_general(Table t, Int slot):
-    let card = t.looked[slot].value + 0
-    put(t, card, spot_of(t.heir, DISCARD))
-    tell(t, NEWS_TOOK, t.heir, kind_of(card), 0, 0, 0)
+# ---- the cards of a fallen khan. They lie at LOOKED until the winner has chosen.
+
+fun fallen_count(Table t, Int kind) -> Int:
+    let count = 0
+    let i = CARDS.first[kind] + 0
+    let end = i + CARDS.many[kind]
+    while i != end:
+        if t.place[i].value == LOOKED:
+            count = count + 1
+        i = i + 1
+    return count
+
+fun can_keep(Table t, Int kind) -> Bool:
+    if t.heir == NOBODY or t.act_code == WARN:
+        return false
+    return t.warlords[t.heir].silver >= KEEP and fallen_count(t, kind) != 0
+
+fun can_keep_any(Table t) -> Bool:
+    let kind = PLAYERS + 0
+    while kind != KINDS:
+        if can_keep(t, kind):
+            return true
+        kind = kind + 1
+    return false
+
+# One card of that kind joins the winner. The disc of a unit changes sides where it stands.
+fun keep(Table t, Int kind):
+    let i = CARDS.first[kind] + 0
+    while t.place[i].value != LOOKED:
+        i = i + 1
+    t.warlords[t.heir].silver = t.warlords[t.heir].silver - KEEP
+    let region = 0
+    if !is_general(kind):
+        region = t.fallen_at[disc_of(0, kind)] + 0
+    join(t, t.heir, i, region)
+    tell(t, NEWS_TOOK, t.heir, kind, KEEP, 0, 0)
+
+# What nobody keeps leaves the game.
+fun let_go(Table t):
+    let i = 0
+    while i != COPIES:
+        if t.place[i].value == LOOKED:
+            put(t, i, GONE)
+        i = i + 1
     t.heir = NOBODY + 0
-    forget_looked(t)
 
 # Whether a beaten khan has to go, and how many regions he can go to.
 fun mark_retreat(Table t) -> Int:

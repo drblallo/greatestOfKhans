@@ -63,7 +63,7 @@ Each general has an order of their own, on top of the card. The card says what i
 
 ## Losing and winning
 
-When the last card of your khan is gone, you are out. Whoever beat you takes your silver and one of your generals. Everything else you had leaves the game. If you are out because you couldn't pay, all of it leaves the game.
+When the last card of your khan is gone, you are out. Whoever beat you takes all your silver. **Then they may keep any of your cards, for 3 silver each.** Kept cards go to their discard pile, and the disc of a unit changes sides where it stands. If they already have that unit, the card joins it. Everything else you had leaves the game. If you are out because you couldn't pay, all of it leaves the game.
 
 The last khan is khan of khans. If more than one is left after round 40, the one with the most cards of their khan wins, then the one with the most discs, then the most silver.
 

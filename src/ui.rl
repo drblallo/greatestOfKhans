@@ -197,7 +197,7 @@ fun hand_shown(Game game, Int viewer) -> CardsShown:
         if looks:
             if game.t.looked[i].value != -1:
                 card.kind = kind_of(game.t.looked[i].value)
-                card.playable = can game.buy_card(slot) or can game.discard_card(slot) or can game.put_back(slot) or can game.take_general(slot)
+                card.playable = can game.buy_card(slot) or can game.discard_card(slot) or can game.put_back(slot)
         else if game.t.players != 0 and seat >= 0 and seat < game.t.players:
             if game.t.warlords[seat].hand[i].value != -1:
                 card.kind = kind_of(game.t.warlords[seat].hand[i].value)
@@ -533,6 +533,39 @@ using DiscardLook = Boxed<Area{width: 200, padding: 12, radius: 9, color: Rgb{r:
     When<no_discards, Caption<"Nothing yet. Cards come here when they are played.">, Wrap<940, Field<"cards", List<>>>>
 >>>
 
+# ---- the cards of a fallen khan, for the winner to choose from
+
+cls FallenCards:
+    Discarded[63] list
+
+fun fallen_shown(Game game, Int viewer) -> FallenCards { can game.keep_no_more(), may_choose(game, viewer) }:
+    let shown : FallenCards
+    let i = PLAYERS + 0
+    while i != KINDS:
+        shown.list[i].kind = i
+        shown.list[i].count = fallen_count(game.t, i)
+        i = i + 1
+    return shown
+
+# The middle of a card: in three rows at most, the dearest first. With more than 15 kinds they overlap.
+fun fallen_at(Game game, Int kind) -> Pixel { can game.keep_no_more(), kind >= PLAYERS, fallen_count(game.t, kind) != 0 }:
+    let all = 0
+    let before = 0
+    let i = PLAYERS + 0
+    while i != KINDS:
+        if fallen_count(game.t, i) != 0:
+            all = all + 1
+            if CARDS.price[i] > CARDS.price[kind] or (CARDS.price[i] == CARDS.price[kind] and i < kind):
+                before = before + 1
+        i = i + 1
+    let row = 5
+    if all > 15:
+        row = (all + 2) / 3
+    return pixel(124 + (((before % row) * 976) / (row - 1)), 134 + ((before / row) * 182))
+
+using FallenPanel = InputBlocking<Boxed<Area{width: 1232, height: 595, color: Rgb{r: 24, g: 35, b: 31, transparency: 14}}, Caption<"">>>
+using KeepFrame = Boxed<Area{width: 228, height: 174, radius: 8, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 224, height: 170, radius: 7, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>
+
 # ---- the last fight
 
 cls Fight:
@@ -646,7 +679,7 @@ using Mine = Ring<Circle{radius: 25, width: 5, color: Rgb{r: 255, g: 206, b: 84}
 using Foe = Ring<Circle{radius: 25, width: 5, color: Rgb{r: 240, g: 45, b: 25}}>
 using CardFrame = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 300, height: 228, radius: 9, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>
 using ActionFrame = Boxed<Area{width: 174, height: 30, radius: 5, border: Rgb{r: 236, g: 140, b: 20}}, Caption<"">>
-using Choices = Row<LegalButtons<GameEndTurn, GameBuyNothing, GameStop, GameStopAttacking, GameScoutNowhere>>
+using Choices = Row<LegalButtons<GameEndTurn, GameBuyNothing, GameStop, GameStopAttacking, GameScoutNowhere, GameKeepNoMore>>
 
 # The map fills the window, and the rest of the screen lies on top. It is narrower than the window, so that no land in play has to stay
 # behind the cards or the panel. The wheel or two fingers zoom, dragging moves, and two clicks on the land show all of it again.
@@ -680,10 +713,13 @@ map button_content:
     GameStop -> Caption<"That is all">
     GameStopAttacking -> Caption<"No more attacks">
     GameScoutNowhere -> Caption<"Don't look">
+    GameKeepNoMore -> Caption<"Keep no more">
 
 map to_scene:
     Game -> WithSizes<Sizes{font: 23, gap: 8, font_name: "fonts/alegreya.ttf"}, Layers<
         MapWindow,
+        Computed<fallen_shown, Layers<FallenPanel, Field<"list", PlacedAt<fallen_at>>>>,
+        When<may_choose, ActionSpotsAt<GameKeepCard, fallen_at, KeepFrame>, Unseen>,
         InputBlocking<Boxed<Area{width: 1600, height: 40, color: Rgb{r: 24, g: 35, b: 31, transparency: 14}},
                 Row<
                     Boxed<Area{width: 40, height: 38, padding: 6}, WithSizes<Sizes{font: 36, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Computed<prompt, Label<Text{}>>>>,
@@ -733,7 +769,6 @@ map to_scene:
                             ActionSpotsAt<GameBuyCard, buy_at, CardFrame>,
                             ActionSpotsAt<GameDiscardCard, buy_at, CardFrame>,
                             ActionSpotsAt<GamePutBack, buy_at, CardFrame>,
-                            ActionSpotsAt<GameTakeGeneral, buy_at, CardFrame>,
                             ActionSpotsAt<GamePlayCard, action_at, ActionFrame>
                         >>
                     >

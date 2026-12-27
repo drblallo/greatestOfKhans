@@ -130,15 +130,16 @@ act play() -> Game:
                                 act attack(DiscId foe) { t.foes[foe.value] }
                                     fight(t, foe.value)
                                     settle(t)
-                                    if t.heir != NOBODY:
-                                        if looked_count(t) > 1:
-                                            acting = t.heir + 0
-                                            act take_general(Slot which) { is_looked_at(t, which.value) }
-                                            take_general(t, which.value)
-                                            acting = t.turn + 0
-                                        else if looked_count(t) == 1:
-                                            take_general(t, first_looked(t))
-                                        t.heir = NOBODY + 0
+                                    # The winner over a khan may keep his cards
+                                    while can_keep_any(t):
+                                        acting = t.heir + 0
+                                        actions:
+                                            act keep_card(KindId kind) { can_keep(t, kind.value) }
+                                                keep(t, kind.value)
+                                            act keep_no_more()
+                                                let_go(t)
+                                    let_go(t)
+                                    acting = t.turn + 0
                                     count = mark_retreat(t)
                                     if count == 1:
                                         retreat(t, only_spot(t))

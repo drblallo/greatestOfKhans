@@ -132,7 +132,7 @@ fun question(Game game) -> String:
     if t.act_code == WARN and t.heir != NOBODY:
         return "which of their cards is discarded?"s
     if t.heir != NOBODY:
-        return "a khan has fallen. Which of his generals joins you?"s
+        return "keep cards of the fallen khan, for "s + number(KEEP) + " silver each. You have "s + number(t.warlords[t.heir].silver) + "."s
     if t.act_code == SORT:
         return "put them back on your pile one by one. The last one will be on top."s
     if game.acting != t.turn:
@@ -214,7 +214,7 @@ fun news_text(News news) -> String:
     if what == NEWS_WINNER:
         return people + "khan of khans"s
     if what == NEWS_TOOK:
-        return people + card_name(news.a) + " serves a new khan"s
+        return people + "kept "s + card_name(news.a) + " for "s + number(news.b) + " silver"s
     if what == NEWS_BEATEN and news.b == 1:
         return people + "no silver for the horde, which costs a card of the khan"s + left_text(news.a)
     if what == NEWS_BEATEN:

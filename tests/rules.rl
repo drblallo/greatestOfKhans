@@ -10,6 +10,11 @@ fun disc_id(Int n) -> DiscId:
     a.value = n + 0
     return a
 
+fun kind_id(Int n) -> KindId:
+    let a : KindId
+    a.value = n + 0
+    return a
+
 # For discs of whoever has the turn
 fun own_id(Int n) -> OwnDisc:
     let a : OwnDisc
@@ -308,10 +313,16 @@ fun check_khans():
     g.play_card(slot(0), slot(0))
     g.attack(disc_id(khan))
     assert(!g.t.warlords[you].playing and g.t.warlords[me].silver == silver + 7, "Out, and the winner has the silver")
-    assert(g.acting == me and g.t.looked[0].value == one and looked_count(g.t) == 2, "The generals, the dearest first")
-    g.take_general(slot(0))
-    assert(generals_of(g.t, me) == 2 and g.t.place[one].value == spot_of(me, DISCARD), "One joins the winner")
-    assert(g.t.place[lost].value == GONE and cards_of(g.t, you) == 0 and discs_of(g.t, you) == 0, "Everything else leaves the game")
+    assert(g.acting == me and can g.keep_card(kind_id(JEBE)) and can g.keep_card(kind_id(SENGGUM)) and can g.keep_card(kind_id(UAS)) and !(can g.keep_card(kind_id(BODYGUARDS))), "All his cards, and no others")
+    g.t.warlords[me].silver = 8
+    let had = generals_of(g.t, me)
+    g.keep_card(kind_id(JEBE))
+    assert(generals_of(g.t, me) == had + 1 and g.t.place[one].value == spot_of(me, DISCARD) and g.t.warlords[me].silver == 5, "One joins for 3 silver")
+    g.keep_card(kind_id(UAS))
+    let rider = disc_of(me, UAS)
+    assert(g.t.place[lost].value == spot_of(me, DISCARD) and g.t.discs[rider].owner == me and g.t.discs[rider].region == KEREYIT and g.t.warlords[me].silver == 2, "A unit changes sides where it stands")
+    assert(!(can g.keep_no_more()) and count_in(g.t, LOOKED) == 0 and g.t.heir == NOBODY, "No silver, no more cards")
+    assert(cards_of(g.t, you) == 0 and discs_of(g.t, you) == 0, "Everything else leaves the game")
     assert(!g.t.over, "Three khans go on")
     check_state(g)
     # The last khan
