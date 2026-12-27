@@ -52,19 +52,19 @@ It needs the fonts that `../map/make_illustrated_map.py` downloads. Add card ids
 
 ## The cover
 
-`cover.py` draws it, and `make_cards.py` calls it. A Jin soldier on the wall of Zhongdu watches Chinggis Khan ride up out of the evening sun. It shows part two of the game, which isn't written yet.
+`cover.py` draws it, and `make_cards.py` calls it. A Jin soldier on the wall of Zhongdu watches Chinggis Khan ride up out of the low sun. The designer chose green as the main colour, yellow as the accent, and a khan whose face is lost in the light behind him. It shows part two of the game, which isn't written yet.
 
 **From sources** (search results and summaries, unless a text is named):
 
 - The wall was mainly rammed earth, partly faced with brick, about 16 to 18 m high. Towers stood out from it, and a moat 66 m wide ran before it: excavations, [China Daily](https://www.chinadaily.com.cn/a/202309/07/WS64f9053ea310d2dce4bb4546_3.html).
 - Jin soldiers wore lamellar armour: [Heavy Jin Dynasty Armor](https://dragonsarmory.blogspot.com/2017/07/heavy-jin-dynasty-armor.html), a blog.
 - The white standard with nine tails: *Secret History*, §202, read.
-- The khan is tall and has a long beard: [Genghis Khan](https://en.wikipedia.org/wiki/Genghis_Khan), after Zhao Hong and Juzjani. No portrait from his lifetime is known.
+- No portrait of the khan from his lifetime is known, so a hidden face also claims nothing. He was tall: [Genghis Khan](https://en.wikipedia.org/wiki/Genghis_Khan), after Zhao Hong and Juzjani.
 
 **What we made up:**
 
 - The scene itself. The city was besieged and fell in 1215, but we have no source for the khan riding up to the wall like this.
-- Both faces, and the khan's clothes, golden armour, cloak and white horse.
-- The exact cut of the soldier's armour, his helmet with the red plume, and the purple robe, which is the colour of the Jurchen in this game.
+- The soldier's face, and the khan's hat and cloak.
+- The exact cut of the soldier's armour, and his helmet with the yellow plume.
 - The guardhouse on the tower, the brick breastwork with its holes, and how near the army stands. The wall and the moat are not to scale.
-- The evening sun, and which colours the riders wear.
+- The low sun, and all colours. They follow the picture, not a source.

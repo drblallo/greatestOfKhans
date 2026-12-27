@@ -4,11 +4,11 @@ import math, random
 import numpy as np
 from figures import INK, IRON, GOLD, HAIR, FELT, FUR, SKIN, R, n, add, path, smooth, poly, blob, line, oval, limb, group, end, shade, hill
 
-W, H = 1600, 1200; SUN = (930, 560); LAND = 655; RED = "#a5321f"; BLUE = "#1f5a78"
+W, H = 1600, 1200; SUN = (920, 545); LAND = 655; RED = "#e3b32e"; BLUE = "#1f5a78"
 def fade(k, *stops, x=False):
     add(f'<linearGradient id="{k}" x1="0" y1="0" x2="{int(x)}" y2="{int(not x)}">' + "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in stops) + "</linearGradient>")
 def wash(d, c, op): path(d, c, extra=f'opacity="{op}"')
-def plates(k, outline, rows, w, tone="#7d868c", bend=0.0, cx=0.0):
+def plates(k, outline, rows, w, tone="#6f9080", bend=0.0, cx=0.0):
     """Lamellar armour inside an outline: rows is (first y, last y, height). bend lifts the ends of a row."""
     d = smooth(outline, True); path(d, shade(tone, .55), INK, 4); add(f'<clipPath id="{k}"><path d="{d}"/></clipPath><g clip-path="url(#{k})">')
     y0, y1, h = rows; x0, x1 = min(p[0] for p in outline) - w, max(p[0] for p in outline) + w
@@ -53,8 +53,8 @@ def warrior(robe, hat, weapon, skin):
     oval(0, -205, 12, 14, skin, 1.6); line([(-7, -207), (-3, -207)], 1.8); line([(3, -207), (7, -207)], 1.8); path("M-6 -199Q0 -203 6 -199L2 -188H-2Z", HAIR)
     if hat == "helmet": path("M-15 -207Q-14 -190 -18 -186H-10L-11 -209ZM15 -207Q14 -190 18 -186H10L11 -209Z", "url(#lamellar)", INK, 1.2); path("M-15 -207Q-14 -226 0 -234Q14 -226 15 -207Q0 -213 -15 -207Z", IRON, INK, 1.7); path("M0 -234V-244", "none", RED, 4)
     else: path(smooth([(-11, -213), (-6, -228), (0, -233), (6, -228), (11, -213)], True), RED, INK, 1.4); path(smooth([(-17, -208), (-14, -218), (0, -220), (14, -218), (17, -208), (0, -212)], True), FUR, INK, 1.5)
-def khan():
-    """Taller than the others, with a long beard. The dress, the coat and the face are made up."""
+def khan(face=True):
+    """Taller than the others. On the cover he stands against the sun, so face is False and only his outline shows."""
     white = "#f3ead5"
     path(smooth([(-26, -196), (-54, -150), (-74, -96), (-58, -78), (-30, -96), (0, -110), (30, -96), (58, -78), (74, -96), (54, -150), (26, -196)], True), "#7c2417", INK, 2.4)      # cloak
     for sg in (-1, 1): limb([(sg * 14, -140), (sg * 41, -112), (sg * 43, -78)], [25, 22, 14], BLUE, 2); path(f"M{sg*35} -84h{sg*15}l{sg*4} 22h{-sg*19}Z", "#3a2416", INK, 1.8); path(f"M{sg*33} -61h{sg*23}", "none", GOLD, 3.5)
@@ -62,13 +62,27 @@ def khan():
     path(smooth([(-19, -152), (-22, -178), (-14, -196), (14, -196), (22, -178), (19, -152)], True), "url(#gilt)", INK, 1.6)
     path("M-26 -150H26V-140H-26Z", "#6a3b1e", INK, 1.4); oval(0, -145, 6, 6, GOLD, 1.4)
     for sg in (-1, 1): limb([(sg * 23, -190), (sg * 39, -164), (sg * 9, -140)], [17, 15, 10], BLUE, 2); limb([(sg * 20, -147), (sg * 12, -141)], [12, 11], GOLD, 1.4); oval(sg * 7, -137, 5, 5, SKIN[1], 1.4)
-    path(smooth([(-32, -190), (-18, -206), (0, -200), (18, -206), (32, -190), (22, -184), (0, -192), (-22, -184)], True), white, INK, 1.8); [line([(a, -194 + abs(a) * .12), (a * 1.1, -188 + abs(a) * .1)], 1.2, "#8d7f66") for a in range(-24, 25, 6)]
+    if face: path(smooth([(-32, -190), (-18, -206), (0, -200), (18, -206), (32, -190), (22, -184), (0, -192), (-22, -184)], True), white, INK, 1.8); [line([(a, -194 + abs(a) * .12), (a * 1.1, -188 + abs(a) * .1)], 1.2, "#8d7f66") for a in range(-24, 25, 6)]
     blob([(-13, -224), (0, -229), (13, -224), (13, -212), (8, -202), (0, -198), (-8, -202), (-13, -212)], SKIN[1], 1.8)
+    if not face: khan_head(); return
     path("M-10 -219L-3 -217M10 -219L3 -217", "none", HAIR, 2.6); path("M-9 -214.500H-4M9 -214.500H4", "none", INK, 2.2); path("M0 -215L-2 -208H2", "none", INK, 1.2)
     path("M-8 -205Q0 -210 8 -205L11 -203Q8 -190 3 -176L0 -170L-3 -176Q-8 -190 -11 -203Z", "#6b635a", INK, 1.3); line([(-2, -198), (-1, -178)], 1, "#c9c2b4"); line([(3, -199), (1, -182)], 1, "#c9c2b4"); path("M-4 -204H4", "none", "#7c3a2c", 1.8)
     for sg in (-1, 1): path(f"M{sg*13} -218q{sg*9} 10 {sg*4} 20q{-sg*7} 3 {-sg*5} -7Z", HAIR, INK, 1)
     path("M-14 -224Q-13 -243 0 -252Q13 -243 14 -224Z", "url(#gilt)", INK, 1.8); path("M0 -250V-268", "none", INK, 3); path("M0 -268q-12 6 -10 20q10 -4 10 -8q0 4 10 8q2 -14 -10 -20Z", white, INK, 1.4)
     path(smooth([(-20, -218), (-17, -230), (0, -233), (17, -230), (20, -218), (10, -222), (0, -223), (-10, -222)], True), white, INK, 1.8)
+def khan_head():
+    """Only the outline of his head, hat, hair and beard: the sun is right behind him."""
+    c = "#1c1c1c"; path(smooth([(-15, -226), (-17, -214), (-15, -201), (-9, -198), (-7, -184), (0, -168), (7, -184), (9, -198), (15, -201), (17, -214), (15, -226), (0, -232)], True), c)
+    path("M-14 -224Q-13 -243 0 -252Q13 -243 14 -224Z", c); path("M0 -250V-268", "none", c, 3); path("M0 -268q-12 6 -10 20q10 -4 10 -8q0 4 10 8q2 -14 -10 -20Z", c); path(smooth([(-23, -217), (-20, -229), (0, -234), (20, -229), (23, -217), (0, -220)], True), c)
+def rim(khan):
+    """The light of the sun along the edges of a dark rider."""
+    lit = lambda p, w=2.2: path(smooth(p), "none", "#ffe267", w, 'stroke-linecap="round" stroke-linejoin="round"')
+    for sg in (-1, 1):
+        lit([(sg * 5, -171), (sg * 13, -188), (sg * 15, -166), (sg * 13, -146), (sg * 9, -122), (sg * 10, -109), (sg * 5, -102)], 2.2 if khan else 1.6)                      # head of the horse
+        lit([(sg * 36, -106), (sg * 41, -84), (sg * 30, -60)], 1.8); lit([(sg * 27, -60), (sg * 26, -40)], 1.8)
+        if khan: lit([(sg * 26, -210), (sg * 54, -164), (sg * 74, -110), (sg * 58, -92)], 2.8)
+        else: lit([(sg * 12, -207), (sg * 26, -198), (sg * 38, -174)], 2); lit([(sg * 15, -222), (sg * 12, -238), (0, -248)], 2)
+    lit([(-27, -40), (-24, -10)], 1.6)
 def standard(x, y, h):
     """The white standard with nine tails (Secret History, 202)."""
     limb([(x, y), (x, y - h)], [8, 6], "#8a5a34", 2); path(f"M{x-9} {y-h}L{x} {y-h-44}L{x+9} {y-h}L{x} {y-h+8}Z", GOLD, INK, 2.2); oval(x, y - h + 18, 40, 9, GOLD, 2.2)
@@ -80,14 +94,22 @@ def banner(x, y, h, c):
 
 def draw(text, caps):
     random.seed(1215)
-    add("<defs>"); fade("dusk", (0, "#14323f", 1), (.2, "#2c5560", 1), (.36, "#a9653a", 1), (.5, "#e59a4a", 1), (.56, "#f6cf83", 1), (1, "#f6cf83", 1)); fade("plain", (0, "#d9a35a", 1), (.3, "#b08a4c", 1), (1, "#6f6a3c", 1)); fade("dust", (0, "#f0c987", 0), (.45, "#ecc07a", .9), (1, "#dba75f", 0))
-    fade("wall", (0, "#8f7a5c", 1), (1, "#40372d", 1)); fade("earth", (0, "#b98f58", 1), (1, "#6c5334", 1)); fade("low", (0, "#0e1a1c", 0), (1, "#0e1a1c", .8)); fade("shadow", (0, "#101c24", .55), (.62, "#101c24", .28), (1, "#ffce7a", .22), x=True); fade("water", (0, "#d99c58", 1), (1, "#2d5a60", 1))
-    add('<radialGradient id="glow"><stop offset="0" stop-color="#fff0bd"/><stop offset=".45" stop-color="#ffd98c" stop-opacity=".75"/><stop offset="1" stop-color="#f3a552" stop-opacity="0"/></radialGradient><pattern id="gilt" width="9" height="11" patternUnits="userSpaceOnUse"><rect width="9" height="11" fill="#7a5316"/><path d="M.6 0V8Q4.500 12 8.400 8V0Z" fill="#dcae45" stroke="#4d3410" stroke-width=".9"/><path d="M2.600 1.500V6" stroke="#fff0bd" stroke-width="1.100"/></pattern>')
+    add("<defs>"); fade("dusk", (0, "#0a2a20", 1), (.2, "#15503a", 1), (.36, "#3c8455", 1), (.5, "#a3ba5a", 1), (.56, "#ecd873", 1), (1, "#ecd873", 1)); fade("plain", (0, "#d9a35a", 1), (.3, "#b08a4c", 1), (1, "#6f6a3c", 1)); fade("dust", (0, "#f0c987", 0), (.45, "#ecc07a", .9), (1, "#dba75f", 0))
+    fade("wall", (0, "#8f7a5c", 1), (1, "#40372d", 1)); fade("earth", (0, "#b98f58", 1), (1, "#6c5334", 1)); fade("low", (0, "#06170f", 0), (1, "#06170f", .8)); fade("shadow", (0, "#101c24", .55), (.62, "#101c24", .28), (1, "#ffce7a", .22), x=True); fade("water", (0, "#d99c58", 1), (1, "#2d5a60", 1))
+    add('<radialGradient id="glow"><stop offset="0" stop-color="#fffbd6"/><stop offset=".4" stop-color="#ffe873" stop-opacity=".85"/><stop offset="1" stop-color="#c9cf4f" stop-opacity="0"/></radialGradient><pattern id="gilt" width="9" height="11" patternUnits="userSpaceOnUse"><rect width="9" height="11" fill="#7a5316"/><path d="M.6 0V8Q4.500 12 8.400 8V0Z" fill="#dcae45" stroke="#4d3410" stroke-width=".9"/><path d="M2.600 1.500V6" stroke="#fff0bd" stroke-width="1.100"/></pattern>')
+    # green: dark to light becomes deep green to pale yellow. dark: the same for what stands against the sun
+    for k, r, g, b, keep in (("green", ".03 .13 .33 .74 1", ".12 .30 .52 .80 .97", ".09 .21 .29 .34 .66", .14), ("dark", ".02 .04 .07 .10 .15", ".09 .13 .18 .23 .29", ".07 .10 .13 .15 .18", 0)):
+        add(f'<filter id="{k}" x="-.1" y="-.1" width="1.2" height="1.2" color-interpolation-filters="sRGB"><feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer result="g"><feFuncR type="table" tableValues="{r}"/><feFuncG type="table" tableValues="{g}"/><feFuncB type="table" tableValues="{b}"/></feComponentTransfer><feComposite in="g" in2="SourceGraphic" operator="arithmetic" k2="{1-keep}" k3="{keep}"/></filter>')
+    add('<radialGradient id="glare"><stop offset="0" stop-color="#ffe873" stop-opacity=".42"/><stop offset=".45" stop-color="#ffe873" stop-opacity=".3"/><stop offset="1" stop-color="#ffe873" stop-opacity="0"/></radialGradient>')
+    add(f'<radialGradient id="ray" gradientUnits="userSpaceOnUse" cx="{SUN[0]}" cy="{SUN[1]}" r="600"><stop offset=".3" stop-color="#fff3a0" stop-opacity=".42"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient><filter id="soft" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter>')
     add("</defs>"); add(f'<rect width="{W}" height="{H}" fill="url(#dusk)"/>')
     # the sun, clouds in the manner of the map, and far hills
-    oval(*SUN, 520, 400, "url(#glow)"); oval(*SUN, 182, 182, "#fbe3a4"); oval(*SUN, 182, 182, "none", 0, 'stroke="#e9843c" stroke-width="5" opacity=".7"')
+    oval(*SUN, 560, 430, "url(#glow)")
+    for k in range(36):                                                                                                                                         # rays
+        a = k * math.pi / 18 + R(-.04, .04); r = 600; d = R(.015, .04); path(poly([(SUN[0] + 150 * math.cos(a), SUN[1] + 150 * math.sin(a)), (SUN[0] + r * math.cos(a - d), SUN[1] + r * math.sin(a - d)), (SUN[0] + r * math.cos(a + d), SUN[1] + r * math.sin(a + d))]), "url(#ray)")
+    oval(*SUN, 190, 190, "#fff6b8"); oval(*SUN, 190, 190, "none", 0, 'stroke="#f2c832" stroke-width="5" opacity=".8"'); add('<g filter="url(#green)">')
     for x, y, w in ((250, 392, 330), (620, 436, 300), (1290, 402, 380), (1500, 470, 300), (60, 480, 260), (1180, 472, 200)):
-        for k in range(3): a = w * (1 - .27 * k); wash(smooth([(x - a / 2, y - 13 * k), (x - a * .3, y - 13 * k - 10), (x, y - 13 * k - 5), (x + a * .3, y - 13 * k - 11), (x + a / 2, y - 13 * k), (x, y - 13 * k + 5)], True), ("#f7d494", "#e8a765", "#8f6552")[k], .55)
+        for k in range(3): a = w * (1 - .27 * k); wash(smooth([(x - a / 2, y - 13 * k), (x - a * .3, y - 13 * k - 10), (x, y - 13 * k - 5), (x + a * .3, y - 13 * k - 11), (x + a / 2, y - 13 * k), (x, y - 13 * k + 5)], True), ("#f7e9a4", "#c9cf8a", "#6f9a76")[k], .55)
     for x in range(-40, 1700, 190): hill(x + R(-30, 30), LAND + 8, R(150, 220), R(60, 105), "far")
     for x, h, t in ((90, 170, "blue"), (330, 120, "green"), (560, 80, "blue"), (1290, 95, "green"), (1480, 175, "blue")): hill(x, LAND + 14, R(150, 190), h, t)
     add(f'<rect y="{LAND}" width="{W}" height="{H-LAND}" fill="url(#plain)"/>')
@@ -104,14 +126,16 @@ def draw(text, caps):
             if abs(x - SUN[0]) > 250: group(x, y, s * 1.35); banner(0, 0, 300, random.choice((BLUE, RED, "#e9d9b0", "#2f6b6a"))); end()
         for _ in range(9): x = R(-60, W); add(f'<ellipse cx="{n(x)}" cy="{n(y-4)}" rx="{n(R(120, 260))}" ry="{n(20+70*s)}" fill="url(#dust)" opacity="{n(.75-.09*j)}"/>')
         add(f'<rect y="{n(y-24*s-8)}" width="{W}" height="{n(50*s+26)}" fill="url(#dust)" opacity="{.62-.07*j:.2f}"/>')
-    # the khan
-    oval(SUN[0] - 10, 854, 120, 14, INK, 0, 'opacity=".35"'); oval(SUN[0] + 172, 834, 80, 10, INK, 0, 'opacity=".3"'); standard(SUN[0] + 208, 724, 330)
-    group(SUN[0] + 172, 832, .98); ride("k", lambda: warrior("#2f6b6a", "helmet", "bearer", SKIN[0]), -1); end()
-    group(SUN[0] - 10, 852, 1.46); ride("w", khan, 1, True); end()
-    for _ in range(12): x = SUN[0] + R(-190, 190); wash(smooth([(x - 60, 858), (x - 20, 846), (x + 30, 850), (x + 66, 859), (x, 864)], True), "#ecc07a", .16)
+    # the khan, dark against the sun. Its glare takes his face
+    oval(SUN[0], 854, 120, 14, INK, 0, 'opacity=".4"'); oval(SUN[0] + 182, 834, 80, 10, INK, 0, 'opacity=".35"'); standard(SUN[0] + 218, 724, 330); end()
+    add('<g filter="url(#dark)">'); group(SUN[0] + 182, 832, .98); ride("k", lambda: warrior("#2f6b6a", "helmet", "bearer", SKIN[0]), -1); end()
+    group(SUN[0], 852, 1.46); ride("b", lambda: khan(False), 1, True); end(); end()
+    group(SUN[0], 852, 1.46); rim(True); end(); group(SUN[0] + 182, 832, .98); rim(False); end()
+    oval(SUN[0], 516, 100, 100, "url(#glare)")
+    add('<g filter="url(#green)">')
     add(f'<rect y="878" width="{W}" height="130" fill="url(#water)"/>'); path(f"M0 878H{W}", "none", INK, 3)                                                        # the moat
     for _ in range(40): x, y = R(0, W), R(890, 985); line([(x, y), (x + R(20, 60), y - 2), (x + R(70, 110), y)], 2, "#f7d494", .5)
-    tower(); parapet(); soldier()
+    tower(); parapet(); end(); soldier()
     add(f'<rect y="960" width="{W}" height="240" fill="url(#low)"/>')
 
 def bricks(x0, x1, y0, y1, h=20, w=54, op=.5):
@@ -139,9 +163,9 @@ def soldier():
     group(372, 650)
     path("M-226 600L-234 -404", "none", INK, 17); path("M-226 600L-234 -404", "none", "#8a5a34", 11); path("M-229 600L-237 -404", "none", "#c98f48", 2.5)                    # spear
     path("M-252 -404L-235 -500L-216 -404L-234 -388Z", "#aeb6b8", INK, 4); path("M-235 -494L-234 -392", "none", INK, 2)
-    for k, a in enumerate(np.linspace(-20, 18, 8)): line([(-234 + a * .5, -386), (-240 + a, -350), (-252 + a * 1.2 - k % 3 * 5, -304 + (k % 2) * 12)], 8, shade(RED, R(.8, 1.15)))
+    for k, a in enumerate(np.linspace(-20, 18, 8)): line([(-234 + a * .5, -386), (-240 + a, -350), (-252 + a * 1.2 - k % 3 * 5, -304 + (k % 2) * 12)], 8, shade(RED, R(.8, 1.2)))
     limb([(-222, -388), (-248, -388)], [15, 15], GOLD, 3)
-    robe = "#7a2348"; dk = shade(robe, .7)
+    robe = "#1f6a47"; dk = shade(robe, .7)
     # skirt of the robe, then of the armour
     path(smooth([(-128, 250), (128, 250), (168, 420), (186, 600), (-186, 600), (-168, 420)], True), robe, INK, 4)
     for sg in (-1, 1): plates(f"skirt{sg}", [(sg * 6, 262), (sg * 122, 258), (sg * 150, 380), (sg * 160, 500), (sg * 84, 522), (sg * 14, 512)], (268, 540, 30), 25, bend=-3, cx=0)
@@ -158,12 +182,12 @@ def soldier():
     path(smooth([(-124, 244), (0, 258), (124, 244), (128, 278), (0, 294), (-128, 278)], True), RED, INK, 4); path(smooth([(-124, 254), (0, 268), (124, 254)]), "none", GOLD, 4); path(smooth([(-126, 270), (0, 284), (126, 270)]), "none", GOLD, 4)
     path("M-20 262L-34 392L-12 380L0 400L4 284L14 372L36 366L20 262Z", RED, INK, 3.5); blob([(-22, 254), (22, 254), (24, 290), (-24, 290)], shade(RED, .85), 3)
     path(smooth([(-96, 262), (-150, 340), (-214, 440), (-236, 500), (-218, 502), (-180, 456), (-124, 366), (-78, 286)], True), "#3a2416", INK, 4); limb([(-74, 252), (-44, 204)], [18, 15], "#c98f48", 3); path("M-104 246L-56 286", "none", INK, 13); path("M-104 246L-56 286", "none", GOLD, 7); [limb([(-138, 312), (-116, 334)], [15, 15], GOLD, 2.5), limb([(-186, 390), (-162, 408)], [15, 15], GOLD, 2.5)]   # sabre
-    for sg in (-1, 1): plates(f"shoulder{sg}", [(sg * 62, 0), (sg * 120, 10), (sg * 172, 62), (sg * 196, 142), (sg * 150, 160), (sg * 108, 134), (sg * 88, 60)], (0, 190, 29), 25, "#8a8f86", bend=9)
+    for sg in (-1, 1): plates(f"shoulder{sg}", [(sg * 62, 0), (sg * 120, 10), (sg * 172, 62), (sg * 196, 142), (sg * 150, 160), (sg * 108, 134), (sg * 88, 60)], (0, 190, 29), 25, "#7fa08a", bend=9)
     # head: the face, the guard of the neck and the helmet
     path("M30 -100L82 -96L86 -78L84 -70L104 -42Q104 -36 92 -35L95 -26L91 -21L94 -14L88 -8Q92 6 78 14L30 10Z", SKIN[1], INK, 4, 'stroke-linejoin="round"')
     path("M64 -68Q74 -75 87 -69", "none", HAIR, 6); path("M69 -56Q78 -61 87 -55", "none", INK, 4); oval(82, -55, 3, 3.4, INK); path("M78 -34Q92 -38 96 -30Q102 -20 100 -4Q88 -10 78 -24Z", HAIR); path("M74 8Q86 14 90 -2Q100 20 84 44Q72 30 74 8Z", HAIR); path("M100 -44Q104 -40 98 -37", "none", "#ffe3a6", 3)
-    plates("neck", [(-66, -96), (0, -90), (58, -94), (54, -44), (66, 0), (106, 26), (60, 44), (0, 50), (-60, 44), (-112, 26), (-78, -30)], (-104, 60, 26), 22, "#8a8f86", bend=5)
-    path("M-74 -86Q-80 -170 -34 -202Q0 -222 34 -202Q80 -170 84 -88Q0 -66 -74 -86Z", "#76828a", INK, 4.5)
+    plates("neck", [(-66, -96), (0, -90), (58, -94), (54, -44), (66, 0), (106, 26), (60, 44), (0, 50), (-60, 44), (-112, 26), (-78, -30)], (-104, 60, 26), 22, "#7fa08a", bend=5)
+    path("M-74 -86Q-80 -170 -34 -202Q0 -222 34 -202Q80 -170 84 -88Q0 -66 -74 -86Z", "#5f8573", INK, 4.5)
     for a in (-44, -14, 18, 50): path(f"M{a*.35:.0f} -212Q{a*1.25:.0f} -160 {a*1.2:.0f} -80", "none", INK, 2.6, 'opacity=".6"')
     path("M46 -192Q72 -160 74 -100", "none", "#ffe3a6", 7, 'stroke-linecap="round" opacity=".8"'); path("M-78 -98Q0 -74 88 -100L92 -80Q0 -54 -82 -78Z", GOLD, INK, 4); [oval(a, -76 + 4 - (a / 30) ** 2 * 1.6, 4, 4, "#7a5316", 1.2) for a in range(-60, 75, 22)]
     path("M-10 -210H10L6 -236H-6Z", GOLD, INK, 3.5)
@@ -173,5 +197,5 @@ def soldier():
     end()
 def title(text, caps):
     """On top of the silk, because text has no texture."""
-    for d, c in ((6, "#0c1c22"), (0, None)): text("The Greatest of", W / 2 + d * .6, 142 + d, caps, 92, c or "#f3d08a", track=5); text("Khans", W / 2 + d, 322 + d, caps, 214, c or "#fff1cc", track=22)
-    add(f'<rect x="11" y="11" width="{W-22}" height="{H-22}" fill="none" stroke="{GOLD}" stroke-width="22"/><rect x="29" y="29" width="{W-58}" height="{H-58}" fill="none" stroke="#5a1f16" stroke-width="7"/><rect x="38" y="38" width="{W-76}" height="{H-76}" fill="none" stroke="{GOLD}" stroke-width="3"/>')
+    for d, c in ((6, "#071a13"), (0, None)): text("The Greatest of", W / 2 + d * .6, 142 + d, caps, 92, c or "#f7d64c", track=5); text("Khans", W / 2 + d, 322 + d, caps, 214, c or "#fff8d2", track=22)
+    add(f'<rect x="11" y="11" width="{W-22}" height="{H-22}" fill="none" stroke="{GOLD}" stroke-width="22"/><rect x="29" y="29" width="{W-58}" height="{H-58}" fill="none" stroke="#0f3d2b" stroke-width="7"/><rect x="38" y="38" width="{W-76}" height="{H-76}" fill="none" stroke="{GOLD}" stroke-width="3"/>')
