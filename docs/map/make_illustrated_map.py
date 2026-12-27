@@ -956,17 +956,10 @@ for cx in (I + q, W - I - q):             # in the corners, a flower in the shap
         add(f'<circle r="{n(q*.13)}" fill="{GOLD}" stroke="{INK}" stroke-width=".8"/></g>')
 add("</g>")
 if TEXTURE == "silk":
-    # All lettering, and the whole key, are lifted above the silk, so that no thread or stain touches them.
-    rest, text, i = [], [], 0; turn = re.search(r'transform="[^"]*"', next(o for o in out if o.startswith('<g id="compass"')))[0]
-    while i < len(out):
-        if not out[i].startswith('<g role="img" aria-label="'): rest.append(out[i]); i += 1; continue
-        j = i
-        while not out[j].endswith("</g></g>"): j += 1
-        said = re.search('aria-label="([^"]*)"', out[i])[1]; wrap = turn if said in "北東南西" else 'opacity=".86"' if said in "可汗之草原" else ""
-        text += [f"<g {wrap}>", *out[i:j + 1], "</g>"] if wrap else out[i:j + 1]; i = j + 1
-    a = rest.index('<g id="key">'); b = next(k for k in range(a, len(rest)) if rest[k].startswith('<g id="frame"')) - 1
-    assert rest[b] == "</g></g>"; key = ['<g clip-path="url(#window)">', *rest[a:b], "</g></g>"]; rest[a:b + 1] = ["</g>"]
-    on(rest); silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4)); out.extend(key); add('<g id="lettering">'); add("\n".join(text)); add("</g>")
+    # The key is lifted above the silk and stays clean. Everything else, names included, lies under it.
+    a = out.index('<g id="key">'); b = next(k for k in range(a, len(out)) if out[k].startswith('<g id="frame"')) - 1
+    assert out[b] == "</g></g>"; key = ['<g clip-path="url(#window)">', *out[a:b], "</g></g>"]; out[a:b + 1] = ["</g>"]
+    silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4)); out.extend(key)      # light, so that names stay easy to read
 add("</svg>")
 LATER["@SHADOWS@"] = shadow_layer([unary_union(SHADOWS).difference(sea).intersection(WINDOW)]) if SHADOWS else ""
 svg = "\n".join(out)
