@@ -44,7 +44,8 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - **From the data:** rivers, coasts, lakes, walls, realms and places. Mountains stand where the elevation data shows rugged country, but their number, size and grouping are only an impression. The low Khingan and Yin ranges are helped by hand.
 - **Borders:** only the edge of a realm is coloured, inside its border. The colour is drawn over the land, and the script lets no mountain or tree stand on it.
 - **Roads:** the stops come from the *History of Jin* and from travellers of 1125 and 1221 (see `sources.md`). The line between two stops is worked out as the easiest way over the land, so the exact course is a guess. White lines are roads. The dashed line is the way a traveller took over the steppe in 1221.
-- **Frame:** the winding water pattern (曲水), in the version called "incense seal" (香印), traced from a plate in the *Yingzao Fashi*, the Song building manual of 1103. The graded blue and green borders with a white line follow its chapter on painting.
+- **Frame:** the winding water pattern (曲水), in the version called "incense seal" (香印), traced from a plate in the *Yingzao Fashi*, the Song building manual of 1103. The graded blue and green borders with a white line follow its chapter on painting. The pattern stands only near the corners, and the rest of the band is plain.
+- **Old walls:** the northern wall is a broken row of mounds and the outer one a row of low mounds, so that they are not taken for roads.
 - **Seals and directions:** the large seal reads 可汗之汗, "khan of khans", and the small one 草原, "grassland". They are made for the game. The needle has 北東南西, north, east, south and west.
 - **Decoration:** trees, grass, dunes, mist, horses, and the number and kind of tents.
 - **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names are moved too.

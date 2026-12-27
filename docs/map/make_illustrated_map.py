@@ -519,8 +519,20 @@ card = (B + 34, H - B - 554, 690, 520)        # title and key
 taken.append(box(card[0] - 14, card[1] - 20, card[0] + card[2] + 14, card[1] + card[3] + 20)); 
 compass = (W - B - 185, H - B - 175)
 add('<g id="walls" stroke-linejoin="round" stroke-linecap="round">')
+def mound(x, y, w, h, rot=0):
+    """A short stretch of old earth bank, seen from the side."""
+    top = [(-w * .52, 2), (-w * .42, -h * R(.6, .8))] + [(w * u, -h * R(.8, 1.05)) for u in (-.28, -.12, .05, .2, .31)] + [(w * .42, -h * R(.5, .8)), (w * .52, 2)]
+    add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(rot)})">'); path(d_smooth(top) + f"Q0 5 {n(-w*.5)} 2Z", "#b99358"); path(d_smooth(top), "none", INK, 1.3, 'opacity=".85"')
+    path("".join(f"M{n(u * w)} {n(-h * .5)}l{n(R(-1.5, 1.5))} {n(h * R(.35, .55))}" for u in (-.34, -.2, -.06, .08, .22, .34)), "none", INK, .8, 'opacity=".5"'); add("</g>")
+def old_wall(g, ruin):
+    """A row of mounds. In a ruin they are low, and stretches are missing."""
+    step = 37; ts = np.arange(10, g.length - 5, step); row = []
+    for i, t in enumerate(ts):
+        if ruin and i % 4 == 3: continue
+        a, b = g.interpolate(t - 8), g.interpolate(t + 8); e = math.degrees(math.atan2(b.y - a.y, b.x - a.x)); e = (e + 90) % 180 - 90; q = g.interpolate(t); row.append((q.y, q.x, max(min(e, 28), -28)))
+    for y, x, e in sorted(row): mound(x, y + 4, R(33, 37) if ruin else 38.5, R(7, 8) if ruin else R(9, 10), e)
 for k in ("north", "outer"):
-    d = d_smooth(L[k].coords); path(d, "none", INK, 4.6, 'opacity=".7"'); path(d, "none", "#b99358", 3.2); path(d, "none", INK, 5, 'stroke-dasharray="1 15" stroke-linecap="butt" opacity=".7"'); taken.append(L[k].buffer(7))
+    add(f'<g id="wall-{k}" {source("wall-" + k)}' + (' opacity=".8">' if k == "north" else ">")); old_wall(L[k], k == "north"); add("</g>"); taken.append(L[k].buffer(13))
 wall = L["inner"]; d = d_smooth(wall.coords); mid = Point(to_map(116.34, 39.88))
 ditch = max((wall.parallel_offset(9.5, k) for k in ("left", "right")), key=lambda q: q.distance(mid))   # on the side away from the capital
 for q in lines(ditch): path(d_smooth(q.simplify(1).coords), "none", INK, 3.4, 'opacity=".55"')
@@ -699,11 +711,13 @@ for yy in (y, y + h):                      # the rollers of a scroll
     for xx in (x - 24, x + w + 24): add(f'<rect x="{xx-9}" y="{yy-15}" width="18" height="30" rx="6" fill="{GOLD}" stroke="{INK}" stroke-width="2.200"/>')
 letters("The Greatest of Khans", x + w / 2, y + 78, CAPS, 59, CINNABAR, halo=None); letters("The steppe and the Jin Empire about the year 1200", x + w / 2, y + 117, ITALIC, 26, INK, halo=None)
 path(f"M{x+60} {y+136}H{x+w-60}", "none", GOLD, 3)
-KEY = [("capital", .62, "Capital"), ("city", 1, "Walled town"), ("pass", .72, "Mountain pass"), ("battle", 1, "Battle or raid"), ("ger", 1, "Steppe people"), ("tipi", 1, "Forest people"), ("lake", 1, "Storied lake"), ("banner", .55, "Gathering place"), ("tower", 1.7, "Border wall"), ("road", 1, "Road"), ("trail", 1, "Steppe trail")]
+KEY = [("capital", .62, "Capital"), ("city", 1, "Walled town"), ("pass", .72, "Mountain pass"), ("battle", 1, "Battle or raid"), ("ger", 1, "Steppe people"), ("tipi", 1, "Forest people"), ("lake", 1, "Storied lake"), ("banner", .55, "Gathering place"), ("tower", 1.7, "Border wall"), ("oldwall", 1, "Old earth wall"), ("road", 1, "Road"), ("trail", 1, "Steppe trail")]
 for i, (k, s, t) in enumerate(KEY):
     kx, ky = x + 68 + (i % 3) * 214, y + 194 + (i // 3) * 68
     if k == "tower": path(f"M{kx-26} {ky-3}H{kx+30}", "none", INK, 13); path(f"M{kx-26} {ky-3}H{kx+30}", "none", "#cdb083", 9.5); path(f"M{kx-26} {ky-3}H{kx+30}", "none", "#8a5a28", 9, 'stroke-dasharray=".8 5" opacity=".55"')
-    if k in ("road", "trail"): add('<g stroke-linecap="round">'); draw_road(LineString([(kx - 28, ky + 1), (kx - 10, ky - 9), (kx + 8, ky - 9), (kx + 28, ky - 17)]), k); add("</g>")
+    if k == "oldwall":
+        for q in (-20, 19): mound(kx + q, ky, 39, 10)
+    elif k in ("road", "trail"): add('<g stroke-linecap="round">'); draw_road(LineString([(kx - 28, ky + 1), (kx - 10, ky - 9), (kx + 8, ky - 9), (kx + 28, ky - 17)]), k); add("</g>")
     else: use(k, kx, ky, s)
     letters(t, kx + 40, ky - 6, ROMAN, 21, INK, "start", halo=None)
 kx, ky = x + 60, y + h - 40
@@ -713,7 +727,7 @@ add("</g></g>")
 
 # ---------------------------------------------------------------- frame, after the Yingzao Fashi (1103)
 # Graded blue borders, a white line, and the winding water pattern called "incense seal" (juan 14 and 33).
-AZ, MA, POWDER = ("#1f3f79", "#3a66a4", "#7f9fc5", "#cfdbe3"), ("#1f5a41", "#3f8a64", "#84b891", "#d3e3c9"), "#f6f0e1"
+AZ, MA, POWDER = ("#2c4c61", "#44708a", "#86a7b3", "#cfd6c8"), ("#45594a", "#6b8468", "#99ad8b", "#c8cda6"), "#ece2c6"
 E, C = 16, (B - 38 - 2) / 7              # width of the graded borders, and of the winding band
 add(f'<g id="frame" {source("style-frame")}>'); path(f"M0 0H{W}V{H}H0ZM{B} {B}V{H-B}H{W-B}V{B}Z", POWDER, extra='fill-rule="evenodd"')
 def ring(a, w, col): add(f'<rect x="{n(a+w/2)}" y="{n(a+w/2)}" width="{n(W-2*a-w)}" height="{n(H-2*a-w)}" fill="none" stroke="{col}" stroke-width="{n(w)}"/>')
@@ -723,16 +737,22 @@ I = 2 + E + 3                             # where the pattern begins
 # One endless band on a grid of 7 by 7, traced from the plate: in from the left, round to the middle, and out again.
 SEAL_PATH = [(0, 6), (6, 6), (6, 1), (2, 1), (2, 4), (4, 4), (4, 3), (3, 3), (3, 2), (5, 2), (5, 5), (1, 5), (1, 0), (7, 0)]
 FOLDS = [(1, 0, 1), (2, 1, 1), (3, 2, 1), (4, 4, -1), (5, 5, -1), (6, 6, -1)]     # corners that are folded, dark in the plate
-def winding(L_):
-    k = round(L_ / C / 7); g = L_ / k / 7; X, Y = lambda v: n(v * g), lambda v: n(I + v * C); d, t = f"M{X(.5)} {Y(0)}", ""
+def winding(k):
+    """The pattern k times, drawn flat and quiet."""
+    g = C; X, Y = lambda v: n(v * g), lambda v: n(I + v * C); d, t = f"M{X(.5)} {Y(0)}", ""
     for i in range(k):
         d += "".join(f"L{X(i * 7 + (a + .5 if a < 7 or i < k - 1 else 7))} {Y(b + .5)}" for a, b in SEAL_PATH)
         for a, b, q in FOLDS: a, b = (a, b) if q > 0 else (a + 1, b + 1); t += f"M{X(i * 7 + a)} {Y(b)}h{n(q * g)}L{X(i * 7 + a)} {Y(b + q)}Z"
-    for w, c in ((1, INK), (.86, MA[0]), (.62, MA[1]), (.40, MA[2]), (.17, MA[3])): path(d, "none", c, C * w, 'stroke-linejoin="miter"')
-    path(t, AZ[0], INK, .8)
+    path(f"M0 {n(I)}h{n(k * 7 * C)}v{n(7 * C)}H0Z", MA[1]); path(d, "none", MA[0], C, 'stroke-linejoin="miter"'); path(d, "none", MA[2], C - 2.6, 'stroke-linejoin="miter"'); path(t, MA[0])
 M_ = I + 7 * C + 3                       # the pattern stops at the corner flowers
 for i, (L_, tr) in enumerate(((W - 2 * M_, f"translate({M_} 0)"), (W - 2 * M_, f"translate({W-M_} {H}) rotate(180)"), (H - 2 * M_, f"translate({W} {M_}) rotate(90)"), (H - 2 * M_, f"translate(0 {H-M_}) rotate(-90)"))):
-    add(f'<g transform="{tr}">'); winding(L_); path(f"M0 {n(I)}H{n(L_)}V{n(I+7*C)}H0Z", "none", INK, 1.4); add("</g>")
+    add(f'<g transform="{tr}">'); path(f"M0 {n(I)}H{n(L_)}V{n(I+7*C)}H0Z", MA[1])     # a plain green field, darker at its edges
+    for a, w, c in ((0, 4, MA[0]), (4, 5, MA[2])):
+        for y in (I + a, I + 7 * C - a - w): path(f"M0 {n(y+w/2)}H{n(L_)}", "none", c, w)
+    k = 3; r = k * 7 * C                  # the pattern only near the corners, like the ends of a painted beam
+    winding(k); add(f'<g transform="translate({n(L_ - r)} 0)">'); winding(k); add("</g>")
+    for x in (r, L_ - r): path(f"M{n(x)} {n(I)}v{n(7*C)}", "none", POWDER, 5); path(f"M{n(x-2.5)} {n(I)}v{n(7*C)}M{n(x+2.5)} {n(I)}v{n(7*C)}", "none", INK, .9)
+    path(f"M0 {n(I)}H{n(L_)}V{n(I+7*C)}H0Z", "none", INK, 1.4); add("</g>")
 q = 7 * C / 2
 def calyx(r): return d_smooth([(r * k * math.cos(a), r * k * math.sin(a)) for j in range(4) for t, k in ((-.62, .80), (-.42, .93), (-.18, .94), (0, 1.05), (.18, .94), (.42, .93), (.62, .80)) for a in (j * math.pi / 2 + t,)], True)
 for cx in (I + q, W - I - q):             # in the corners, a flower in the shape of a persimmon calyx
@@ -744,7 +764,7 @@ for cx in (I + q, W - I - q):             # in the corners, a flower in the shap
 add("</g></svg>")
 svg = "\n".join(out).replace("@GLYPHS@", "".join(f'<path id="{i}" d="{d}"/>' for i, d in GLYPHS.values()))
 svg = recolour(svg, NAME)
-for k in ("land-relief land-coast land-yellow-river land-lakes wall-line wall-form wall-north-outer realm-jin realm-western-xia symbol-ger symbol-forest-tent symbol-cart symbol-banner symbol-white-standard symbol-swords symbol-capital symbol-city symbol-pass "
+for k in ("land-relief land-coast land-yellow-river land-lakes wall-line wall-form realm-jin realm-western-xia symbol-ger symbol-forest-tent symbol-cart symbol-banner symbol-white-standard symbol-swords symbol-capital symbol-city symbol-pass "
           "symbol-lake scenery-horses scenery-trees scenery-pines scenery-grass scenery-dunes scenery-camps style-mountains style-crags style-banks style-borders style-mist style-silk style-colours style-frame style-seals style-directions style-letters title").split(): source(k)
 if USED != set(SOURCES): sys.exit(f"sources.csv: no row for {sorted(USED - set(SOURCES))}, nothing drawn for {sorted(set(SOURCES) - USED)}")
 if NAME == "mist":

@@ -11,7 +11,7 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 - **guess**: our own estimate.
 - **invented**: made for the game.
 
-Count by basis: 79 checked, 9 measured, 8 seen, 3 general, 2 guess, 10 invented.
+Count by basis: 79 checked, 10 measured, 8 seen, 3 general, 2 guess, 10 invented.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). The roads and the frame add three more: the *Yingzao Fashi* (1103), the *Embassy of 1125* and the *Journey to the West of Master Changchun* (1221). Links are in [the references](../references.md).
 
@@ -32,6 +32,8 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **Where mountains stand:** The number, size and grouping of the mountains.
 - **Coast and rivers:** The older shore of the Yellow River delta.
 - **An earth bank with a ditch and small forts:** The number, places and look of the forts.
+- **The northern wall, a row of broken mounds:** Showing it as a ruin, and where the gaps are.
+- **The outer wall, a row of low mounds:** The shape of the mounds.
 - **The Jin border:** The stretch of border with Koryo is a line I drew by hand from the mouth of the Yalu to the east coast. The red colour is mine.
 - **The border of Western Xia:** The green colour.
 - **Road from Zhongdu to the Supreme Capital:** The exact course between the stops.
@@ -64,7 +66,7 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **Borders shown as a coloured edge that grows deeper outward:** Showing a border as a coloured edge.
 - **Warm brown silk:** The lighter shade of the silk.
 - **Olive green mountains, green river banks:** The colours of names and borders, and the brighter greens.
-- **Frame of winding water, with a flower in each corner:** Using a pattern for painted beams as the frame of a map, with a flower in each corner. The exact shades.
+- **Frame of winding water, with a flower in each corner:** Using a pattern for painted beams as the frame of a map, with a flower in each corner, the pattern only near the corners and a plain green band between. The exact shades.
 - **Seals 可汗之汗 (khan of khans) and 草原 (grassland):** Both seals, their wording and their place.
 - **A needle with 北東南西 (north, east, south, west):** The design of the dial. The needle comes from general knowledge, with no source checked.
 - **Lettering:** The choice of an English typeface.
@@ -176,7 +178,8 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | --- | --- | --- | --- | --- |
 | The course of the main wall | measured | measured | Shelach-Lavi and others (2020), Figure 1 | Error of 10 to 30 km |
 | An earth bank with a ditch and small forts | checked | guess | History of Jin 11 and 93: walls and ditches of about 600 li on the northwest border had no parapets until they were finished in about 1200, with 750,000 days of work. Shelach-Lavi: an earthen wall, now up to 1 m high and 10 m wide, with a narrow ditch on its north side | Corrected. Earlier versions looked like brick. The paper's ditch belongs to the northern wall. The number and places of the forts are invented |
-| Two thinner walls | measured | measured | Shelach-Lavi and others (2020), Figure 1 | The paper says the northern one was built by the Liao or the Jin. It may have been a ruin by 1200 |
+| The northern wall, a row of broken mounds | measured | measured | Shelach-Lavi and others (2020), Figure 1, the northern line. The paper: built by the Liao or the Jin, and usually dated to the Liao (before 1125). It was more likely meant to control the movement of nomads than to stop armies | That it was a ruin by 1200 is my inference |
+| The outer wall, a row of low mounds | measured | measured | Shelach-Lavi and others (2020), Figure 1. The paper says the southern lines are usually given to the Jin | How it looked is not known. It is drawn lower than the main wall |
 
 ## Borders
 
@@ -237,7 +240,7 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | Curling bands of mist | seen |  | *A Diplomatic Mission to the Jin* |  |
 | Warm brown silk | seen |  | *A Diplomatic Mission to the Jin* | The painting is much darker. The map is lighter so that it can be read. Silk also darkens with age (general knowledge). Earlier versions had vertical stripes to suggest old silk. They were invented and are gone |
 | Olive green mountains, green river banks | seen |  | *A Diplomatic Mission to the Jin* | Greener and brighter than the painting. Border colours and red names are mine |
-| Frame of winding water, with a flower in each corner | seen |  | *Yingzao Fashi* (营造法式), the building manual of the Song court, 1103. Juan 33 has plates of the winding water pattern (曲水). The one used here is called incense seal (香印). Juan 14 gives the recipe: borders in graded blue or green, with a white line between. The corner flower follows the persimmon calyx (柿蒂) in juan 33 | The plates were seen in the Siku Quanshu copy (18th century), so details may have changed in copying. The manual gives these patterns for painted beams, not for maps. No Jin example was seen |
+| Frame of winding water, with a flower in each corner | seen |  | *Yingzao Fashi* (营造法式), the building manual of the Song court, 1103. Juan 33 has plates of the winding water pattern (曲水). The one used here is called incense seal (香印). Juan 14 gives the recipe: borders in graded blue or green, with a white line between. The colours are close to those measured in a picture of *A Thousand Li of Rivers and Mountains* (1113). The corner flower follows the persimmon calyx (柿蒂) in juan 33 | The plates were seen in the Siku Quanshu copy (18th century), so details may have changed in copying. The manual gives these patterns for painted beams, not for maps. No Jin example was seen |
 | Seals 可汗之汗 (khan of khans) and 草原 (grassland) | invented |  | Made for the game. The painting carries collectors' seals | Not historical seals |
 | A needle with 北東南西 (north, east, south, west) | general |  | General knowledge: Song writers describe a needle that points south | Replaces a compass rose, which is European |
 | Lettering | invented |  | IM Fell English, a type of 17th century England | Chosen because it is easy to read |

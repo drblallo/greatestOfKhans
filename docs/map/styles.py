@@ -7,7 +7,7 @@ ROLES = {  # the colours written in make_illustrated_map.py, by what they are us
     "people": "3b2413 7a3b12 5b4327", "forest": "234a36 1d4a3a", "watertext": "123c47", "rangetext": "5b3a1a 6b3f14",
     "light": "f3ead2 f8f0dc efe3c4 dcc89c e3cd9a", "stone": "bfa273 b99358 cdb083 b9a98a", "roof": "4d6f78 4b7d5e 2a5878 3a7391", "xia": "1f6358",
     "horse1": "6b3a1c", "horse2": "2f2620", "horse3": "a8793f", "haze": "dcc592 d8bf8a d0b57c", "card": "dcc593", "frame": "26352f",
-    "azurite": "1f3f79 3a66a4 7f9fc5 cfdbe3", "malachite": "1f5a41 3f8a64 84b891 d3e3c9", "powder": "f6f0e1",
+    "azurite": "2c4c61 44708a 86a7b3 cfd6c8", "malachite": "45594a 6b8468 99ad8b c8cda6", "powder": "ece2c6",
     "shade": "3a2a12", "weave": "4a3213 f3e0ae",
 }
 SCROLL_PEAKS = (("#1c4c9c", "#2f68ad", "#6f9a8c", "#b98a4a"), ("#3c9478", "#62ab83", "#a5a566", "#bd8d4c"), ("#2f7f8e", "#5da38a", "#a3a263", "#ba8b4b"), ("#8a8f55", "#ab9552", "#bd8c48", "#bf8b45"), ("#a08a4c", "#b58c47", "#c08c47", "#c39049"))
@@ -36,7 +36,7 @@ STYLES = {
         line="0f1730", mline="e0be6c", text="ecd28a", coast="8593ab", dots_="cfae62", bank="0f1730", halo="131c37", tree="b3954e 97803f 8a7a4c", trunk="a98c4a", grass="6f6340", dune="9c8144",
         red="a4552f", redtext="ee9468", seal="b8452c", brick="b98a3c", gold="e3c26e", shine="dc9b6c", river="aeb8c6", sea1="33466f", sea2="101a3a", shore="33436b", wave="b7c0cd", pool="5d6f94 e6e9ee", seatext="d5dbe4",
         people="f1d990", forest="cfd6de", watertext="b9c5d4", rangetext="bfa565", light="f0dda4", stone="c5a75f", roof="8d99ab", xia="aebac8", horse1="d9b863", horse2="b9c1cc", horse3="f0dda4",
-        haze="8d7a48", card="141d39", frame="0d142b", azurite="0b1430 1c2b57 3d4f80 8593ab", malachite="6e5426 a5833f d2b05c f6e6b4", powder="131c37",
+        haze="8d7a48", card="141d39", frame="0d142b", azurite="0b1430 1c2b57 3d4f80 8593ab", malachite="0f1a38 26345e b3954e f6e6b4", powder="131c37",
         shade="050915", weave="0a1024 5d6c96"),
     # White lines on black, like a rubbing of the stone maps carved in 1136
     "stone": dict(ground=("2c2b28", "33312d"), folds=2, pen=1.75, dots=False, mist=0, far=0, grid=56, speckle=True,
