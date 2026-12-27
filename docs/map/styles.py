@@ -13,7 +13,7 @@ ROLES = {  # the colours written in make_illustrated_map.py, by what they are us
 SCROLL_PEAKS = (("#1c4c9c", "#2f68ad", "#6f9a8c", "#b98a4a"), ("#3c9478", "#62ab83", "#a5a566", "#bd8d4c"), ("#2f7f8e", "#5da38a", "#a3a263", "#ba8b4b"), ("#8a8f55", "#ab9552", "#bd8c48", "#bf8b45"), ("#a08a4c", "#b58c47", "#c08c47", "#c39049"))
 STYLES = {
     # Blue and green on dark silk, after A Thousand Li of Rivers and Mountains (1113)
-    "scroll": dict(ground=("a89d66", "cda25f"), crags=True, peaks=SCROLL_PEAKS, folds=9, pen=1, dots=True, mist=1, far=0),
+    "scroll": dict(malachite="1f3429 2f4d3d 5d7f68 a9b897", ground=("a89d66", "cda25f"), crags=True, peaks=SCROLL_PEAKS, folds=9, pen=1, dots=True, mist=1, far=0),
     # Ink on pale silk, after The Shu River (13th century)
     "ink": dict(ground=("bfb294", "c9b996"), folds=9, pen=1.05, dots=True, mist=1.25, far=.3,
         peaks=(("#6b665b", "#918a7a", "#aea388", "#bfb294"), ("#7d776a", "#9d9582", "#b3a88d", "#c0b395"), ("#87806f", "#a59c87", "#b6ab8f", "#c0b395"), ("#928a77", "#aba189", "#bbae90", "#c4b695"), ("#9b917b", "#b1a68c", "#bfb192", "#c6b796")),

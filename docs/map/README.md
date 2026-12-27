@@ -44,13 +44,13 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - **From the data:** rivers, coasts, lakes, walls, realms and places. Mountains stand where the elevation data shows rugged country, but their number, size and grouping are only an impression. The low Khingan and Yin ranges are helped by hand.
 - **Borders:** only the edge of a realm is coloured, inside its border. The colour is drawn over the land, and the script lets no mountain or tree stand on it.
 - **Roads:** the stops come from the *History of Jin* and from travellers of 1125 and 1221 (see `sources.md`). The line between two stops is worked out as the easiest way over the land, so the exact course is a guess. White lines are roads. The dashed line is the way a traveller took over the steppe in 1221.
-- **Frame:** the winding water pattern (曲水), in the version called "incense seal" (香印), traced from a plate in the *Yingzao Fashi*, the Song building manual of 1103. The graded blue and green borders with a white line follow its chapter on painting. The pattern stands only near the corners, and the rest of the band is plain.
+- **Frame:** the winding water pattern (曲水), in the version called "incense seal" (香印), traced from a plate in the *Yingzao Fashi*, the Song building manual of 1103. The graded blue and green borders with a white line follow its chapter on painting, but as smooth gradients where the manual has steps. The pattern stands only near the corners, and the rest of the band is plain.
 - **Old walls:** the outer wall is a low worn rampart with beacon mounds, and the northern one is left in broken stretches.
 - **Seals and directions:** the large seal reads 可汗之汗, "khan of khans", and the small one 草原, "grassland". They are made for the game. The needle has 北東南西, north, east, south and west.
 - **Herds:** they graze only where the *History of Jin* or the *Secret History* mentions herds or good grass, on the nearest free ground.
 - **Shadows:** the light comes from the upper left (`SUN` in the script). They are a modern addition.
 - **Decoration:** trees, grass, dunes, mist, and the number and kind of tents.
-- **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names are moved too.
+- **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names and tents may stand up to about 100 km from their place, on the nearest free ground.
 - **Great Assembly 1206:** the Secret History (§202) puts it at the source of the Onan. The exact point is my guess.
 - **For the program:** one unit is one kilometre. Each place is a group such as `place-zhongdu`, with `data-x`, `data-y`, `data-lon` and `data-lat`. The realms are `realm-jin` and `realm-western-xia`. They hold the coloured edge, not the whole area. The roads are groups such as `road-juyong`.
 
@@ -66,8 +66,10 @@ The same map in five styles. `sources.md` describes the chosen one. `styles.py` 
 | `gold` | [candidates/gold.svg](candidates/gold.svg) | Sutras in gold and silver on indigo. Dated 12th century examples found so far are Japanese | From a Ming album in the Freer Gallery (F1917.132) with the same technique |
 | `stone` | [candidates/stone.svg](candidates/stone.svg) | Rubbings of the stone maps of 1136, *Hua yi tu* and *Yu ji tu*. Not a scroll | From descriptions. The squares are about 100 li (56 km), as on the *Yu ji tu* |
 
-Names, symbols and label positions are lists near the middle of the script (`PLACES`, `ROADS`, `PEOPLES`, `STATES`, `WATERS`, `RANGES`). The script reports labels that overlap.
+Names, symbols and label positions are lists near the middle of the script (`PLACES`, `ROADS`, `PEOPLES`, `STATES`, `WATERS`, `RANGES`). Names and symbols that may move look for the spot with the lowest cost (`BUSY` and `settle` in the script), so that they keep off walls, water, roads, borders and each other. Where a name must cross a river or a road, the line breaks under it. The script prints what still touches.
+
+Small lakes that the key, a tower or the frame would half cover are left out.
 
 ## Credits
 
-Natural Earth is in the public domain. The elevation data needs the credits listed at <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>. The EB Garamond, IM Fell English and LXGW WenKai TC fonts are under the SIL Open Font License. The two scholarly maps were only measured, not copied.
+Natural Earth is in the public domain. The elevation data needs the credits listed at <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>. The EB Garamond, Marcellus, Alegreya and LXGW WenKai TC fonts are under the SIL Open Font License. The two scholarly maps were only measured, not copied.
