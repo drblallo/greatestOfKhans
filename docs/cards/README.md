@@ -52,7 +52,7 @@ It needs the fonts that `../map/make_illustrated_map.py` downloads. Add card ids
 
 ## The cover
 
-`cover.py` draws it, and `make_cards.py` calls it. A Jin soldier on the wall of Zhongdu watches Chinggis Khan ride up out of the low sun. The designer chose green as the main colour, yellow as the accent, and a khan whose face is lost in the light behind him. It shows part two of the game, which isn't written yet.
+`cover.py` draws it, and `make_cards.py` calls it. A Jin soldier on the wall of Zhongdu, seen from behind, watches Chinggis Khan ride up out of the low sun. The designer chose green as the main colour, yellow as the accent, and a khan whose face is lost in the light behind him. It shows part two of the game, which isn't written yet.
 
 **From sources** (search results and summaries, unless a text is named):
 
@@ -64,7 +64,7 @@ It needs the fonts that `../map/make_illustrated_map.py` downloads. Add card ids
 **What we made up:**
 
 - The scene itself. The city was besieged and fell in 1215, but we have no source for the khan riding up to the wall like this.
-- The soldier's face, and the khan's hat and cloak.
+- The khan's hat, and both cloaks.
 - The exact cut of the soldier's armour, and his helmet with the yellow plume.
 - The guardhouse on the tower, the brick breastwork with its holes, and how near the army stands. The wall and the moat are not to scale.
 - The low sun, and all colours. They follow the picture, not a source.

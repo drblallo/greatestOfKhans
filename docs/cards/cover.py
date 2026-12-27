@@ -159,7 +159,7 @@ def parapet():
         path(f"M{x} 1012V894H{x+168}V1012Z", "url(#wall)", INK, 4); bricks(x, x + 168, 921, 1012, 27, 78, .55); path(f"M{x-6} 894L{x+6} 872H{x+162}L{x+174} 894Z", "#f0c27c", INK, 3.4); path(f"M{x+166} 897V1010", "none", "#f0c27c", 4, 'opacity=".7"')
         path(f"M{x+72} 944h24v34h-24Z", "#e2b26c", INK, 3)                                                                                                       # a hole to shoot through
 def soldier():
-    """From behind, his face turned to the khan."""
+    """From behind. He looks at the khan, so we see his back and only a little of his cheek."""
     group(372, 650)
     path("M-226 600L-234 -404", "none", INK, 17); path("M-226 600L-234 -404", "none", "#8a5a34", 11); path("M-229 600L-237 -404", "none", "#c98f48", 2.5)                    # spear
     path("M-252 -404L-235 -500L-216 -404L-234 -388Z", "#aeb6b8", INK, 4); path("M-235 -494L-234 -392", "none", INK, 2)
@@ -171,21 +171,26 @@ def soldier():
     for sg in (-1, 1): plates(f"skirt{sg}", [(sg * 6, 262), (sg * 122, 258), (sg * 150, 380), (sg * 160, 500), (sg * 84, 522), (sg * 14, 512)], (268, 540, 30), 25, bend=-3, cx=0)
     # far arm, with the hand on the wall
     limb([(132, 74), (196, 176), (250, 216)], [84, 70, 50], robe, 4); limb([(214, 190), (262, 220)], [56, 46], "#5a3b20", 3.5); line([(150, 120), (172, 160), (204, 184)], 2.5, INK, .6); [line([(222 + a, 178 + a * .6), (212 + a, 220 + a * .3)], 3, GOLD) for a in (6, 30)]
-    for k in range(4): limb([(276, 211 + k * 6), (300 - k * 3, 215 + k * 6), (312 - k * 5, 227 + k * 5)], [13, 12, 9], SKIN[1], 2.4)
-    blob([(250, 198), (270, 200), (288, 211), (286, 232), (264, 238), (248, 226)], SKIN[1], 3); limb([(258, 204), (276, 198), (290, 203)], [13, 11, 8], SKIN[1], 2.4)
+    # his right hand from above, palm down: the thumb is on the far side, the little finger next to us
+    limb([(258, 208), (282, 200), (304, 205)], [16, 13, 9], shade(SKIN[1], .9), 2.6)
+    path("M248 199Q270 199 288 205L314 208Q331 211 339 217Q343 222 337 224Q349 226 348 231Q346 235 338 233Q343 238 338 241Q333 243 326 239Q329 245 323 246Q312 244 302 239Q286 242 268 238L248 230Q242 214 248 199Z", SKIN[1], INK, 3.4, 'stroke-linejoin="round"')
+    for q in ([(296, 214), (318, 216), (337, 224)], [(296, 222), (318, 225), (338, 233)], [(294, 230), (312, 233), (326, 239)]): line(q, 2.4)
     # arm with the spear
     limb([(-132, 74), (-206, 170), (-226, 96)], [84, 72, 46], robe, 4); limb([(-214, 142), (-226, 102)], [54, 46], "#5a3b20", 3.5); blob([(-252, 78), (-232, 66), (-206, 74), (-204, 100), (-222, 110), (-248, 104)], SKIN[1], 3); [line([(-250, 82 + k * 8), (-228, 80 + k * 8)], 1.8) for k in range(3)]
-    # back
-    path(smooth([(-118, 20), (118, 20), (134, 120), (122, 262), (-122, 262), (-134, 120)], True), robe, INK, 4)
-    plates("back", [(-104, 14), (104, 14), (122, 120), (114, 250), (0, 262), (-114, 250), (-122, 120)], (4, 270, 31), 26, bend=-2)
-    for sg in (-1, 1): path(poly([(sg * 62, 0), (sg * 88, 0), (sg * 70, 252), (sg * 48, 252)]), "#5a3b20", INK, 3); [oval(sg * (74 - a * .07), a, 5, 5, GOLD, 1.6) for a in (90, 150, 210)]
-    path(smooth([(-124, 244), (0, 258), (124, 244), (128, 278), (0, 294), (-128, 278)], True), RED, INK, 4); path(smooth([(-124, 254), (0, 268), (124, 254)]), "none", GOLD, 4); path(smooth([(-126, 270), (0, 284), (126, 270)]), "none", GOLD, 4)
-    path("M-20 262L-34 392L-12 380L0 400L4 284L14 372L36 366L20 262Z", RED, INK, 3.5); blob([(-22, 254), (22, 254), (24, 290), (-24, 290)], shade(RED, .85), 3)
-    path(smooth([(-96, 262), (-150, 340), (-214, 440), (-236, 500), (-218, 502), (-180, 456), (-124, 366), (-78, 286)], True), "#3a2416", INK, 4); limb([(-74, 252), (-44, 204)], [18, 15], "#c98f48", 3); path("M-104 246L-56 286", "none", INK, 13); path("M-104 246L-56 286", "none", GOLD, 7); [limb([(-138, 312), (-116, 334)], [15, 15], GOLD, 2.5), limb([(-186, 390), (-162, 408)], [15, 15], GOLD, 2.5)]   # sabre
+    # his sabre, behind the cloak
+    path(smooth([(-96, 262), (-150, 340), (-214, 440), (-236, 500), (-218, 502), (-180, 456), (-124, 366), (-78, 286)], True), "#3a2416", INK, 4); [limb([(a, b), (a + 25, b + 20)], [15, 15], GOLD, 2.5) for a, b in ((-168, 356), (-204, 414))]
+    # the cloak on his back. The wind comes from the khan, and blows it to the left
+    cloak = "#17563b"; left = [(-104, 6), (-128, 110), (-150, 230), (-192, 360), (-262, 480), (-330, 570)]; right = [(104, 6), (124, 110), (128, 230), (126, 360), (134, 480), (150, 600)]
+    d = smooth(left)[:] + "L-330 640L150 640L" + smooth(right[::-1])[1:] + "Q0 40 -104 6Z"; path(d, cloak, INK, 4.5); add(f'<clipPath id="cloak"><path d="{d}"/></clipPath><g clip-path="url(#cloak)">')
+    F = lambda u, k: (left[k][0] + (right[k][0] - left[k][0]) * u, left[k][1] + (right[k][1] - left[k][1]) * u)                                              # a place on the cloak
+    for u, w, c in ((.13, 20, .72), (.3, 34, 1.16), (.42, 22, .68), (.58, 30, 1.13), (.7, 26, .7), (.87, 24, 1.18)):                                              # folds, narrow at the neck
+        a = [F(.5 + (u - .5) * (.55 + .09 * k), k) for k in range(6)]; path(smooth([(x - w * k / 5, y) for k, (x, y) in enumerate(a)]) + "L" + smooth([(x + w * k / 5, y) for k, (x, y) in enumerate(a)][::-1])[1:] + "Z", shade(cloak, c), extra='opacity=".85"')
+    for u in (.2, .36, .51, .64, .79): line([F(.5 + (u - .5) * (.55 + .09 * k), k) for k in range(1, 6)], 3, INK, .6)
+    for dx, w, c in ((0, 17, "#c9992a"), (0, 9, RED)): path(smooth([(x + 8, y) for x, y in left]), "none", c, w); path(smooth([(x - 8, y) for x, y in right]), "none", c, w)
+    end(); path(d, "none", INK, 4.5)
     for sg in (-1, 1): plates(f"shoulder{sg}", [(sg * 62, 0), (sg * 120, 10), (sg * 172, 62), (sg * 196, 142), (sg * 150, 160), (sg * 108, 134), (sg * 88, 60)], (0, 190, 29), 25, "#7fa08a", bend=9)
-    # head: the face, the guard of the neck and the helmet
-    path("M30 -100L82 -96L86 -78L84 -70L104 -42Q104 -36 92 -35L95 -26L91 -21L94 -14L88 -8Q92 6 78 14L30 10Z", SKIN[1], INK, 4, 'stroke-linejoin="round"')
-    path("M64 -68Q74 -75 87 -69", "none", HAIR, 6); path("M69 -56Q78 -61 87 -55", "none", INK, 4); oval(82, -55, 3, 3.4, INK); path("M78 -34Q92 -38 96 -30Q102 -20 100 -4Q88 -10 78 -24Z", HAIR); path("M74 8Q86 14 90 -2Q100 20 84 44Q72 30 74 8Z", HAIR); path("M100 -44Q104 -40 98 -37", "none", "#ffe3a6", 3)
+    # head: the guard of the neck and the helmet
+    path(smooth([(40, -100), (74, -92), (77, -72), (84, -56), (78, -36), (70, -14), (56, 4), (36, 0)], True), SKIN[1], INK, 4); path("M66 -12Q78 -4 74 14Q62 10 56 2Z", HAIR)                                       # only his cheek
     plates("neck", [(-66, -96), (0, -90), (58, -94), (54, -44), (66, 0), (106, 26), (60, 44), (0, 50), (-60, 44), (-112, 26), (-78, -30)], (-104, 60, 26), 22, "#7fa08a", bend=5)
     path("M-74 -86Q-80 -170 -34 -202Q0 -222 34 -202Q80 -170 84 -88Q0 -66 -74 -86Z", "#5f8573", INK, 4.5)
     for a in (-44, -14, 18, 50): path(f"M{a*.35:.0f} -212Q{a*1.25:.0f} -160 {a*1.2:.0f} -80", "none", INK, 2.6, 'opacity=".6"')
@@ -193,7 +198,7 @@ def soldier():
     path("M-10 -210H10L6 -236H-6Z", GOLD, INK, 3.5)
     for k, a in enumerate(np.linspace(-1, 1, 11)): e = 92 + 20 * math.sin(k * 1.9); q = [(a * 5, -234), (-22 + a * 14, -262 + a * 8), (-66 + a * 10, -256 + a * 18), (-66 - e * .8, -226 + a * 26)]; path(smooth(q), "none", INK, 13, 'stroke-linecap="round"') if k % 2 == 0 else None; path(smooth(q), "none", shade(RED, 1.12 if k % 2 else .85), 9, 'stroke-linecap="round"')
     # he stands against the light
-    for d in ("M118 14Q166 40 191 132", "M136 280Q152 370 158 494"): path(d, "none", "#ffdc94", 5, 'stroke-linecap="round" opacity=".8"')
+    for d in ("M118 14Q166 40 191 132"): path(d, "none", "#ffdc94", 5, 'stroke-linecap="round" opacity=".8"')
     end()
 def title(text, caps):
     """On top of the silk, because text has no texture."""
