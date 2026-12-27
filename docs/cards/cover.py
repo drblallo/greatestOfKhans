@@ -145,13 +145,13 @@ def tower():
     """A tower that stands out from the wall, with a guardhouse."""
     path("M1296 1010L1330 590H1660V1010Z", "url(#earth)", INK, 4); path("M1296 1010L1330 590H1352L1326 1010Z", "#e8b871", INK, 2)
     for y in range(616, 1000, 17): line([(1332 - (y - 590) * .08, y), (1450, y + R(-2, 2)), (1604, y)], 1.8, INK, .35)                                              # layers of rammed earth
-    path("M1322 590h300v-22h-300Z", "#a58a62", INK, 3); bricks(1322, 1620, 568, 590, 11, 34)
     for x in (1402, 1492, 1582): path(f"M{x} 536V424h14V536Z", "#8a2f23", INK, 2.4)
     path("M1400 568V446H1660V568Z", "#4a2f1c", INK, 2); path("".join(f"M{x} 446V536" for x in range(1428, 1600, 20)), "none", "#a5623a", 3); path("M1394 424H1610V446H1394Z", "#2f6b6a", INK, 2.4); path("".join(f"M{x} 429l8 6l8 -6l-8 12Z" for x in range(1402, 1600, 26)), GOLD)
+    for x, c in ((1370, "#5f2320"), (1428, "#33424a")): group(x, 572, .72); path(smooth([(-22, 0), (-24, -48), (-14, -66), (14, -66), (24, -48), (22, 0)], True), "url(#lamellar)", INK, 3); oval(0, -82, 14, 15, SKIN[1], 2); path("M-18 -84Q-16 -106 0 -114Q16 -106 18 -84Z", IRON, INK, 3); path("M-30 10V-170", "none", INK, 5); path("M-35 -168L-30 -196L-25 -168Z", IRON, INK, 2); end()      # they stand behind the breastwork
+    path("M1322 590h300v-22h-300Z", "#a58a62", INK, 3); bricks(1322, 1620, 568, 590, 11, 34)
     for x in range(1322, 1620, 58): path(f"M{x} 568v-34h38v34Z", "#a58a62", INK, 3); path(f"M{x} 534h38l4 -7h-38Z", "#f0c987", INK, 1.5)
     path("M1340 432Q1398 416 1434 352H1610V432Z", "#3c5a55", INK, 3.4); path("".join(f"M{1444+k*17} 356Q{1436+k*14} 400 {1404+k*17} 428" for k in range(-2, 12)), "none", INK, 2, 'opacity=".55"'); path("M1330 436Q1366 430 1400 432H1610V420H1392Q1356 422 1330 436Z", "#c98f48", INK, 2.4)
     path("M1424 352H1610V338H1430Q1424 326 1412 322Q1414 342 1424 352Z", "#2c4541", INK, 3)
-    for x, c in ((1350, "#5f2320"), (1388, "#33424a")): group(x, 560, .62); path(smooth([(-22, 0), (-24, -48), (-14, -66), (14, -66), (24, -48), (22, 0)], True), "url(#lamellar)", INK, 3); oval(0, -82, 14, 15, SKIN[1], 2); path("M-18 -84Q-16 -106 0 -114Q16 -106 18 -84Z", IRON, INK, 3); path("M-30 10V-170", "none", INK, 5); path("M-35 -168L-30 -196L-25 -168Z", IRON, INK, 2); end()
 def parapet():
     """The breastwork of the wall, seen from behind, in its own shadow."""
     path(f"M-10 1012H{W+10}V{H+10}H-10Z", "url(#wall)", INK, 4); path(f"M-10 1012H{W+10}V994H-10Z", "#e2b26c", INK, 3); bricks(-10, W + 10, 1012, H, 27, 78, .55)
@@ -170,13 +170,14 @@ def soldier():
     path(smooth([(-128, 250), (128, 250), (168, 420), (186, 600), (-186, 600), (-168, 420)], True), robe, INK, 4)
     for sg in (-1, 1): plates(f"skirt{sg}", [(sg * 6, 262), (sg * 122, 258), (sg * 150, 380), (sg * 160, 500), (sg * 84, 522), (sg * 14, 512)], (268, 540, 30), 25, bend=-3, cx=0)
     # far arm, with the hand on the wall
-    limb([(132, 74), (196, 176), (250, 216)], [84, 70, 50], robe, 4); limb([(214, 190), (262, 220)], [56, 46], "#5a3b20", 3.5); line([(150, 120), (172, 160), (204, 184)], 2.5, INK, .6); [line([(222 + a, 178 + a * .6), (212 + a, 220 + a * .3)], 3, GOLD) for a in (6, 30)]
+    limb([(132, 74), (196, 176), (250, 216)], [84, 70, 50], robe, 4); line([(150, 120), (172, 160), (204, 184)], 2.5, INK, .6)
     # his right hand from above, palm down: the thumb is on the far side, the little finger next to us
     limb([(258, 208), (282, 200), (304, 205)], [16, 13, 9], shade(SKIN[1], .9), 2.6)
     path("M248 199Q270 199 288 205L314 208Q331 211 339 217Q343 222 337 224Q349 226 348 231Q346 235 338 233Q343 238 338 241Q333 243 326 239Q329 245 323 246Q312 244 302 239Q286 242 268 238L248 230Q242 214 248 199Z", SKIN[1], INK, 3.4, 'stroke-linejoin="round"')
     for q in ([(296, 214), (318, 216), (337, 224)], [(296, 222), (318, 225), (338, 233)], [(294, 230), (312, 233), (326, 239)]): line(q, 2.4)
+    limb([(212, 188), (262, 219)], [58, 50], "#5a3b20", 3.5); [line([(222 + a, 178 + a * .6), (207 + a, 206 + a * .6)], 3, GOLD) for a in (4, 28)]                               # the bracer lies over the wrist
     # arm with the spear
-    limb([(-132, 74), (-206, 170), (-226, 96)], [84, 72, 46], robe, 4); limb([(-214, 142), (-226, 102)], [54, 46], "#5a3b20", 3.5); blob([(-252, 78), (-232, 66), (-206, 74), (-204, 100), (-222, 110), (-248, 104)], SKIN[1], 3); [line([(-250, 82 + k * 8), (-228, 80 + k * 8)], 1.8) for k in range(3)]
+    limb([(-132, 74), (-206, 170), (-226, 96)], [84, 72, 46], robe, 4); blob([(-252, 78), (-232, 66), (-206, 74), (-204, 100), (-222, 110), (-248, 104)], SKIN[1], 3); [line([(-250, 82 + k * 8), (-228, 80 + k * 8)], 1.8) for k in range(3)]; limb([(-212, 146), (-226, 101)], [58, 50], "#5a3b20", 3.5); line([(-250, 114), (-204, 100)], 3, GOLD); line([(-242, 138), (-194, 122)], 3, GOLD)
     # his sabre, behind the cloak
     path(smooth([(-96, 262), (-150, 340), (-214, 440), (-236, 500), (-218, 502), (-180, 456), (-124, 366), (-78, 286)], True), "#3a2416", INK, 4); [limb([(a, b), (a + 25, b + 20)], [15, 15], GOLD, 2.5) for a, b in ((-168, 356), (-204, 414))]
     # the cloak on his back. The wind comes from the khan, and blows it to the left
