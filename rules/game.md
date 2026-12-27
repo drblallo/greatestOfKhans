@@ -12,6 +12,8 @@ Three or four people play. Luck decides who leads the Mongols, the Kereyit, the 
 
 Each place of a tribe has a pile of cards face down. The number on it says how many are left. Nobody can enter the Jin Empire or Western Xia.
 
+Zoom the map with the mouse wheel or two fingers, and drag it to move around. Two clicks on empty land show all of it again.
+
 ## A round
 
 1. Everybody draws 4 cards.

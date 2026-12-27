@@ -46,6 +46,9 @@ With 4 players:
 `src/ui.rl` lays it out on 1616 by 843 pixels, so that it fits a laptop. The question and its buttons are on top, then the map and the hand. The warlords, the last fight and the news are at the right.
 
 - `docs/cards/make_cards.py` also draws `hand/`, a wide version of each card with large actions, and `screen/`, the plaques, the frame of a fight and the cover. `tools/make_images.js` turns them into `images/`.
+- The map is the bottom layer and fills the window; the bar, the panel and the cards lie on it. It is in a `Viewport`, new in Rulebook 0.5.7, and zooms to four times its size. So `images/steppe.jpg` is 5484 pixels wide, and discs and piles are drawn that large too.
+- At first all land in play is clear of the cards and the panel. When zoomed in, land under them can be dragged out.
+- **Workaround:** Rulebook 0.5.7 sends clicks through a panel to what is behind it. An invisible widget behind each panel takes them (`CoverLook` in `src/ui.rl`). The wheel and dragging still move the map there.
 - Regions where a disc can go light up. Their outlines come from the map: `docs/map/outlines.json`, then `tools/make_board.py` writes `src/outlines.rl`.
 - Discs show their Strength, and how many are in a stack. The ring has the colour of the warlord, and khans have a golden edge.
 - The mouse shows the card of a disc, and what an action does. Actions that can't be used are pale, and the tooltip says why. There is one function for each place in the hand, because only those know who looks.

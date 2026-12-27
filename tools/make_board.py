@@ -23,7 +23,7 @@ out = ["# Made by tools/make_board.py from docs/map/regions.json. Don't edit it 
        names("region_name", "The name of a region", lambda q: q["name"]),
        "".join(f"const {n} = {index[k]}\n" for n, k in (("KELUREN", "kelurun"), ("KEREYIT", "kereyit"), ("NAIMAN", "naiman"), ("TALQUN_ARAL", "talqun"), ("LAKE_BALJUNA", "baljuna"), ("TAIZHOU", "taizhou"), ("DENGZHOU", "dengzhou"), ("ZHONGDU", "zhongdu"), ("FUZHOU", "fuzhou")))]
 (root / "src/board_data.rl").write_text("\n".join(out), encoding="utf-8")
-CUT = dict(x=105, y=100, wide=2725, high=1190); WIDE = 1240      # the part of the map on the screen, as in tools/make_images.js, and its width there
+CUT = dict(x=0, y=0, wide=3340, high=2015); WIDE = 1371      # the part of the map on the screen, all of it, as in tools/make_images.js, and its width there
 shapes = json.load(open(root / "docs/map/outlines.json")); on = lambda v, k: round(min(max(v - CUT[k], 0), CUT["wide" if k == "x" else "high"]) * WIDE / CUT["wide"])
 out = ["# Made by tools/make_board.py from docs/map/outlines.json. Don't edit it by hand.\n",
        table("center_text", "Where armies stand on the screen, for each region: four digits for x and four for y", "".join(f"{on(q['army'][0], 'x'):04d}{on(q['army'][1], 'y'):04d}" for q in rows)),

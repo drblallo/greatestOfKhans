@@ -231,6 +231,8 @@ fun memory(Game game, Int viewer) -> String:
     if game.t.players == 0:
         return text
     text = "Round "s + number(game.t.round) + ". "s
+    if game.t.round == 1:
+        text = text + "The mouse wheel zooms the map, and dragging moves it. "s
     let i = 0
     while i != game.t.players:
         ref o = game.t.warlords[i]

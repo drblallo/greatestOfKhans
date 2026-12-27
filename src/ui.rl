@@ -246,15 +246,45 @@ fun buy_at(Game game, Int slot) -> Pixel:
 fun action_at(Game game, Int slot, Int choice) -> Pixel:
     return pixel((slot * 312) + 208, 62 + (choice * 31))
 
+# ---- workaround: Rulebook 0.5.7 sends a click through a panel to what can be clicked behind it. So an invisible widget behind each panel
+# takes the clicks, and selects something that nothing uses. It is larger than the window that shows it, because Rulebook would mark its
+# border under the mouse. If Rulebook gets panels that stop clicks, remove this part and the three covers in the scene.
+
+cls Cover:
+    Int unused
+
+cls Covers:
+    Vector<Cover> list
+
+fun one_cover() -> Covers:
+    let covers : Covers
+    let cover : Cover
+    covers.list.append(cover)
+    return covers
+
+fun card_cover(CardShown card) -> Covers:
+    return one_cover()
+
+fun screen_cover(Game game) -> Covers:
+    return one_cover()
+
+fun cover_at(Game game, Int i) -> Pixel:
+    return pixel(0, 0)
+
+using CoverLook = WithEvents<Filled<Rectangle{width: 4000, height: 2400, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnClick<Select<"covered">, Constant<0>>, OnHover<Select<"covered">, Constant<0>>>
+using CardCover = Viewport<View{width: 304, height: 232, max_zoom: 100, start_zoom: 100}, Layers<Boxed<Area{width: 304, height: 232}, Caption<"">>, Computed<card_cover, Field<"list", PlacedAt<cover_at>>>>>
+using BarCover = Viewport<View{width: 1600, height: 40, max_zoom: 100, start_zoom: 100}, Layers<Boxed<Area{width: 1600, height: 40}, Caption<"">>, Computed<screen_cover, Field<"list", PlacedAt<cover_at>>>>>
+using PanelCover = Viewport<View{width: 368, height: 787, max_zoom: 100, start_zoom: 100}, Layers<Boxed<Area{width: 368, height: 787}, Caption<"">>, Computed<screen_cover, Field<"list", PlacedAt<cover_at>>>>>
+
 using CardPicture = Computed<shown_file, PictureOf<"hand/{}.webp", 304, 232>>
-using EmptyPlace = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 62, g: 84, b: 74}, color: Rgb{r: 30, g: 43, b: 38}}, Caption<"">>
+using EmptyPlace = Boxed<Area{width: 304, height: 232}, Caption<"">>
 using Shade = Filled<Rectangle{width: 304, height: 232, radius: 10, color: Rgb{r: 20, g: 30, b: 26, transparency: 45}}>
 using LookedMark = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>
 fun is_off(ActionRow row) -> Bool:
     return row.off
 
 using RowShades = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Field<"rows", Grid<1>>>>>>
-using CardLook = When<has_card, Layers<CardPicture, RowShades, When<is_playable, Unseen, Shade>, When<is_looked, LookedMark, Unseen>>, EmptyPlace>
+using CardLook = When<has_card, Layers<CardCover, CardPicture, RowShades, When<is_playable, Unseen, Shade>, When<is_looked, LookedMark, Unseen>>, EmptyPlace>
 
 # ---- what an action does, shown while the mouse is on it. Places count from 0 to 15, four for each card.
 
@@ -471,7 +501,7 @@ cls NewsLine:
 fun news_shown(Game game) -> Vector<NewsLine>:
     let shown : Vector<NewsLine>
     let i = 0
-    while i != 8:
+    while i != 7:
         let line : NewsLine
         line.text = news_text(game.t.news[i])
         line.people = game.t.news[i].people + 0
@@ -511,6 +541,26 @@ using CardFrame = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r:
 using ActionFrame = Boxed<Area{width: 174, height: 30, radius: 5, border: Rgb{r: 236, g: 140, b: 20}}, Caption<"">>
 using Choices = Row<LegalButtons<GameEndTurn, GameBuyNothing, GameStop, GameStopAttacking, GameScoutNowhere>>
 
+# The map fills the window, and the rest of the screen lies on top. It is narrower than the window, so that no land in play has to stay
+# behind the cards or the panel. The wheel or two fingers zoom, dragging moves, and two clicks on the land show all of it again.
+using MapWindow = Viewport<View{width: 1600, height: 827, max_zoom: 400}, Layers<
+    Boxed<Area{width: 1600, height: 827}, Picture<"steppe.jpg", 1371, 827>>,
+    When<may_choose, Computed<lands_open, Stacked<PlacedAt<map_corner>>>, Unseen>,
+    Computed<piles_shown, Field<"list", PlacedAt<pile_at>>>,
+    Unmarked<Field<"t", Field<"discs", Glides<450, PlacedAt<disc_at>>>>>,
+    When<may_choose, Layers<
+        ActionSpotsAt<GameMoveTo, region_spot, Spot>,
+        ActionSpotsAt<GameRetreatTo, region_spot, Spot>,
+        ActionSpotsAt<GamePickRegion, region_spot, Spot>,
+        ActionSpotsAt<GameScout, region_spot, Spot>,
+        ActionSpotsAt<GameUseDisc, disc_spot, Mine>,
+        ActionSpotsAt<GameRecallUnit, disc_spot, Mine>,
+        ActionSpotsAt<GamePickWarlord, khan_spot, Foe>,
+        ActionSpotsAt<GameBuyOff, disc_spot, Foe>,
+        ActionSpotsAt<GameAttack, disc_spot, Foe>
+    >>
+>>
+
 map to_theme:
     Game -> Theme<Colors{
         background: Rgb{r: 24, g: 35, b: 31},
@@ -525,72 +575,74 @@ map button_content:
     GameScoutNowhere -> Caption<"Don't look">
 
 map to_scene:
-    Game -> WithSizes<Sizes{font: 22, gap: 8, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif"}, Column<
-        Row<
-            Boxed<Area{width: 40, height: 38, padding: 6}, WithSizes<Sizes{font: 36, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 255, g: 206, b: 84}}, Computed<prompt, Label<Text{}>>>>,
-            When<may_choose, WithSizes<Sizes{font: 28, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif"}, WithButtons<Buttons{radius: 8, padding: 7, color: Rgb{r: 176, g: 56, b: 38}, fade: Rgb{r: 128, g: 34, b: 24}}, Unmarked<Choices>>>, Unseen>
-        >,
-        Row<
-            Column<
-                Layers<
-                    Picture<"steppe.jpg", 1240, 541>,
-                    When<may_choose, Computed<lands_open, Stacked<PlacedAt<map_corner>>>, Unseen>,
-                    Computed<piles_shown, Field<"list", PlacedAt<pile_at>>>,
-                    Unmarked<Field<"t", Field<"discs", Glides<450, PlacedAt<disc_at>>>>>,
-                    When<may_choose, Layers<
-                        ActionSpotsAt<GameMoveTo, region_spot, Spot>,
-                        ActionSpotsAt<GameRetreatTo, region_spot, Spot>,
-                        ActionSpotsAt<GamePickRegion, region_spot, Spot>,
-                        ActionSpotsAt<GameScout, region_spot, Spot>,
-                        ActionSpotsAt<GameUseDisc, disc_spot, Mine>,
-                        ActionSpotsAt<GameRecallUnit, disc_spot, Mine>,
-                        ActionSpotsAt<GamePickWarlord, khan_spot, Foe>,
-                        ActionSpotsAt<GameBuyOff, disc_spot, Foe>,
-                        ActionSpotsAt<GameAttack, disc_spot, Foe>
-                    >>
-                >,
-                Layers<
-                    Computed<hand_shown, Field<"list", Grid<4>>>,
-                    Unmarked<Row<TipCard0, TipCard1, TipCard2, TipCard3>>,
-                    Layers<
-            Tooltip<"action0", Computed<tip_0, TipLook>>,
-            Tooltip<"action1", Computed<tip_1, TipLook>>,
-            Tooltip<"action2", Computed<tip_2, TipLook>>,
-            Tooltip<"action3", Computed<tip_3, TipLook>>,
-            Tooltip<"action4", Computed<tip_4, TipLook>>,
-            Tooltip<"action5", Computed<tip_5, TipLook>>,
-            Tooltip<"action6", Computed<tip_6, TipLook>>,
-            Tooltip<"action7", Computed<tip_7, TipLook>>,
-            Tooltip<"action8", Computed<tip_8, TipLook>>,
-            Tooltip<"action9", Computed<tip_9, TipLook>>,
-            Tooltip<"action10", Computed<tip_10, TipLook>>,
-            Tooltip<"action11", Computed<tip_11, TipLook>>,
-            Tooltip<"action12", Computed<tip_12, TipLook>>,
-            Tooltip<"action13", Computed<tip_13, TipLook>>,
-            Tooltip<"action14", Computed<tip_14, TipLook>>,
-            Tooltip<"action15", Computed<tip_15, TipLook>>
-                    >,
-                    When<may_choose, Layers<
-                        ActionSpotsAt<GameCommit, commit_at, CardFrame>,
-                        ActionSpotsAt<GameBuyCard, buy_at, CardFrame>,
-                        ActionSpotsAt<GameDiscardCard, buy_at, CardFrame>,
-                        ActionSpotsAt<GamePutBack, buy_at, CardFrame>,
-                        ActionSpotsAt<GameTakeGeneral, buy_at, CardFrame>,
-                        ActionSpotsAt<GamePlayCard, action_at, ActionFrame>
-                    >>
+    Game -> WithSizes<Sizes{font: 22, gap: 8, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif"}, Layers<
+        MapWindow,
+        Layers<
+            BarCover,
+            Boxed<Area{width: 1600, height: 40, color: Rgb{r: 24, g: 35, b: 31, transparency: 14}},
+                Row<
+                    Boxed<Area{width: 40, height: 38, padding: 6}, WithSizes<Sizes{font: 36, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif", color: Rgb{r: 255, g: 206, b: 84}}, Computed<prompt, Label<Text{}>>>>,
+                    When<may_choose, WithSizes<Sizes{font: 28, font_name: "Palatino, Palatino Linotype, Book Antiqua, Georgia, serif"}, WithButtons<Buttons{radius: 8, padding: 7, color: Rgb{r: 176, g: 56, b: 38}, fade: Rgb{r: 128, g: 34, b: 24}}, Unmarked<Choices>>>, Unseen>
                 >
-            >,
-            Column<
-                WithSizes<Sizes{gap: 5}, Computed<plaques, List<>>>,
-                Computed<fight_shown, FightLook>,
-                WithSizes<Sizes{font: 20, gap: 4}, Column<WithSizes<Sizes{color: Rgb{r: 176, g: 196, b: 184}}, Computed<memory, Paragraph<352>>>, Computed<news_shown, List<>>>>
             >
         >,
+        WithSizes<Sizes{gap: 0}, Column<
+            Boxed<Area{width: 10, height: 40}, Caption<"">>,
+            Row<
+                Boxed<Area{width: 1232, height: 10}, Caption<"">>,
+                Layers<
+                    PanelCover,
+                    Boxed<Area{width: 368, height: 787, padding: 8, color: Rgb{r: 24, g: 35, b: 31, transparency: 14}}, WithSizes<Sizes{gap: 8},
+                        Column<
+                            WithSizes<Sizes{gap: 5}, Computed<plaques, List<>>>,
+                            Computed<fight_shown, FightLook>,
+                            WithSizes<Sizes{font: 20, gap: 4}, Column<WithSizes<Sizes{color: Rgb{r: 176, g: 196, b: 184}}, Computed<memory, Paragraph<352>>>, Computed<news_shown, List<>>>>
+                        >
+                    >>
+                >
+            >
+        >>,
+        WithSizes<Sizes{gap: 0}, Column<
+            Boxed<Area{width: 10, height: 595}, Caption<"">>,
+            WithSizes<Sizes{gap: 8},
+                    Layers<
+                        Computed<hand_shown, Field<"list", Grid<4>>>,
+                        Unmarked<Row<TipCard0, TipCard1, TipCard2, TipCard3>>,
+                        Layers<
+                Tooltip<"action0", Computed<tip_0, TipLook>>,
+                Tooltip<"action1", Computed<tip_1, TipLook>>,
+                Tooltip<"action2", Computed<tip_2, TipLook>>,
+                Tooltip<"action3", Computed<tip_3, TipLook>>,
+                Tooltip<"action4", Computed<tip_4, TipLook>>,
+                Tooltip<"action5", Computed<tip_5, TipLook>>,
+                Tooltip<"action6", Computed<tip_6, TipLook>>,
+                Tooltip<"action7", Computed<tip_7, TipLook>>,
+                Tooltip<"action8", Computed<tip_8, TipLook>>,
+                Tooltip<"action9", Computed<tip_9, TipLook>>,
+                Tooltip<"action10", Computed<tip_10, TipLook>>,
+                Tooltip<"action11", Computed<tip_11, TipLook>>,
+                Tooltip<"action12", Computed<tip_12, TipLook>>,
+                Tooltip<"action13", Computed<tip_13, TipLook>>,
+                Tooltip<"action14", Computed<tip_14, TipLook>>,
+                Tooltip<"action15", Computed<tip_15, TipLook>>
+                        >,
+                        When<may_choose, Layers<
+                            ActionSpotsAt<GameCommit, commit_at, CardFrame>,
+                            ActionSpotsAt<GameBuyCard, buy_at, CardFrame>,
+                            ActionSpotsAt<GameDiscardCard, buy_at, CardFrame>,
+                            ActionSpotsAt<GamePutBack, buy_at, CardFrame>,
+                            ActionSpotsAt<GameTakeGeneral, buy_at, CardFrame>,
+                            ActionSpotsAt<GamePlayCard, action_at, ActionFrame>
+                        >>
+                    >
+            >
+        >>,
         Tooltip<"looked", ComputedFor<disc_card, PictureOf<"cards/{}.webp", 280, 391>, Selected<"looked">>>
     >>
     Land -> LandLook
     Pile -> PileLook
     Piece -> DiscLook
+    Cover -> CoverLook
     CardShown -> CardLook
     Plaque -> PlaqueLook
     ActionRow -> When<is_off, Filled<Rectangle{width: 173, height: 29, radius: 4, color: Rgb{r: 196, g: 178, b: 140, transparency: 28}}>, Boxed<Area{width: 173, height: 29}, Caption<"">>>

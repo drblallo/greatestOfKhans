@@ -13,7 +13,7 @@ body { margin: 0; min-height: 100vh; display: grid; place-content: center; backg
 import factory from "./module.mjs";
 import * as rl from "./wrapper.mjs";
 import {build} from "./panel.mjs";
-import {gameState, run} from "./base.mjs";
+import {gameState, hit, placeOf, run, viewsOf} from "./base.mjs";
 
 const status = document.querySelector("#status");
 try {
@@ -26,7 +26,7 @@ try {
   state.step(count);
   const ctx = run(build, state, document.querySelector("canvas"), {
     viewer: new URLSearchParams(location.search).has("viewer") ? Number(new URLSearchParams(location.search).get("viewer")) : "all", delay: 0, players: Object.fromEntries(bots.map((seat) => [seat, "rl:bot_warlord"])) });
-  window.test = { rl, state, ctx };     // for tests/browser.js
+  window.test = { rl, state, ctx, hit, placeOf, viewsOf };     // for tests/browser.js
   status.remove();
 } catch (error) {
   status.textContent = String(error);
