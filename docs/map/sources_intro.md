@@ -1,0 +1,16 @@
+# Where each thing on the illustrated map comes from
+
+This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv). Edit the CSV, not this file. The script stops if anything on the map has no row there.
+
+**Basis** says what an item rests on. **Position** says the same for where it stands.
+
+- **checked**: we opened the cited passage and read it.
+- **measured**: taken from a published map or from open data.
+- **seen**: copied from a painting we looked at.
+- **general**: general knowledge. Not checked in a source yet.
+- **guess**: our own estimate.
+- **invented**: made for the game.
+
+Count by basis: @COUNTS@.
+
+The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). Links are in [the references](../references.md).

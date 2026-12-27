@@ -1,0 +1,99 @@
+id,shown,basis,position,source,doubt
+place-zhongdu,"Zhongdu, a capital",checked,general,"History of Jin 24: the capital from 1153, named Zhongdu (中都). Position: the modern town or ruin, from general knowledge, compared with a list of city coordinates",The symbol stands beside the true point
+place-western-capital,Western Capital,checked,general,"History of Jin 24: Datong Prefecture is the Western Capital (西京). Position: the modern town or ruin, from general knowledge, compared with a list of city coordinates",
+place-northern-capital,Northern Capital,checked,general,"History of Jin 24: Dading Prefecture, once the Liao Central Capital, is the Northern Capital from 1153. Position: the ruins, from general knowledge, not separately checked",
+place-eastern-capital,Eastern Capital,checked,general,"History of Jin 24: Liaoyang Prefecture is the Eastern Capital (东京). Position: the modern town or ruin, from general knowledge, compared with a list of city coordinates",
+place-supreme-capital,Supreme Capital,checked,general,"History of Jin 24: Huining lost the title in 1153 and was Supreme Capital (上京) again from 1173. Position: the ruins, from general knowledge, not separately checked",
+place-linhuang,Linhuang,checked,general,"History of Jin 24: Linhuang Prefecture, once the Liao Supreme Capital. Position: the ruins, from general knowledge, not separately checked",
+place-taizhou,Taizhou,checked,guess,"History of Jin 24: in 1198 Taizhou was set up again at Changchun county, and the old Taizhou became Jin'an county. The map means the new one",The ruin at Chengsijiazi is taken for the new Taizhou from general knowledge. Its identity is debated
+place-xianping,Xianping,checked,general,"History of Jin 24: Xianping Prefecture (咸平府). Position: the modern town or ruin, from general knowledge, compared with a list of city coordinates",
+place-zhongxing,"Zhongxing, capital of Western Xia",checked,general,"History of Jin 17: the Mongols took Zhongxing Prefecture (中兴府) in the war on Xia. Position: the modern town or ruin, from general knowledge, compared with a list of city coordinates",
+place-qara-qoto,Qara Qoto,measured,general,"Printed on de Rachewiltz, Map 1. Position: the ruins, from general knowledge, not separately checked",The name is Mongolian. The walled town symbol rests on general knowledge of the ruins
+place-zhending,Zhending,checked,general,"History of Jin 25: Zhending Prefecture (真定府). Position: the modern town or ruin, from general knowledge, compared with a list of city coordinates",
+place-huanzhou,Huanzhou,checked,general,"History of Jin 24: Huanzhou (桓州) lay one and a half li from the old boundary to its north. Position: the ruins, from general knowledge, not separately checked",It falls just outside the measured wall. The wall's error of 10 to 30 km can explain that
+place-yehu-ridge,"Yehu Ridge, a battle",checked,general,"History of Jin 93: in the eighth month of 1211 the Mongols reached Yehu Ridge (野狐岭). Commander Chengyu ""did not dare to fight"" and fell back. Secret History §247: Chinggis crossed it, as Hünegen Daba'an",Was it a battle? The defeat was at Huihe Fort (会河堡) soon after (History of Jin 13 and 93). That Hünegen Daba'an is Yehu Ridge is from general knowledge
+place-juyong-pass,Juyong Pass,checked,general,"Secret History §247, as Čabčiyal. History of Jin 13: lost in the ninth month of 1211. Position: the pass stands today",
+place-burqan-qaldun,Burqan Qaldun,checked,measured,"Secret History §1 and §103, where Temüjin prays to it. Position: de Rachewiltz, Map 1",Usually taken to be Khentii Khan. Drawn larger than life
+place-great-assembly-1206,Great Assembly 1206,checked,guess,Secret History §202: the gathering at the source of the Onan,The text gives no exact point. The point is my choice on the upper Onan
+place-blue-lake,Blue Lake,checked,measured,"Secret History §89: Temüjin's camp at Kökö Na'ur, ""Blue Lake"". Position: de Rachewiltz, Map 1",Moved a little for legibility
+place-dalan-baljut,"Dalan Baljut, a battle",checked,measured,"Secret History §129: Jamuqa defeats Temüjin. Position: de Rachewiltz, Map 1",Moved for legibility
+place-kodo-e-aral,"Ködö'e Aral, a gathering place",checked,measured,"Secret History §136: the Jürkin camp there. §269: Ögödei is made khan there. Position: de Rachewiltz, Map 1","The assembly was in 1228 or 1229, after the time of the map"
+place-black-forest,Black Forest,checked,guess,"Secret History §104, §115 and others: Ong Khan of the Kereyit stays in the Black Forest by the Tu'ula",Map 1 does not mark it. The red dot beside the river is my choice
+place-lake-baljuna,Lake Baljuna,checked,measured,"Secret History §182 and §183: Temüjin's lowest point. Position: de Rachewiltz, Map 1",Scholars disagree on where it was
+place-qalaqaljit-sands,"Qalaqaljit Sands, a battle",checked,measured,"Secret History §170 and §171, in 1203. Position: de Rachewiltz, Map 1",
+place-dalan-nemurges,"Dalan Nemürges, a battle",checked,measured,"Secret History §153, in 1202: the end of the Tatars. Position: de Rachewiltz, Map 1",Moved for legibility
+place-bu-ura-steppe,"Bu'ura Steppe, a raid",checked,measured,"Secret History §105 and §109: the raid on the Merkit. Position: de Rachewiltz, Map 1, as Bu'ura Ke'er","Corrected. Earlier versions, and the reference map, put this name at Talqun Aral just to the west"
+place-bayidaraq,"Bayidaraq, a battle",checked,measured,"Secret History §159: the Naiman wait here for Temüjin and Ong Khan. Position: de Rachewiltz, Map 1","In the story the armies face each other until dark and Ong Khan leaves in the night, so ""battle"" is generous"
+people-naiman,Naiman,checked,measured,"Secret History §158 and §193 to §196. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-kereyit,Kereyit,checked,measured,"Secret History §96 and §170. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-merkit,Merkit,checked,measured,"Secret History §102: the Three Merkit. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-mongols,Mongols,checked,measured,"Secret History §202. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-tatars,Tatars,checked,measured,"Secret History §53 and §153. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-onggirat,Onggirat,checked,measured,"Secret History §61 and §176. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-jalayir,Jalayir,checked,measured,"Secret History §120 and §137. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-tayichi-ut,Tayichi'ut,checked,measured,"Secret History §47 and §72 to §83. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-uriangqai,Uriangqai,checked,measured,"Secret History §9 and §97. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-onggut,Önggüt,checked,measured,"Secret History §190 and §202. Position: de Rachewiltz, Map 1",Moved for legibility. Nomads had no fixed borders
+people-oyirat,Oyirat,checked,measured,"Secret History §239: a People of the Forest. Position: de Rachewiltz, Map 1",Moved for legibility
+people-kirgisut,Kirgisut,checked,measured,"Secret History §239. Position: de Rachewiltz, Map 1",Moved for legibility
+people-tumat,Tumat,checked,measured,"Secret History §240: the Qori Tumat, ruled by Botoqui Tarqun. Position: de Rachewiltz, Map 1",Moved for legibility
+people-barqun,Barqun,checked,measured,"Secret History §239. Position: de Rachewiltz, Map 1",Moved for legibility
+state-the-jin-empire,The Jin Empire,checked,measured,History of Jin 24. Position: see Borders,
+state-western-xia,Western Xia,checked,measured,"History of Jin 17, as Xia (夏). Secret History §249: the Tang'ut. Position: see Borders",Western Xia is the later Chinese name
+state-uighurs,Uighurs,checked,measured,"Secret History §238. Position: de Rachewiltz, Map 1",
+state-koryo,Koryo,checked,general,History of Jin 3: the king of Koryo (高丽) declares himself a vassal in 1126,No border is drawn for it
+water-selengge,Selengge,checked,measured,Secret History §105. Position: Natural Earth,
+water-orqon,Orqon,checked,measured,Secret History §105. Position: Natural Earth,
+water-tu-ula,Tu'ula,checked,measured,Secret History §96. Position: Natural Earth,The river is traced along its valley in the elevation data
+water-onan,Onan,checked,measured,Secret History §202. Position: Natural Earth,
+water-keluren,Kelüren,checked,measured,Secret History §94. Position: Natural Earth,
+water-ergune,Ergüne,checked,measured,Secret History §141. Position: Natural Earth,
+water-irtysh,Irtysh,checked,measured,"Secret History §198, as Erdiš. Position: Natural Earth",
+water-khalkha,Khalkha,checked,measured,"Secret History §175, as Qalqa. Position: Natural Earth",The river is traced along its valley in the elevation data
+water-shira-moren,Shira Mören,checked,measured,"History of Jin 24, as the Huang River (潢河). Position: Natural Earth",The Mongolian name is used. That the two are one river is from general knowledge
+water-liao,Liao,checked,measured,"History of Jin 8, as Liao Water (辽水). Position: Natural Earth",
+water-yellow-river,Yellow River,checked,measured,History of Jin 10 (黄河). Position: Natural Earth,See the land for its course
+water-hulun-lake,Hulun Lake,checked,measured,"Secret History §53, as Lake Kölen. Position: Natural Earth",Modern name
+water-buir-lake,Buir Lake,checked,measured,"Secret History §53, as Lake Buyur. Position: Natural Earth",Modern name
+water-lake-baikal,Lake Baikal,checked,measured,"Secret History §1: the Tenggis is ""possibly"" the Baikal, says the translator. Position: Natural Earth",Modern name
+water-nonni,Nonni,checked,measured,"Secret History §253, as Na'u. Position: Natural Earth",That the two are one river is from general knowledge
+water-bohai-sea,Bohai Sea,general,measured,A modern name. Position: Natural Earth,Not looked for in the chronicles
+range-altai-mountains,Altai Mountains,checked,measured,Secret History §144. Position: elevation data,
+range-khangai-mountains,Khangai Mountains,checked,measured,"Secret History §194, as Qangqai. Position: elevation data",
+range-khingan-range,Khingan Range,measured,measured,"Printed on de Rachewiltz, Map 1. Position: elevation data","The range is broad and low, so its mountains are added by hand"
+range-yin-mountains,Yin Mountains,checked,measured,History of Jin 2 and 3 (阴山). Position: elevation data,"Mountains added by hand, as for the Khingan"
+range-gobi,Gobi,checked,measured,"Secret History §188 and §279, as Čöl. de Rachewiltz, Map 1 prints ""Čöl (Gobi)""",Its edge is my estimate of the dry country
+land-relief,Where mountains stand,measured,measured,Terrain Tiles on AWS (modern elevation),"Their number, size and grouping are an impression"
+land-coast,Coast and rivers,measured,measured,Natural Earth 1:10m (modern),"The Yellow River delta is cut back, as it grew after 1855 (general knowledge). The shore near Tianjin then lay further inland, which is not shown"
+land-yellow-river,The Yellow River's lower course is missing,checked,guess,History of Jin 10: in 1194 the river broke its banks at Yangwu and ran east past Fengqiu,That its lower course then lay south of this map follows from this and from general knowledge
+land-lakes,Lakes,measured,measured,"Natural Earth, without reservoirs","Ulansuhai Lake is left out because it formed in the 1800s (general knowledge). Lakes had other sizes in 1200, which is not shown"
+wall-line,The course of the main wall,measured,measured,"Shelach-Lavi and others (2020), Figure 1",Error of 10 to 30 km
+wall-form,An earth bank with a ditch and small forts,checked,guess,"History of Jin 11 and 93: walls and ditches of about 600 li on the northwest border had no parapets until they were finished in about 1200, with 750,000 days of work. Shelach-Lavi: an earthen wall, now up to 1 m high and 10 m wide, with a narrow ditch on its north side",Corrected. Earlier versions looked like brick. The paper's ditch belongs to the northern wall. The number and places of the forts are invented
+wall-north-outer,Two thinner walls,measured,measured,"Shelach-Lavi and others (2020), Figure 1",The paper says the northern one was built by the Liao or the Jin. It may have been a ruin by 1200
+realm-jin,The Jin border,measured,measured,"Shelach-Lavi and others (2020), Figure 2. History of Jin 24: the border ran along Pulu's ditch at Taizhou, then past Linhuang and north of Huanzhou and Fuzhou","It follows the wall. Red is my choice of colour. The Jin chose Earth as their element in 1202 (History of Jin 11), and the colour of Earth is yellow"
+realm-western-xia,The border of Western Xia,measured,measured,"Shelach-Lavi and others (2020), Figure 2, which is generalized",Error of tens of km or more. Green is my choice
+symbol-ger,Round felt tents,checked,,"Secret History §202: ""the people of the felt-walled tents"". §230: a latticed tent. §77 and §137: a felt door","Corrected. The door was red wood. The shape comes from modern tents, and the coloured bands are invented"
+symbol-forest-tent,Pointed tents of the forest peoples,general,,General knowledge of birch-bark tents in Siberia,Secret History §239 names the People of the Forest but not their homes
+symbol-cart,A black covered cart,checked,,"Secret History §6: a black covered cart, which the translator explains as black felt. §124 and §232: tent-carts",The shape is my guess
+symbol-banner,A black banner at a gathering place,checked,,"Secret History §106: Jamuqa's long standard, with streamers of yak tail (translator's note)","Replaces a stone cairn with blue silk, a custom I could not find in the Secret History. That a banner marks this place is my choice"
+symbol-white-standard,A white standard with nine tails,checked,,Secret History §202,The arrangement of the tails is my guess
+symbol-swords,Crossed swords for a battle,checked,,Secret History §106 and §170: swords,The curved shape is from general knowledge. Crossed swords are a modern map sign
+symbol-capital,Capital,invented,,History of Jin 24 only says that Zhongdu had walls with thirteen gates,"A sign in the general style of Chinese buildings, not a portrait of a city"
+symbol-city,Walled town,invented,,A sign in the general style of Chinese buildings,Not a portrait of a town
+symbol-pass,Mountain pass,invented,,Secret History §247 says that the pass was held against Jebe,"The present gate is later (general knowledge), so it was not copied"
+symbol-lake,A small lake,invented,,A map sign,
+scenery-horses,Horses,checked,guess,Secret History §90: light-bay geldings and a chestnut horse. §106: a swift black horse,Their places are invented
+scenery-trees,Woods,guess,guess,Secret History §239: the People of the Forest in the north. §164 and others: the Black Forest,"Drawn by latitude and dryness, not from a map of old forests"
+scenery-pines,Tall pines with drooping boughs,seen,guess,The pines in *A Diplomatic Mission to the Jin*,Larch and birch are more usual in Mongolia (general knowledge)
+scenery-grass,Grass,invented,guess,Decoration on land that is not dry,
+scenery-dunes,Dunes,invented,guess,Decoration on dry land,"Most of the Gobi is gravel, not sand (general knowledge)"
+scenery-camps,The number of tents and carts,invented,guess,"Four tents and a cart for the peoples I judged strongest, fewer for the rest",Not a measure of numbers
+style-mountains,"Long ridges, small trees along the crest, slanting strokes",seen,,"*A Diplomatic Mission to the Jin*, attributed to Yang Bangji, about the late 1150s, painted under the Jin. Seen in full",My drawing is far simpler than the painting
+style-mist,Curling bands of mist,seen,,*A Diplomatic Mission to the Jin*,
+style-silk,Warm brown silk,seen,,*A Diplomatic Mission to the Jin*,The painting is much darker. The map is lighter so that it can be read. Silk also darkens with age (general knowledge). Earlier versions had vertical stripes to suggest old silk. They were invented and are gone
+style-colours,"Olive green mountains, green river banks",seen,,*A Diplomatic Mission to the Jin*,Greener and brighter than the painting. Border colours and red names are mine
+style-frame,"Frame of interlocking keys, with knots",general,,General knowledge of Mongolian ornament,Not dated to 1200
+style-seals,Seals 可汗之汗 (khan of khans) and 草原 (grassland),invented,,Made for the game. The painting carries collectors' seals,Not historical seals
+style-directions,"A needle with 北東南西 (north, east, south, west)",general,,General knowledge: Song writers describe a needle that points south,"Replaces a compass rose, which is European"
+style-letters,Lettering,invented,,"IM Fell English, a type of 17th century England",Chosen because it is easy to read
+title,"""About the year 1200""",guess,,The events run from the raid on the Merkit to 1211,The map mixes about thirty years. The raid's date is not given in the Secret History
