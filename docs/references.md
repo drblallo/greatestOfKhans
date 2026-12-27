@@ -88,6 +88,25 @@ The map and everything it was made from are described in [map/README.md](map/REA
 | Yang Wei, [*Two Steeds*](https://baike.baidu.com/item/%E4%BA%8C%E9%AA%8F%E5%9B%BE/22573347) | 1184, Jin | Liaoning Provincial Museum | Search results | Jurchen herding horses on the steppe |
 | Zhao Lin, [*Six Steeds of Zhao Mausoleum*](https://www.shuge.org/view/zhao_ling_liu_jun_tu/) | Jin | Palace Museum, Beijing | Search results | Horses |
 
+## A frame of the period
+
+- *Yingzao Fashi* (營造法式), the building manual of the Song court, 1103. **Read:** juan 14, on painted decoration ([text](https://github.com/garychowcmu/daizhigev20)). **Seen:** the plates of juan 33 and 34, in the Siku Quanshu copy of the 18th century ([archive.org](https://archive.org/details/06051725.cn)).
+  - Juan 14 lists six kinds of fine pattern. The sixth is winding water (曲水), "also made as the characters 王 and 万, or as a dipper's base or a key head", and suited to the flat beam under the brackets.
+  - Beams have borders in blue or green, graded from dark to light, with a white line between.
+  - Juan 33 shows ten versions of winding water. The map uses "incense seal" (香印): one endless band that winds in and out again.
+- It is a Song book, for painted beams. No frame of a map and no Jin or Mongol example was found.
+
+## Roads and travel
+
+- **The Jin had post roads.** *History of Jin*, **read:** in 1124 stations every 50 li from the capital to the Southern Capital, and stations between the Supreme Capital, Chun and Tai (juan 3). In 1206 express posts at 300 li a day (juan 12), from Zhongdu to Zhending, the Southern Capital, Jingzhao and Yidu (juan 99).
+- **The Embassy of 1125** (宣和乙巳奉使金國行程錄), **read:** a Song envoy's 39 stages to the Supreme Capital. Of the five passes, Juyong "can take big carts, to move grain". Songting, Jinpo and Gubeikou let through people and horses but not carts. Eighteen small paths are for people on foot only. Beyond the Yuguan pass there were no distance markers.
+- **Wang Zeng and Fu Bi**, Song envoys to the Khitan in the 11th century, in the *History of the Khitan State* (契丹國志), **read:** the way by Gubeikou.
+- ***Journey to the West of Master Changchun*** (長春真人西遊記), **read in part:** Qiu Chuji's way from Xuande in 1221, over Yehu Ridge, past the Jin border and through the sands to the Kelüren, then west. By then the Mongols already had a post road there, and post horses.
+- **On the steppe about 1200** we found no built road and no post stations. The *Secret History* (§279 to §281) has Ögödei set up the regular stations, after 1229.
+- For the game: carts and siege trains need Juyong, while riders can use the small passes.
+
+These texts were read in uncorrected digital copies from the same library as the *History of Jin*.
+
 ## Books and papers to consult
 
 **Summary only**: none of these has been read for this project.

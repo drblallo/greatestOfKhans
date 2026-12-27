@@ -11,9 +11,11 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 - **guess**: our own estimate.
 - **invented**: made for the game.
 
-Count by basis: 69 checked, 9 measured, 5 seen, 3 general, 2 guess, 10 invented.
+Count by basis: 79 checked, 9 measured, 8 seen, 3 general, 2 guess, 10 invented.
 
-The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). Links are in [the references](../references.md).
+The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). The roads and the frame add three more: the *Yingzao Fashi* (1103), the *Embassy of 1125* and the *Journey to the West of Master Changchun* (1221). Links are in [the references](../references.md).
+
+The rows hold for all five styles, except where a row names version A or C or describes the look of *A Diplomatic Mission to the Jin*, which is version C.
 
 ## What we made up
 
@@ -32,6 +34,16 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **An earth bank with a ditch and small forts:** The number, places and look of the forts.
 - **The Jin border:** The stretch of border with Koryo is a line I drew by hand from the mouth of the Yalu to the east coast. The red colour is mine.
 - **The border of Western Xia:** The green colour.
+- **Road from Zhongdu to the Supreme Capital:** The exact course between the stops.
+- **Road from the Supreme Capital to Taizhou:** The exact course between the stops.
+- **Road south to Zhending:** The exact course between the stops.
+- **Road southeast to Yidu:** The exact course between the stops.
+- **Road by Gubeikou to the Northern Capital and Linhuang:** That this older road was still in use, and its exact course.
+- **Road by Juyong Pass to Fuzhou:** The exact course between the stops.
+- **Road from Xuande to the Western Capital:** The exact course between the stops.
+- **Trail from Fuzhou to the Kelüren:** That this way was used by 1200, and its exact course.
+- **Trail along the Kelüren:** The exact course between the stops.
+- **Trail west to the Tu'ula:** That the river is the Tu'ula, and the course.
 - **Round felt tents:** The coloured bands, and the exact shape.
 - **Pointed tents of the forest peoples:** Giving the forest peoples pointed tents, from general knowledge.
 - **A black covered cart:** The shape of the cart.
@@ -48,9 +60,11 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **Grass:** All of it.
 - **Dunes:** All of them.
 - **The number of tents and carts:** How many tents and carts each people has. I judged who was strongest.
+- **Version A: low green banks of land:** Where the green banks lie.
+- **Borders shown as a coloured edge that grows deeper outward:** Showing a border as a coloured edge.
 - **Warm brown silk:** The lighter shade of the silk.
 - **Olive green mountains, green river banks:** The colours of names and borders, and the brighter greens.
-- **Frame of interlocking keys, with knots:** The whole frame: the key pattern, the knots and the colours.
+- **Frame of winding water, with a flower in each corner:** Using a pattern for painted beams as the frame of a map, with a flower in each corner. The exact shades.
 - **Seals 可汗之汗 (khan of khans) and 草原 (grassland):** Both seals, their wording and their place.
 - **A needle with 北東南西 (north, east, south, west):** The design of the dial. The needle comes from general knowledge, with no source checked.
 - **Lettering:** The choice of an English typeface.
@@ -171,6 +185,21 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | The Jin border | measured | measured | West and north: Shelach-Lavi and others (2020), Figure 2, following the measured wall. History of Jin 24 describes it in words: from Pulu's ditch at Taizhou west past Linhuang, north of Huanzhou, Fuzhou and Jingzhou, round Dongsheng to Western Xia. Koryo side: History of Jin 135 puts Koryo east of the Yalu and south of the Helan Route | Red is my choice of colour. The Jin chose Earth as their element in 1202 (History of Jin 11), and the colour of Earth is yellow (general knowledge) |
 | The border of Western Xia | measured | measured | Shelach-Lavi and others (2020), Figure 2, which is generalized | Error of tens of km or more. Green is my choice |
 
+## Roads
+
+| On the map | Basis | Position | What it rests on | Doubts and choices |
+| --- | --- | --- | --- | --- |
+| Road from Zhongdu to the Supreme Capital | checked | guess | History of Jin 3: in 1124 post stations were set every 50 li from the capital (then the Supreme Capital) to the Southern Capital (then Pingzhou). *The Embassy of 1125* (宣和乙巳奉使金国行程录) lists the 39 stages to the Supreme Capital, by Jizhou, Luanzhou, Yuguan, Jinzhou, Shenzhou, Xianzhou and Huanglong | Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script. The road of 1125 is taken to be still in use about 1200 |
+| Road from the Supreme Capital to Taizhou | checked | guess | History of Jin 3: in the same year post stations were set between the Supreme Capital, Chun and Tai. History of Jin 24 places the later Taizhou at Changchun, the Chun of 1124 | Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Road south to Zhending | checked | guess | History of Jin 99, the life of Tudan Yi: express posts (急递铺) from Zhongdu to Zhending, on to Zhangde and the Southern Capital. They were set up in 1206 (History of Jin 12) and ran 300 li a day | Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Road southeast to Yidu | checked | guess | History of Jin 99: express posts from Zhongdu by Cangzhou to Yidu | Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Road by Gubeikou to the Northern Capital and Linhuang | checked | guess | The journeys of the Song envoys Wang Zeng and Fu Bi, in the *History of the Khitan State* (契丹国志): by Shunzhou, Tanzhou and Gubeikou to the later Northern Capital, then by Songshan and Raozhou to Linhuang. The embassy of 1125 says Gubeikou was open to people and horses but not to carts | These journeys were made under the Liao, in the 11th century. That the road was used in 1200 is assumed. Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Road by Juyong Pass to Fuzhou | checked | guess | The embassy of 1125: Juyong Pass can take big carts. *Journey to the West of Master Changchun* (长春真人西游记): in 1221 Qiu Chuji went from Xuande over Yehu Ridge to Fuzhou | Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Road from Xuande to the Western Capital | checked | guess | *Journey to the West of Master Changchun*: on the way home Qiu Chuji went from Yunzhong (the Western Capital) by Baideng, Tiancheng and Huai'an to Xuande in twelve days | Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Trail from Fuzhou to the Kelüren | checked | guess | *Journey to the West of Master Changchun*, 1221: Fuzhou, the salt lake Gaili, across the Jin border, through the sands to Yu'er Lake, then northeast to a river that runs into the Kelüren, and north to where that river makes a lake | The journey was made in 1221. That people went this way in 1200 is assumed. Yu'er Lake is taken for Dalai Lake and the river for the Khalkha (general knowledge). Towns placed from general knowledge. The line between two stops is the easiest way over today's land, worked out by the script |
+| Trail along the Kelüren | checked | guess | *Journey to the West of Master Changchun*: sixteen days along the south bank, until the river turns away to the northwest | The journey was made in 1221 |
+| Trail west to the Tu'ula | checked | guess | *Journey to the West of Master Changchun*: southwest to a post road, ten days on, then four stages and over a river to the northwest | The river is taken for the Tu'ula, which the text does not say. The journey went on over the Khangai and the Altai, but the map stops here because the next stops are hard to place |
+
 ## Symbols
 
 | On the map | Basis | Position | What it rests on | Doubts and choices |
@@ -201,11 +230,14 @@ Everything here is our invention or guess, not history. The rest of this file gi
 
 | On the map | Basis | Position | What it rests on | Doubts and choices |
 | --- | --- | --- | --- | --- |
-| Long ridges, small trees along the crest, slanting strokes | seen |  | *A Diplomatic Mission to the Jin*, attributed to Yang Bangji, about the late 1150s, painted under the Jin. Seen in full | My drawing is far simpler than the painting |
+| Version C: long ridges, small trees along the crest, slanting strokes | seen |  | *A Diplomatic Mission to the Jin*, attributed to Yang Bangji, about the late 1150s, painted under the Jin. Seen in full | My drawing is far simpler than the painting |
+| Version A: crowds of rounded peaks, blue and green above and ochre below | seen |  | *A Thousand Li of Rivers and Mountains* by Wang Ximeng, 1113. Seen in a small copy | My drawing is far simpler than the painting. It was painted for the Song court, not under the Jin |
+| Version A: low green banks of land | seen | guess | *A Thousand Li of Rivers and Mountains* | In the painting they lie along water |
+| Borders shown as a coloured edge that grows deeper outward | invented |  | The graded steps follow the *Yingzao Fashi*, juan 14 | The colour marks only the edge, and mountains keep clear of it |
 | Curling bands of mist | seen |  | *A Diplomatic Mission to the Jin* |  |
 | Warm brown silk | seen |  | *A Diplomatic Mission to the Jin* | The painting is much darker. The map is lighter so that it can be read. Silk also darkens with age (general knowledge). Earlier versions had vertical stripes to suggest old silk. They were invented and are gone |
 | Olive green mountains, green river banks | seen |  | *A Diplomatic Mission to the Jin* | Greener and brighter than the painting. Border colours and red names are mine |
-| Frame of interlocking keys, with knots | invented |  | None found. Fret patterns are very old in China (a Shang lid in the Freer Gallery, F1974.3, has one), but we found no dated Mongol or Jin example of this frame | Shops and travel sites call it the Mongolian hammer pattern and give no evidence for its age. The knots are undated too |
+| Frame of winding water, with a flower in each corner | seen |  | *Yingzao Fashi* (营造法式), the building manual of the Song court, 1103. Juan 33 has plates of the winding water pattern (曲水). The one used here is called incense seal (香印). Juan 14 gives the recipe: borders in graded blue or green, with a white line between. The corner flower follows the persimmon calyx (柿蒂) in juan 33 | The plates were seen in the Siku Quanshu copy (18th century), so details may have changed in copying. The manual gives these patterns for painted beams, not for maps. No Jin example was seen |
 | Seals 可汗之汗 (khan of khans) and 草原 (grassland) | invented |  | Made for the game. The painting carries collectors' seals | Not historical seals |
 | A needle with 北東南西 (north, east, south, west) | general |  | General knowledge: Song writers describe a needle that points south | Replaces a compass rose, which is European |
 | Lettering | invented |  | IM Fell English, a type of 17th century England | Chosen because it is easy to read |
