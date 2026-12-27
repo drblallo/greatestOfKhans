@@ -4,6 +4,40 @@ import experiments
 import invariants
 import rng
 
+# Every experiment counts something, and those that count the same things agree.
+fun check_experiments(Game g, Vector<AnyGameAction> moves, Game start):
+    let attacks = 0
+    for move in moves:
+        if move is GameAttack:
+            attacks = attacks + 1
+    let peoples = 0.0
+    for won in experiment_peoples(g, moves, start).wins:
+        peoples = peoples + won
+    assert(peoples == 1.0, "One winner to count")
+    assert(experiment_margins(g, moves, start).values.size() == attacks, "Every attack has a margin")
+    assert(experiment_attackers(g, moves, start).choices.size() == attacks and experiment_defenders(g, moves, start).choices.size() == attacks, "Two sides of each fight")
+    assert(experiment_fight_map(g, moves, start).rows.size() == attacks, "Every fight is on the map")
+    assert(experiment_waiting(g, moves, start).values.size() == g.t.players - 1 or g.t.round == LAST_ROUND, "Everybody else has fallen")
+    let lost = 0
+    let i = 0
+    while i != g.t.players:
+        lost = lost + STANDARDS - g.t.warlords[i].standards
+        i = i + 1
+    assert(experiment_standards(g, moves, start).labels.size() == lost, "Every standard that was lost")
+    assert(experiment_turn_order(g, moves, start).choices.size() != 0, "experiment_turn_order")
+    assert(experiment_drawn(g, moves, start).labels.size() != 0, "experiment_drawn")
+    assert(experiment_played(g, moves, start).choices.size() != 0, "experiment_played")
+    assert(experiment_generals(g, moves, start).labels.size() != 0, "experiment_generals")
+    assert(experiment_orders(g, moves, start).choices.size() != 0, "experiment_orders")
+    assert(experiment_new_cards(g, moves, start).labels.size() != 0, "experiment_new_cards")
+    assert(experiment_fights(g, moves, start).choices.size() != 0, "experiment_fights")
+    assert(experiment_disc_map(g, moves, start).rows.size() != 0, "experiment_disc_map")
+    assert(experiment_discs(g, moves, start).names.size() != 0, "experiment_discs")
+    assert(experiment_silver(g, moves, start).names.size() != 0, "experiment_silver")
+    assert(experiment_exhaustion(g, moves, start).names.size() != 0, "experiment_exhaustion")
+    assert(experiment_rounds(g, moves, start).values.size() != 0, "experiment_rounds")
+    assert(experiment_lead(g, moves, start).choices.size() != 0 or g.t.round < 6, "experiment_lead")
+
 # Whole games of the bots. The same moves have to give the same game again.
 fun main() -> Int:
     let wins : Int[4]
@@ -18,6 +52,7 @@ fun main() -> Int:
         players.value = 3 + (games % 2)
         g.set_players_count(players)
         let start = g
+        let begin = g
         let moves : Vector<AnyGameAction>
         while !g.is_done():
             let copy = g
@@ -53,7 +88,8 @@ fun main() -> Int:
             total = total + score(g, i)
             i = i + 1
         assert(total == 1.0, "One winner")
-        assert(experiment_winners(g, moves).labels.size() == 1, "One winner to count")
+        if games < 8:
+            check_experiments(g, moves, begin)
         wins[g.t.warlords[g.t.winner].people] = wins[g.t.warlords[g.t.winner].people] + 1
         rounds = rounds + g.t.round
         if moves.size() > longest:

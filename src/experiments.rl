@@ -1,47 +1,506 @@
 import game
 import texts
+import outlines
+import rng
 import experiment_types
 
-# Who becomes khan of khans?
-# Which people the winner led. In a game of four, a quarter each is fair. In a game of three, one people has no khan.
-fun experiment_winners(Game g, Vector<AnyGameAction> moves) -> Percentage:
-    let result : Percentage
-    result.unit = "games"s
-    if g.is_done():
-        result.add(people_name(g.t.warlords[g.t.winner].people))
-    return result
+# Each experiment plays the game again from its start, move by move. What happened comes from the news, which the rules
+# write and never read. So replay_move() empties them before each move, and afterwards they hold the events of that move,
+# the newest first.
 
-# What do generals and units do?
-# How often each of these was chosen.
-fun experiment_ways(Game g, Vector<AnyGameAction> moves) -> Percentage:
-    let result : Percentage
-    result.unit = "choices"s
-    for move in moves:
-        if move is GameBuyCard:
-            result.add("Bought a card"s)
-        if move is GameBuyNothing:
-            result.add("Looked and bought nothing"s)
-        if move is GameAttack:
-            result.add("Attacked or shot"s)
-        if move is GameBuyOff:
-            result.add("Bought off an enemy unit"s)
-    return result
+fun replay_move(AnyGameAction move, Game now):
+    let i = 0
+    while i != 20:
+        now.t.news[i].what = 0
+        i = i + 1
+    apply(move, now)
 
-# How many units does a game cost?
-# Units lost in fights by all khans. Every third unit that a khan loses costs him a standard.
-fun experiment_lost(Game g, Vector<AnyGameAction> moves) -> Distribution:
-    let result : Distribution
-    let count = 0
+fun seat_of(Game g, Int people) -> Int:
     let i = 0
     while i != g.t.players:
-        count = count + g.t.warlords[i].lost
+        if g.t.warlords[i].people == people:
+            return i
         i = i + 1
-    result.add(count)
+    return -1
+
+fun people_won(Game g, Int people) -> Bool:
+    return seat_of(g, people) == g.t.winner
+
+# Whether a line of a chart is about the winner
+fun line_of(Game g, Int seat) -> String:
+    if seat == g.t.winner:
+        return "Winner"s
+    return "Others still in the game"s
+
+fun code_name(Int code) -> String:
+    if code == MOVE:
+        return "Move"s
+    if code == ATTACK:
+        return "Attack"s
+    if code == SHOOT:
+        return "Shoot"s
+    if code == BUY:
+        return "Buy"s
+    if code == RECRUIT:
+        return "Recruit"s
+    if code == PILLAGE:
+        return "Pillage"s
+    if code == REST:
+        return "Rest"s
+    if code == GAIN:
+        return "Gain"s
+    return "Order of a general"s
+
+fun hand_kind(Game now, Int seat, Int slot) -> Int:
+    return kind_of(now.t.warlords[seat].hand[slot].value)
+
+# How many exhaustion cards are in a player's deck, hand and discard pile
+fun tired_of(Game now, Int seat) -> Int:
+    let count = 0
+    let i = DISCS + 0
+    while i != COPIES:
+        if kind_of(i) == EXHAUSTION and belongs_to(now.t, i, seat):
+            count = count + 1
+        i = i + 1
+    return count
+
+# The map as a chart: 31 by 14 cells, each 40 pixels of the map on the screen
+fun start_map(Heatmap result):
+    result.width = 31
+    result.height = 14
+
+fun map_number(Int at) -> Int:
+    let text = center_text()
+    let number = 0
+    let i = 0
+    while i != 4:
+        number = (number * 10) + int(text.get(at + i)) - 48
+        i = i + 1
+    return number
+
+fun add_region(Heatmap result, Int region, Float count):
+    let column = map_number(region * 8) / 40
+    let row = map_number((region * 8) + 4) / 40
+    if column < 31 and row < 14:
+        result.add(column, row, count)
+
+# ---- who wins
+
+# Win rate by people
+# How often each people wins the games it plays in. With 4 players 25% is fair, and with 3 players 33%.
+fun experiment_peoples(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "games"s
+    let i = 0
+    while i != g.t.players:
+        result.add(people_name(g.t.warlords[i].people) + ", "s + to_string(g.t.players) + " players"s, i == g.t.winner)
+        i = i + 1
     return result
 
-# How many rounds does a game last?
-# After round 40, the khan with the most standards wins.
-fun experiment_rounds(Game g, Vector<AnyGameAction> moves) -> Distribution:
+# Win rate by discs at the start of round 6
+# Whether whoever is ahead early also wins. If "Most discs" wins far more often than the others, the game is decided too soon.
+fun experiment_lead(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "khans"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameDrawCards and now.t.round == 6:
+            let most = 0
+            let fewest = 999
+            let i = 0
+            while i != now.t.players:
+                if now.t.warlords[i].playing:
+                    let count = discs_of(now.t, i)
+                    if count > most:
+                        most = count + 0
+                    if count < fewest:
+                        fewest = count + 0
+                i = i + 1
+            i = 0
+            while i != now.t.players:
+                if now.t.warlords[i].playing:
+                    let count = discs_of(now.t, i)
+                    if most == fewest:
+                        result.add("All have the same"s, i == g.t.winner)
+                    else if count == most:
+                        result.add("Most discs"s, i == g.t.winner)
+                    else if count == fewest:
+                        result.add("Fewest discs"s, i == g.t.winner)
+                    else:
+                        result.add("In between"s, i == g.t.winner)
+                i = i + 1
+            return result
+    return result
+
+# Win rate by place in the turn order
+# Each round counts once for every khan. If all are close to the average, a high bid is worth little.
+fun experiment_turn_order(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "rounds"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameCommit and can now.end_turn():
+            let t = now.t
+            let place = 0
+            while next_in_turn(t) != -1:
+                let seat = next_in_turn(t)
+                t.warlords[seat].done = true
+                place = place + 1
+                if place == 1:
+                    result.add("Goes first"s, seat == g.t.winner)
+                else if next_in_turn(t) == -1:
+                    result.add("Goes last"s, seat == g.t.winner)
+                else:
+                    result.add("In the middle"s, seat == g.t.winner)
+    return result
+
+# ---- cards
+
+# What happens to the cards that are drawn
+# "Not played" is what is left in hand at the end of a turn. Many of those mean cards that are of no use when they come.
+fun experiment_drawn(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
+    let result : Percentage
+    result.unit = "cards"s
+    let now = start
+    for move in moves:
+        if move is GameCommit:
+            if hand_kind(now, now.acting, move.card.value) == EXHAUSTION:
+                result.add("Exhaustion, as a bid"s)
+            else:
+                result.add("Bid"s)
+        if move is GamePlayCard:
+            if hand_kind(now, now.t.turn, move.card.value) == EXHAUSTION:
+                result.add("Exhaustion, played"s)
+            else:
+                result.add("Played"s)
+        if move is GameEndTurn:
+            let i = 0
+            while i != 4:
+                if now.t.warlords[now.t.turn].hand[i].value != -1:
+                    if hand_kind(now, now.t.turn, i) == EXHAUSTION:
+                        result.add("Exhaustion, not played"s)
+                    else:
+                        result.add("Not played"s)
+                i = i + 1
+        replay_move(move, now)
+    return result
+
+# Win rate by action played
+# How often each action is chosen, and how often whoever plays it wins the game. An action that is hardly chosen needs help.
+fun experiment_played(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "cards"s
+    let now = start
+    for move in moves:
+        if move is GamePlayCard:
+            let code = action_of(hand_kind(now, now.t.turn, move.card.value), move.choice.value)
+            result.add(code_name(code), now.t.turn == g.t.winner)
+        replay_move(move, now)
+    return result
+
+# Order or ordinary action, when a general is played
+# If orders are rare, they are too weak next to buying, recruiting and the rest.
+fun experiment_generals(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
+    let result : Percentage
+    result.unit = "generals"s
+    let now = start
+    for move in moves:
+        if move is GamePlayCard:
+            let kind = hand_kind(now, now.t.turn, move.card.value)
+            if is_general(kind):
+                result.add(code_name(action_of(kind, move.choice.value)))
+        replay_move(move, now)
+    return result
+
+# Win rate by order given
+# Which orders of generals are used, and how often whoever gives them wins the game. The rarest are under "Other".
+fun experiment_orders(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "orders"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_ORDER:
+                result.add(order_name(news.a), people_won(g, news.people))
+            i = i + 1
+    return result
+
+# How khans get new cards
+# Recruited are those who lost a fight against a card with "Recruit". Joined for free is the order of Hö'elün.
+fun experiment_new_cards(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
+    let result : Percentage
+    result.unit = "cards"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_BOUGHT:
+                if news.c == 0:
+                    result.add("Joined for free"s)
+                else:
+                    result.add("Bought"s)
+            if news.what == NEWS_RECRUITED:
+                result.add("Recruited"s)
+            if news.what == NEWS_BRIBED:
+                result.add("Bought off from an enemy"s)
+            if news.what == NEWS_TOOK:
+                result.add("General of a fallen khan"s)
+            i = i + 1
+    return result
+
+# ---- fights
+
+# How often fights are won
+# By whoever starts them. A low rate for recruiting means that buying is better.
+fun experiment_fights(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "fights"s
+    let now = start
+    for move in moves:
+        let shoots = now.t.act_code == SHOOT
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_FIGHT_WON or news.what == NEWS_FIGHT_LOST:
+                let name = "Attack"s
+                if shoots:
+                    name = "Shoot"s
+                if news.b < PLAYERS:
+                    name = name + " a khan"s
+                else:
+                    name = name + " a unit"s
+                result.add(name, news.what == NEWS_FIGHT_WON)
+            if news.what == NEWS_RECRUITED:
+                result.add("Recruit"s, true)
+            if news.what == NEWS_RESISTED and news.c != 0:
+                result.add("Recruit"s, false)
+            i = i + 1
+    return result
+
+# By how much fights are won or lost
+# Strength of the attacker minus that of the defender. Above 0 the attacker wins. Numbers near 0 are close fights.
+fun experiment_margins(Game g, Vector<AnyGameAction> moves, Game start) -> Distribution:
     let result : Distribution
+    result.x_label = "Attacker minus defender"s
+    result.unit = "fights"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_FIGHT_WON or news.what == NEWS_FIGHT_LOST:
+                result.add(news.c - news.d)
+            i = i + 1
+    return result
+
+# How often each unit wins when it attacks
+# With "Attack", "Shoot" or the order of a general. Recruiting is left out. The rarest are under "Other".
+fun experiment_attackers(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "fights"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_FIGHT_WON or news.what == NEWS_FIGHT_LOST:
+                result.add(unit_name(news.a), news.what == NEWS_FIGHT_WON)
+            i = i + 1
+    return result
+
+# How often each unit holds when it is attacked
+# A unit that is attacked often and seldom holds is a burden: every third unit lost costs a standard.
+fun experiment_defenders(Game g, Vector<AnyGameAction> moves, Game start) -> WinRate:
+    let result : WinRate
+    result.unit = "fights"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            ref news = now.t.news[i]
+            if news.what == NEWS_FIGHT_WON or news.what == NEWS_FIGHT_LOST:
+                result.add(unit_name(news.b), news.what == NEWS_FIGHT_LOST)
+            i = i + 1
+    return result
+
+fun unit_name(Int kind) -> String:
+    if kind < PLAYERS:
+        return "A khan"s
+    return card_name(kind)
+
+# How standards are lost
+# By a khan who is beaten himself, or by every third unit that he loses.
+fun experiment_standards(Game g, Vector<AnyGameAction> moves, Game start) -> Percentage:
+    let result : Percentage
+    result.unit = "standards"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 19:
+            if now.t.news[i].what == NEWS_STANDARD:
+                if now.t.news[i + 1].what == NEWS_LOST:
+                    result.add("Third unit lost"s)
+                else:
+                    result.add("Khan beaten"s)
+            i = i + 1
+    return result
+
+# Where fights happen
+# On the map, with north at the top: the Naiman are at the left, and the Mongols at the right. Counts attacks and shots.
+fun experiment_fight_map(Game g, Vector<AnyGameAction> moves, Game start) -> Heatmap:
+    let result : Heatmap
+    start_map(result)
+    result.unit = "fights"s
+    let now = start
+    for move in moves:
+        if move is GameAttack:
+            add_region(result, now.t.discs[move.foe.value].region, 1.0)
+        replay_move(move, now)
+    return result
+
+# Where discs stand
+# On the map, with north at the top, at the start of each round. Empty places are regions that nobody has a reason to visit.
+fun experiment_disc_map(Game g, Vector<AnyGameAction> moves, Game start) -> Heatmap:
+    let result : Heatmap
+    start_map(result)
+    result.unit = "discs"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameDrawCards:
+            let i = 0
+            while i != DISCS:
+                if now.t.discs[i].count != 0:
+                    add_region(result, now.t.discs[i].region, float(now.t.discs[i].count))
+                i = i + 1
+    return result
+
+# ---- round by round
+
+# Discs on the map by round
+# For the later winner and the others. If the lines part early, the game is decided early.
+fun experiment_discs(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
+    let result : Lines
+    result.x_label = "Round"s
+    result.y_label = "Discs of a khan"s
+    result.unit = "khans"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameDrawCards:
+            let i = 0
+            while i != now.t.players:
+                if now.t.warlords[i].playing:
+                    result.add(line_of(g, i), now.t.round, discs_of(now.t, i))
+                i = i + 1
+    return result
+
+# Silver by round
+# For the later winner and the others. If it keeps growing, there is too little to buy.
+fun experiment_silver(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
+    let result : Lines
+    result.x_label = "Round"s
+    result.y_label = "Silver of a khan"s
+    result.unit = "khans"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameDrawCards:
+            let i = 0
+            while i != now.t.players:
+                if now.t.warlords[i].playing:
+                    result.add(line_of(g, i), now.t.round, now.t.warlords[i].silver)
+                i = i + 1
+    return result
+
+# Exhaustion cards by round
+# How many a khan has in all, for the later winner and the others. Near 0, exhaustion doesn't matter in the game.
+fun experiment_exhaustion(Game g, Vector<AnyGameAction> moves, Game start) -> Lines:
+    let result : Lines
+    result.x_label = "Round"s
+    result.y_label = "Exhaustion cards of a khan"s
+    result.unit = "khans"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        if move is GameDrawCards:
+            let i = 0
+            while i != now.t.players:
+                if now.t.warlords[i].playing:
+                    result.add(line_of(g, i), now.t.round, tired_of(now, i))
+                i = i + 1
+    return result
+
+# ---- length
+
+# Rounds per game
+# After round 40 the khan with the most standards wins, so games of 40 rounds didn't come to an end by themselves.
+fun experiment_rounds(Game g, Vector<AnyGameAction> moves, Game start) -> Distribution:
+    let result : Distribution
+    result.x_label = "Rounds"s
+    result.unit = "games"s
     result.add(g.t.round)
     return result
+
+# Rounds that a beaten khan waits
+# From the fall of a khan to the end of the game. The last one to fall waits 0 rounds.
+fun experiment_waiting(Game g, Vector<AnyGameAction> moves, Game start) -> Distribution:
+    let result : Distribution
+    result.x_label = "Rounds until the end"s
+    result.unit = "khans"s
+    let now = start
+    for move in moves:
+        replay_move(move, now)
+        let i = 0
+        while i != 20:
+            if now.t.news[i].what == NEWS_OUT:
+                result.add(g.t.round - now.t.round)
+            i = i + 1
+    return result
+
+# ---- what if
+
+# A game after its setup, before anybody has drawn cards
+fun set_up_game(RNG rng, Int players) -> Game:
+    let g = play()
+    let count : BInt<3, 5>
+    count.value = players + 0
+    g.set_players_count(count)
+    let luck : BInt<0, 256>
+    luck.value = rng.randint(0, 256)
+    g.shuffle_cards(luck)
+    luck.value = rng.randint(0, 256)
+    g.deal_peoples(luck)
+    return g
+
+# Two standards for each khan
+# Shows how much shorter the game gets, and whether the strong peoples win even more.
+fun configure_two_standards(RNG rng, Int players) -> Game:
+    let g = set_up_game(rng, players)
+    let i = 0
+    while i != players:
+        g.t.warlords[i].standards = 2
+        i = i + 1
+    return g
+
+# Five silver for each people
+# Mongols have 5, Merkit 4, Kereyit and Naiman 3. Shows whether silver makes the difference between the peoples.
+fun configure_same_silver(RNG rng, Int players) -> Game:
+    let g = set_up_game(rng, players)
+    let i = 0
+    while i != players:
+        g.t.warlords[i].silver = 5
+        i = i + 1
+    return g

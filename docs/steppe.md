@@ -83,12 +83,7 @@ What we tried and left (150 or 200 games each, 4 players):
 - **The assembly from round 9, for the khan with the fewest discs:** 16 rounds, but it took five times as many standards as fights did, and the Naiman won 75%.
 - **A standard for every fourth or fifth lost unit:** 22 and 26 rounds.
 
-The bots in the game itself play better, with all orders and all texts on units. 150 games each:
-
-| Players | Rounds on average | Mongols win | Kereyit | Naiman | Merkit |
-| --- | --- | --- | --- | --- | --- |
-| 3 | 17 | 54 games | 59 | 16 | 21 |
-| 4 | 18 | 53 games | 40 | 24 | 33 |
+The bots in the game itself use all orders and all texts on units. What they show is in [implementation.md](implementation.md#balance).
 
 **Still wrong:** the Mongols and Kereyit are far too strong with 3 players. A lost unit costs the same whether it is strong or weak, so peoples with strong units gain. We still have to balance this.
 

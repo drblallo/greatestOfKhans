@@ -23,14 +23,23 @@
 
 ## Balance
 
-150 games of the warlord bot against itself for each number of players. With 3 players each people played about 112 of them.
+`src/experiments.rl` has 20 experiments and 2 other starts. The website shows them as charts, and `python tools/experiments.py 1000 4` prints the same here. These are 1000 games of the warlord bot against itself, for each number of players. They say what happens when these bots play, not what good players do.
 
-| Players | Mongols | Kereyit | Naiman | Merkit | Even |
-| --- | --- | --- | --- | --- | --- |
-| 3 | 48% | 53% | 14% | 19% | 33% |
-| 4 | 35% | 27% | 16% | 22% | 25% |
+| Players | Mongols win | Kereyit | Naiman | Merkit | Even | Rounds |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 56% | 51% | 11% | 15% | 33% | 16 |
+| 4 | 38% | 29% | 16% | 18% | 25% | 18 |
+| 4, all with 5 silver | 35% | 34% | 13% | 18% | 25% | 18 |
+| 4, two standards each | 30% | 40% | 15% | 16% | 25% | 12 |
 
-A game took 18 rounds on average with 4 players, and 17 with 3. **The Mongols and Kereyit are too strong, above all with 3 players.**
+With 4 players:
+
+- **Silver isn't what makes peoples unequal.** The same silver for all hardly changes who wins.
+- **Weak units are a burden.** Khans with the most discs at round 6 win 18%, those with the fewest 28%.
+- **Units decide the game, not khans.** 86% of lost standards come from every third lost unit.
+- **Exhaustion hardly matters.** A khan has less than 1 such card on average, in every round.
+- **Orders are used** for 38% of played generals, and buying for 41%.
+- **Attacks that cost nothing are tried a lot.** Naiman Riders start 17% of all attacks and shots, and win 19% of theirs.
 
 ## The screen
 
