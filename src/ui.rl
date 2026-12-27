@@ -1,8 +1,12 @@
 import game
 import texts
+import outlines
 import ui.scene
 
-# images/steppe.jpg is the part of the map that part one uses, shown 1500 pixels wide. tools/make_images.js cuts it out.
+# The screen is 1616 by 822 pixels: the question and its buttons on top, the map, the hand under it, and at the right the
+# warlords, the last fight and the news. The pictures come from docs/cards/make_cards.py and tools/make_images.js.
+
+
 cls Pixel:
     Int x
     Int y
@@ -13,9 +17,53 @@ fun pixel(Int x, Int y) -> Pixel:
     place.y = y
     return place
 
-# board_data.rl counts in pixels of the whole map at 1600 wide.
+fun digits(String text, Int start) -> Int:
+    let number = 0
+    let i = start + 0
+    while i != start + 4:
+        number = (number * 10) + int(text.get(i)) - 48
+        i = i + 1
+    return number
+
+# Where armies stand in a region, on the map of the screen. outlines.rl is made by tools/make_board.py.
 fun region_pixel(Int region) -> Pixel:
-    return pixel((BOARD.x[region] * 10746) / 10000, (BOARD.y[region] * 10746) / 10000)
+    let text = center_text()
+    return pixel(digits(text, region * 8), digits(text, (region * 8) + 4))
+
+# ---- the regions where the player can go
+
+cls Land:
+    Int region
+
+fun lands_open(Game game) -> Vector<Land>:
+    let lands : Vector<Land>
+    let i = 0
+    while i != REGIONS:
+        let to : RegionId
+        to.value = i
+        if can game.move_to(to) or can game.retreat_to(to) or can game.ride_on(to) or can game.khan_leaves(to) or can game.scout(to):
+            let land : Land
+            land.region = i
+            lands.append(land)
+        i = i + 1
+    return lands
+
+fun land_corners(Land land) -> Vector<Pixel>:
+    let text = outline_text(land.region)
+    let corners : Vector<Pixel>
+    let i = 0
+    while i < text.size():
+        corners.append(pixel(digits(text, i), digits(text, i + 4)))
+        i = i + 8
+    return corners
+
+fun map_corner(Game game, Int i) -> Pixel:
+    return pixel(0, 0)
+
+using LandLook = Layers<
+    Polygon<land_corners, Stroke{color: Rgb{r: 255, g: 226, b: 110, transparency: 58}}>,
+    Polygon<land_corners, Stroke{width: 3, color: Rgb{r: 255, g: 244, b: 190}}>
+>
 
 # ---- piles of cards on the map
 
@@ -43,34 +91,14 @@ fun piles_shown(Game game) -> Piles:
 
 fun pile_at(Game game, Int region) -> Pixel { game.t.players != 0, count_in(game.t, region) != 0 }:
     let place = region_pixel(region)
-    return pixel(place.x - 26, place.y)
+    return pixel(place.x - 22, place.y)
 
 using PileLook = Layers<
-    Picture<"cards/back.webp", 30, 42>,
-    Boxed<Area{width: 30, height: 42, centered: true}, WithSizes<Sizes{font: 17, weight: bold, color: Rgb{r: 150, g: 38, b: 26}}, Field<"count", Label<Text{}>>>>
+    Picture<"screen/pile.webp", 32, 42>,
+    Boxed<Area{width: 32, height: 42, centered: true}, Boxed<Area{width: 22, height: 18, radius: 9, centered: true, color: Rgb{r: 26, g: 38, b: 33}}, WithSizes<Sizes{font: 20, color: Rgb{r: 248, g: 237, b: 208}}, Field<"count", Label<Text{}>>>>>
 >
 
 # ---- armies
-
-cls Token:
-    Int army
-    Int owner
-    Bool hurt
-
-cls Tokens:
-    Token[29] list
-
-fun tokens_shown(Game game) -> Tokens:
-    let shown : Tokens
-    let i = 0
-    while i != ARMIES:
-        shown.list[i].army = i
-        shown.list[i].owner = -1
-        if game.t.players != 0 and game.t.armies[i].owner != NOBODY:
-            shown.list[i].owner = game.t.warlords[game.t.armies[i].owner].people
-            shown.list[i].hurt = game.t.armies[i].hurt
-        i = i + 1
-    return shown
 
 # Armies in the same region stand side by side, in rows of three.
 fun token_at(Game game, Int army) -> Pixel { game.t.players != 0, game.t.armies[army].owner != NOBODY }:
@@ -81,7 +109,7 @@ fun token_at(Game game, Int army) -> Pixel { game.t.players != 0, game.t.armies[
             before = before + 1
         i = i + 1
     let place = region_pixel(game.t.armies[army].region)
-    return pixel(place.x + 18 + ((before % 3) * 44), place.y + ((before / 3) * 44))
+    return pixel(place.x + 18 + ((before % 3) * 42), place.y + ((before / 3) * 42))
 
 fun people_color(Int people) -> Rgb:
     if people == 0:
@@ -94,31 +122,48 @@ fun people_color(Int people) -> Rgb:
         return rgb(130, 60, 165)
     return rgb(70, 60, 50)
 
-fun token_color(Token token) -> Rgb:
-    return people_color(token.owner)
+fun token_color(Army army) -> Rgb:
+    return people_color(army.people)
 
-fun token_radius(Token token) -> Int:
-    return 24
+fun token_radius(Army army) -> Int:
+    return 23
 
-fun token_edge(Token token) -> Int:
-    return 26
+fun token_edge(Army army) -> Int:
+    return 25
 
-fun token_file(Token token) -> String:
-    return card_file(token.army)
+fun token_file(Army army) -> String:
+    return card_file(army.id)
 
-fun is_hurt(Token token) -> Bool:
-    return token.hurt
+fun is_hurt(Army army) -> Bool:
+    return army.hurt
 
 using Face = Computed<token_file, PictureOf<"tokens/{}.webp", 40, 40>>
+fun edge_color(Army army) -> Rgb:
+    if army.hurt:
+        return rgb(255, 50, 25)
+    return rgb(243, 234, 210)
+
+using HurtMark = Boxed<Area{width: 40, height: 15, centered: true, radius: 4, color: Rgb{r: 200, g: 20, b: 10}}, WithSizes<Sizes{font: 18, font_name: "fonts/text.ttf", color: Rgb{r: 255, g: 255, b: 255}}, Caption<"hurt">>>
 # The ring has the color of the warlord. The edge is cream, or red for a hurt general.
-using TokenLook = Tinted<token_color, When<is_hurt,
-    Disc<token_edge, Circle{color: Rgb{r: 255, g: 40, b: 20}}, Disc<token_radius, Circle{color: tint}, Layers<Face, Boxed<Area{width: 40, height: 15, centered: true, radius: 4, color: Rgb{r: 200, g: 20, b: 10}}, WithSizes<Sizes{font: 12, weight: bold, color: Rgb{r: 255, g: 255, b: 255}}, Caption<"hurt">>>>>>,
-    Disc<token_edge, Circle{color: Rgb{r: 243, g: 234, b: 210}}, Disc<token_radius, Circle{color: tint}, Face>>>>
+using TokenLook = Tinted<edge_color, Disc<token_edge, Circle{color: tint}, Tinted<token_color, Disc<token_radius, Circle{color: tint}, Layers<Face, When<is_hurt, HurtMark, Unseen>>>>>>
+
+# The card of the army under the mouse. Not while a card is being played, because it would cover the places to choose from.
+fun army_card(Game game, Int army) -> String { game.t.players != 0, game.t.card == -1, army >= 0, army < ARMIES }:
+    return card_file(army)
 
 # ---- cards in hand, or those that a warlord looks at while buying
 
+# An action on a card, and whether it can't be used now
+cls ActionRow:
+    Bool off
+
 cls CardShown:
+    ActionRow[4] rows
     Int kind
+    Bool looked
+    Bool playable
+    # Barchuq Art Tegin lets an exhaustion card move him
+    Bool extra
 
 cls CardsShown:
     CardShown[4] list
@@ -139,15 +184,43 @@ fun hand_shown(Game game, Int viewer) -> CardsShown:
     let shown : CardsShown
     let i = 0
     let seat = seat_seen(game, viewer)
+    let looks = looks_at_pile(game, viewer)
     while i != 4:
-        shown.list[i].kind = -1
-        if looks_at_pile(game, viewer):
+        ref card = shown.list[i]
+        card.kind = -1
+        card.looked = looks
+        let slot : Slot
+        slot.value = i
+        if looks:
             if game.t.looked[i].value != -1:
-                shown.list[i].kind = kind_of(game.t.looked[i].value)
+                card.kind = kind_of(game.t.looked[i].value)
+                card.playable = can game.buy_card(slot)
         else if game.t.players != 0 and seat >= 0 and seat < game.t.players:
             if game.t.warlords[seat].hand[i].value != -1:
-                shown.list[i].kind = kind_of(game.t.warlords[seat].hand[i].value)
+                card.kind = kind_of(game.t.warlords[seat].hand[i].value)
+                card.playable = can game.commit(slot) or can game.end_turn()
+                card.extra = card.kind == EXHAUSTION and action_in_hand(game.t, seat, card.kind, 1) != 0
         i = i + 1
+    if !looks and seat >= 0 and can game.end_turn() and seat == game.t.turn:
+        i = 0
+        while i != 16:
+            let slot : Slot
+            slot.value = i / 4
+            let choice : Slot
+            choice.value = i % 4
+            if shown.list[i / 4].kind != -1 and action_in_hand(game.t, seat, shown.list[i / 4].kind, i % 4) != 0:
+                shown.list[i / 4].rows[i % 4].off = !(can game.play_card(slot, choice))
+            i = i + 1
+    # The card that is being played stays in sight, in the first free place.
+    if !looks and game.t.players != 0 and game.t.card != -1 and seat == game.t.turn and !game.is_done():
+        i = 0
+        while i != 4:
+            if shown.list[i].kind == -1:
+                shown.list[i].kind = game.t.kind + 0
+                shown.list[i].looked = true
+                shown.list[i].playable = true
+                return shown
+            i = i + 1
     return shown
 
 fun has_card(CardShown card) -> Bool:
@@ -156,130 +229,369 @@ fun has_card(CardShown card) -> Bool:
 fun shown_file(CardShown card) -> String:
     return card_file(card.kind)
 
+fun is_playable(CardShown card) -> Bool:
+    return card.playable
+
+fun is_looked(CardShown card) -> Bool:
+    return card.looked
+
+fun has_extra(CardShown card) -> Bool:
+    return card.extra
+
 fun commit_at(Game game, Int slot) -> Pixel:
-    return pixel(135 + (slot * 276), 186)
+    return pixel(152 + (slot * 312), 116)
 
 fun buy_at(Game game, Int slot) -> Pixel:
     return commit_at(game, slot)
 
-fun count_actions(Int kind) -> Int:
-    let count = 0
-    while count != 4 and action_of(kind, count) != 0:
-        count = count + 1
-    return count
-
-# The middle of an action box, as docs/cards/make_cards.py draws it on a card that is 630 wide.
+# The middle of an action on a card in hand, as docs/cards/make_cards.py draws it at three times the size.
 fun action_at(Game game, Int slot, Int choice) -> Pixel:
-    let kind = kind_of(game.t.warlords[game.t.turn].hand[slot].value)
-    let left = slot * 276
-    let count = count_actions(kind)
-    if choice >= count:
-        return pixel(left + 135, 290)
-    let wide = (570 / count) - 8
-    return pixel(left + (((34 + (choice * (wide + 8)) + (wide / 2)) * 270) / 630), 237)
+    return pixel((slot * 312) + 208, 62 + (choice * 31))
 
-using CardLook = When<has_card, Computed<shown_file, PictureOf<"cards/{}.webp", 270, 377>>, Boxed<Area{width: 270, height: 377, radius: 12, border: Rgb{r: 70, g: 92, b: 82}}, Caption<"">>>
+using CardPicture = Computed<shown_file, PictureOf<"hand/{}.webp", 304, 232>>
+using EmptyPlace = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 62, g: 84, b: 74}, color: Rgb{r: 30, g: 43, b: 38}}, Caption<"">>
+using Shade = Filled<Rectangle{width: 304, height: 232, radius: 10, color: Rgb{r: 20, g: 30, b: 26, transparency: 45}}>
+using LookedMark = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>
+using ExtraAction = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 78}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, Boxed<Area{width: 173, height: 29, radius: 5, centered: true, color: Rgb{r: 251, g: 240, b: 208}}, WithSizes<Sizes{font: 23, color: Rgb{r: 48, g: 32, b: 20}}, Caption<"Barchuq moves 1">>>>>>
+fun is_off(ActionRow row) -> Bool:
+    return row.off
 
-# ---- the screen
+using RowShades = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Field<"rows", Grid<1>>>>>>
+using CardLook = When<has_card, Layers<CardPicture, When<has_extra, ExtraAction, Unseen>, RowShades, When<is_playable, Unseen, Shade>, When<is_looked, LookedMark, Unseen>>, EmptyPlace>
 
-using Spot = Ring<Circle{radius: 30, width: 5, color: Rgb{r: 255, g: 205, b: 60}}>
-using Foe = Ring<Circle{radius: 30, width: 5, color: Rgb{r: 235, g: 40, b: 20}}>
-using CardFrame = Boxed<Area{width: 270, height: 377, radius: 12, border: Rgb{r: 255, g: 205, b: 60}}, Caption<"">>
-using ActionFrame = Boxed<Area{width: 58, height: 36, radius: 5, border: Rgb{r: 235, g: 150, b: 20}}, Caption<"">>
-# The color of a warlord in the list beside the cards
-cls NewsLine:
+# ---- what an action does, shown while the mouse is on it. Places count from 0 to 15, four for each card.
+
+cls Tip:
+    String title
     String text
+    String why_not
 
-cls NewsLines:
-    NewsLine[10] list
+fun has_tip(Game game, Int place, Int viewer) -> Bool:
+    let hand = hand_shown(game, viewer)
+    return hand.list[place / 4].kind != -1 and action_shown(hand.list[place / 4], place % 4) != 0
 
-fun news_shown(Game game) -> NewsLines:
-    let shown : NewsLines
+fun action_tip(Game game, Int place, Int viewer) -> Tip:
+    let hand = hand_shown(game, viewer)
+    ref card = hand.list[place / 4]
+    let code = action_shown(card, place % 4)
+    let count = 1
+    if card.kind != EXHAUSTION:
+        count = number_of_action(card.kind, place % 4) + 0
+    let tip : Tip
+    tip.title = action_title(code, count)
+    tip.text = action_text(code, count)
+    if card.kind == EXHAUSTION and code == MOVE:
+        tip.text = "Barchuq Art Tegin may use one exhaustion card in each round to move 1 region."s
+    else if card.kind == EXHAUSTION:
+        tip.text = "Give back this exhaustion card."s
+    if card.rows[place % 4].off:
+        tip.why_not = why_not(code)
+        if card.kind == JURKIN and game.t.warlords[game.t.turn].silver < 1:
+            tip.why_not = "Not now: this card costs 1 silver to play."s
+    return tip
+
+fun action_shown(CardShown card, Int choice) -> Int:
+    if card.extra and choice == 1:
+        return MOVE + 0
+    return action_of(card.kind, choice)
+
+fun has_reason(Tip tip) -> Bool:
+    return tip.why_not.size() != 0
+
+using TipLook = Boxed<Area{width: 320, padding: 12, radius: 9, color: Rgb{r: 246, g: 231, b: 192}, border: Rgb{r: 200, g: 150, b: 46}, shadow: 10}, WithSizes<Sizes{gap: 5, font: 23, font_name: "fonts/text.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Column<
+    WithSizes<Sizes{font: 32, font_name: "fonts/title.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"title", Label<Text{}>>>,
+    Field<"text", Paragraph<296>>,
+    When<has_reason, WithSizes<Sizes{color: Rgb{r: 176, g: 56, b: 38}}, Field<"why_not", Paragraph<296>>>, Unseen>
+>>>
+# One for each place, because only a function of this kind knows who looks. Nobody can read the cards of others this way.
+fun tip_0(Game game, Int viewer) -> Tip { has_tip(game, 0, viewer) }:
+    return action_tip(game, 0, viewer)
+fun tip_1(Game game, Int viewer) -> Tip { has_tip(game, 1, viewer) }:
+    return action_tip(game, 1, viewer)
+fun tip_2(Game game, Int viewer) -> Tip { has_tip(game, 2, viewer) }:
+    return action_tip(game, 2, viewer)
+fun tip_3(Game game, Int viewer) -> Tip { has_tip(game, 3, viewer) }:
+    return action_tip(game, 3, viewer)
+fun tip_4(Game game, Int viewer) -> Tip { has_tip(game, 4, viewer) }:
+    return action_tip(game, 4, viewer)
+fun tip_5(Game game, Int viewer) -> Tip { has_tip(game, 5, viewer) }:
+    return action_tip(game, 5, viewer)
+fun tip_6(Game game, Int viewer) -> Tip { has_tip(game, 6, viewer) }:
+    return action_tip(game, 6, viewer)
+fun tip_7(Game game, Int viewer) -> Tip { has_tip(game, 7, viewer) }:
+    return action_tip(game, 7, viewer)
+fun tip_8(Game game, Int viewer) -> Tip { has_tip(game, 8, viewer) }:
+    return action_tip(game, 8, viewer)
+fun tip_9(Game game, Int viewer) -> Tip { has_tip(game, 9, viewer) }:
+    return action_tip(game, 9, viewer)
+fun tip_10(Game game, Int viewer) -> Tip { has_tip(game, 10, viewer) }:
+    return action_tip(game, 10, viewer)
+fun tip_11(Game game, Int viewer) -> Tip { has_tip(game, 11, viewer) }:
+    return action_tip(game, 11, viewer)
+fun tip_12(Game game, Int viewer) -> Tip { has_tip(game, 12, viewer) }:
+    return action_tip(game, 12, viewer)
+fun tip_13(Game game, Int viewer) -> Tip { has_tip(game, 13, viewer) }:
+    return action_tip(game, 13, viewer)
+fun tip_14(Game game, Int viewer) -> Tip { has_tip(game, 14, viewer) }:
+    return action_tip(game, 14, viewer)
+fun tip_15(Game game, Int viewer) -> Tip { has_tip(game, 15, viewer) }:
+    return action_tip(game, 15, viewer)
+
+using TipCard0 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action0">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action1">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action2">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action3">, Constant<0>>>>>>>>>
+using TipCard1 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action4">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action5">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action6">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action7">, Constant<0>>>>>>>>>
+using TipCard2 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action8">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action9">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action10">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action11">, Constant<0>>>>>>>>>
+using TipCard3 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action12">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action13">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action14">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action15">, Constant<0>>>>>>>>>
+
+# ---- the warlords
+
+cls Plaque:
+    Int seat
+    String picture
+    String silver
+    String cards
+    String generals
+    Int standards
+    String bid
+    Bool now
+    Bool out
+
+fun plaques(Game game) -> Vector<Plaque>:
+    let shown : Vector<Plaque>
     let i = 0
-    while i != 10:
-        shown.list[i].text = news_text(game.t.news[i])
+    while i < game.t.players:
+        ref w = game.t.warlords[i]
+        let p : Plaque
+        p.seat = i
+        p.picture = people_file(w.people)
+        p.silver = number(w.silver)
+        p.cards = number(cards_of(game.t, i))
+        p.generals = number(generals_of(game.t, i))
+        p.standards = w.standards + 0
+        p.out = !w.playing
+        p.now = !game.is_done() and game.acting == i
+        p.bid = ""s
+        if w.bid != -1 and !w.done and w.playing:
+            p.bid = "Bid "s + number(w.bid)
+        else if w.done and w.playing:
+            p.bid = "Done"s
+        shown.append(p)
         i = i + 1
     return shown
 
-fun has_text(NewsLine line) -> Bool:
-    return line.text.size() != 0
+fun is_now(Plaque p) -> Bool:
+    return p.now
 
-fun row_color(Game game, Int seat) -> Rgb:
-    return people_color(game.t.warlords[seat].people)
+fun is_out(Plaque p) -> Bool:
+    return p.out
+
+cls Standard:
+    Bool stands
+
+cls Standards:
+    Standard[3] list
+
+fun standards_of(Plaque p) -> Standards:
+    let shown : Standards
+    let i = 0
+    while i != 3:
+        shown.list[i].stands = i < p.standards
+        i = i + 1
+    return shown
+
+fun stands(Standard s) -> Bool:
+    return s.stands
+
+using PlaqueLook = Layers<
+    Field<"picture", PictureOf<"screen/plaque-{}.webp", 352, 57>>,
+    WithSizes<Sizes{gap: 0, font: 26, color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 32}, Caption<"">>, Row<Boxed<Area{width: 84, height: 10}, Caption<"">>, Boxed<Area{width: 58, height: 20}, Field<"silver", Label<Text{}>>>, Boxed<Area{width: 61, height: 20}, Field<"cards", Label<Text{}>>>, Boxed<Area{width: 24, height: 20}, Field<"generals", Label<Text{}>>>>>>,
+    WithSizes<Sizes{gap: 2}, Row<Boxed<Area{width: 218, height: 10}, Caption<"">>, Column<Boxed<Area{width: 4, height: 17}, Caption<"">>, Computed<standards_of, Field<"list", Grid<3>>>>>>,
+    WithSizes<Sizes{gap: 0, font: 24, font_name: "fonts/title.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Column<Boxed<Area{width: 10, height: 30}, Caption<"">>, Row<Boxed<Area{width: 288, height: 10}, Caption<"">>, Field<"bid", Label<Text{}>>>>>,
+    When<is_out, Boxed<Area{width: 352, height: 57, radius: 7, centered: true, color: Rgb{r: 20, g: 24, b: 22, transparency: 10}}, WithSizes<Sizes{font: 28, font_name: "fonts/title.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Caption<"Out of the game">>>, Unseen>,
+    When<is_now, Boxed<Area{width: 352, height: 57, radius: 7, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 348, height: 53, radius: 6, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>, Unseen>
+>
+
+# ---- the last fight
+
+cls Fight:
+    String title
+    String mine
+    String theirs
+    String my_power
+    String their_power
+    String my_turned
+    String their_turned
+    String result
+
+fun turned_text(Int kind) -> String:
+    if kind == -1:
+        return "nothing"s
+    return card_name(kind) + " "s + number(CARDS.strength[kind])
+
+fun fight_shown(Game game) -> Fight { game.t.players != 0, game.t.duel.army != -1 }:
+    ref d = game.t.duel
+    let f : Fight
+    f.mine = card_file(d.army)
+    f.theirs = card_file(d.foe)
+    f.my_power = number(d.power)
+    f.their_power = number(d.guard)
+    f.my_turned = turned_text(d.turned)
+    f.their_turned = turned_text(d.foe_turned)
+    f.title = people_name(d.people)
+    if d.forced:
+        f.title = f.title + " used force"s
+    else:
+        f.title = f.title + " against "s + people_name(d.foe_people)
+    if d.power > d.guard:
+        if d.forced:
+            f.result = card_name(d.foe) + " joined!"s
+        else:
+            f.result = card_name(d.army) + " won!"s
+    else if d.forced:
+        f.result = card_name(d.foe) + " resisted"s
+    else:
+        f.result = card_name(d.foe) + " held"s
+    return f
+
+using FightLook = Layers<
+    Picture<"screen/duel.webp", 352, 274>,
+    WithSizes<Sizes{gap: 0}, Column<
+        Boxed<Area{width: 352, height: 32, centered: true}, WithSizes<Sizes{font: 25, font_name: "fonts/title.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<"title", Label<Text{}>>>>,
+        Boxed<Area{width: 10, height: 8}, Caption<"">>,
+        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Field<"mine", PictureOf<"cards/{}.webp", 90, 126>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/title.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"my_power", Label<Text{}>>>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/title.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Field<"their_power", Label<Text{}>>>>, Field<"theirs", PictureOf<"cards/{}.webp", 90, 126>>>,
+        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Boxed<Area{width: 166, height: 40}, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<"my_turned", Paragraph<158>>>>>, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<"their_turned", Paragraph<158>>>>>,
+        Boxed<Area{width: 352, height: 36, centered: true}, WithSizes<Sizes{font: 32, font_name: "fonts/title.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"result", Label<Text{}>>>>
+    >>
+>
+
+# ---- the news
+
+cls NewsLine:
+    String text
+    Int people
+    Bool round
+
+fun news_shown(Game game) -> Vector<NewsLine>:
+    let shown : Vector<NewsLine>
+    let i = 0
+    while i != 8:
+        let line : NewsLine
+        line.text = news_text(game.t.news[i])
+        line.people = game.t.news[i].people + 0
+        line.round = game.t.news[i].what == NEWS_ROUND
+        if line.text.size() != 0:
+            shown.append(line)
+        i = i + 1
+    return shown
+
+fun is_round(NewsLine line) -> Bool:
+    return line.round
+
+fun line_color(NewsLine line) -> Rgb:
+    return people_color(line.people)
+
+using NewsLook = When<is_round,
+    WithSizes<Sizes{font: 22, font_name: "fonts/title.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<"text", Label<Text{}>>>,
+    WithSizes<Sizes{gap: 6}, Row<Tinted<line_color, Filled<Rectangle{width: 5, height: 18, radius: 2, color: tint}>>, Field<"text", Paragraph<336>>>>>
+
+# ---- the screen
 
 fun army_spot(Game game, Int army) -> Pixel { game.t.players != 0, game.t.armies[army].owner != NOBODY }:
     return token_at(game, army)
 
 fun region_spot(Game game, Int region) -> Pixel:
-    return region_pixel(region)
+    let place = region_pixel(region)
+    return pixel(place.x + 20, place.y)
 
-using Choices = Wrap<370, LegalButtons<GameEndTurn, GameBuyNothing, GameHealNobody, GameStopAttacking, GameCharge, GameHoldBack, GameKhanStays, GameKeepGeneral, GameSendGeneralHome, GamePayThem, GameGetHurt, GameStay, GameScoutNowhere>>
-
-fun row_text_0(Game game) -> String { game.t.players > 0 }:
-    return row_text(game, 0)
-fun row_text_1(Game game) -> String { game.t.players > 0 }:
-    return row_text(game, 1)
-fun row_text_2(Game game) -> String { game.t.players > 0 }:
-    return row_text(game, 2)
-fun row_text_3(Game game) -> String { game.t.players > 3 }:
-    return row_text(game, 3)
-fun row_color_0(Game game) -> Rgb { game.t.players > 0 }:
-    return row_color(game, 0)
-fun row_color_1(Game game) -> Rgb { game.t.players > 0 }:
-    return row_color(game, 1)
-fun row_color_2(Game game) -> Rgb { game.t.players > 0 }:
-    return row_color(game, 2)
-fun row_color_3(Game game) -> Rgb { game.t.players > 3 }:
-    return row_color(game, 3)
-
+using Spot = Layers<Ring<Circle{radius: 21, color: Rgb{r: 255, g: 214, b: 90, transparency: 30}}>, Ring<Circle{radius: 21, width: 4, color: Rgb{r: 120, g: 60, b: 20}}>>
+using Mine = Ring<Circle{radius: 29, width: 5, color: Rgb{r: 255, g: 206, b: 84}}>
+using Foe = Ring<Circle{radius: 29, width: 5, color: Rgb{r: 240, g: 45, b: 25}}>
+using CardFrame = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 300, height: 228, radius: 9, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>
+using ActionFrame = Boxed<Area{width: 174, height: 30, radius: 5, border: Rgb{r: 236, g: 140, b: 20}}, Caption<"">>
+using Choices = Row<LegalButtons<GameEndTurn, GameBuyNothing, GameHealNobody, GameStopAttacking, GameCharge, GameHoldBack, GameKhanStays, GameKeepGeneral, GameSendGeneralHome, GamePayThem, GameGetHurt, GameStay, GameScoutNowhere>>
 
 map to_theme:
     Game -> Theme<Colors{
-        background: Rgb{r: 38, g: 53, b: 47},
-        text: Rgb{r: 243, g: 234, b: 210},
-        button: Rgb{r: 150, g: 38, b: 26}
+        background: Rgb{r: 24, g: 35, b: 31},
+        text: Rgb{r: 248, g: 237, b: 208},
+        button: Rgb{r: 150, g: 42, b: 30},
+        hover: Rgb{r: 255, g: 255, b: 255}
     }>
 
+map button_content:
+    GameHealNobody -> Caption<"Only rest">
+    GamePayThem -> Caption<"Pay 2 silver">
+    GameGetHurt -> Caption<"Let him be hurt">
+    GameKeepGeneral -> Caption<"Pay and keep">
+    GameSendGeneralHome -> Caption<"Send home">
+
 map to_scene:
-    Game -> Column<
-        Layers<
-            Picture<"steppe.jpg", 1500, 677>,
-            Computed<piles_shown, Field<"list", PlacedAt<pile_at>>>,
-            Computed<tokens_shown, Field<"list", Glides<350, PlacedAt<token_at>>>>,
-            When<may_choose, Layers<
-                ActionSpotsAt<GameMoveTo, region_spot, Spot>,
-                ActionSpotsAt<GameRetreatTo, region_spot, Spot>,
-                ActionSpotsAt<GameRideOn, region_spot, Spot>,
-                ActionSpotsAt<GameKhanLeaves, region_spot, Spot>,
-                ActionSpotsAt<GameScout, region_spot, Spot>,
-                ActionSpotsAt<GameUseArmy, army_spot, Spot>,
-                ActionSpotsAt<GameHeal, army_spot, Spot>,
-                ActionSpotsAt<GameAttack, army_spot, Foe>
-            >>
+    Game -> WithSizes<Sizes{font: 22, gap: 8, font_name: "fonts/text.ttf"}, Column<
+        Row<
+            Boxed<Area{width: 40, height: 38, padding: 6}, WithSizes<Sizes{font: 36, font_name: "fonts/title.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Computed<prompt, Label<Text{}>>>>,
+            When<may_choose, WithSizes<Sizes{font: 28, font_name: "fonts/title.ttf"}, WithButtons<Buttons{radius: 8, padding: 7, color: Rgb{r: 176, g: 56, b: 38}, fade: Rgb{r: 128, g: 34, b: 24}}, Unmarked<Choices>>>, Unseen>
         >,
         Row<
-            Layers<
-                Computed<hand_shown, Field<"list", Grid<4>>>,
-                When<may_choose, Layers<
-                    ActionSpotsAt<GameCommit, commit_at, CardFrame>,
-                    ActionSpotsAt<GameBuyCard, buy_at, CardFrame>,
-                    ActionSpotsAt<GamePlayCard, action_at, ActionFrame>
-                >>
+            Column<
+                Layers<
+                    Picture<"steppe.jpg", 1240, 541>,
+                    When<may_choose, Computed<lands_open, Stacked<PlacedAt<map_corner>>>, Unseen>,
+                    Computed<piles_shown, Field<"list", PlacedAt<pile_at>>>,
+                    Unmarked<Field<"t", Field<"armies", Glides<450, PlacedAt<token_at>>>>>,
+                    When<may_choose, Layers<
+                        ActionSpotsAt<GameMoveTo, region_spot, Spot>,
+                        ActionSpotsAt<GameRetreatTo, region_spot, Spot>,
+                        ActionSpotsAt<GameRideOn, region_spot, Spot>,
+                        ActionSpotsAt<GameKhanLeaves, region_spot, Spot>,
+                        ActionSpotsAt<GameScout, region_spot, Spot>,
+                        ActionSpotsAt<GameUseArmy, army_spot, Mine>,
+                        ActionSpotsAt<GameHeal, army_spot, Mine>,
+                        ActionSpotsAt<GameAttack, army_spot, Foe>
+                    >>
+                >,
+                Layers<
+                    Computed<hand_shown, Field<"list", Grid<4>>>,
+                    Unmarked<Row<TipCard0, TipCard1, TipCard2, TipCard3>>,
+                    Layers<
+            Tooltip<"action0", Computed<tip_0, TipLook>>,
+            Tooltip<"action1", Computed<tip_1, TipLook>>,
+            Tooltip<"action2", Computed<tip_2, TipLook>>,
+            Tooltip<"action3", Computed<tip_3, TipLook>>,
+            Tooltip<"action4", Computed<tip_4, TipLook>>,
+            Tooltip<"action5", Computed<tip_5, TipLook>>,
+            Tooltip<"action6", Computed<tip_6, TipLook>>,
+            Tooltip<"action7", Computed<tip_7, TipLook>>,
+            Tooltip<"action8", Computed<tip_8, TipLook>>,
+            Tooltip<"action9", Computed<tip_9, TipLook>>,
+            Tooltip<"action10", Computed<tip_10, TipLook>>,
+            Tooltip<"action11", Computed<tip_11, TipLook>>,
+            Tooltip<"action12", Computed<tip_12, TipLook>>,
+            Tooltip<"action13", Computed<tip_13, TipLook>>,
+            Tooltip<"action14", Computed<tip_14, TipLook>>,
+            Tooltip<"action15", Computed<tip_15, TipLook>>
+                    >,
+                    When<may_choose, Layers<
+                        ActionSpotsAt<GameCommit, commit_at, CardFrame>,
+                        ActionSpotsAt<GameBuyCard, buy_at, CardFrame>,
+                        ActionSpotsAt<GamePlayCard, action_at, ActionFrame>
+                    >>
+                >
             >,
             Column<
-                WithSizes<Sizes{font: 18, weight: bold, color: Rgb{r: 255, g: 215, b: 110}}, Computed<prompt, Paragraph<370>>>,
-                When<may_choose, Choices>,
-                WithSizes<Sizes{font: 15, color: Rgb{r: 255, g: 255, b: 255}}, Column<
-                    Tinted<row_color_0, Boxed<Area{width: 370, padding: 4, radius: 5, color: tint}, Computed<row_text_0, Label<Text{}>>>>,
-                    Tinted<row_color_1, Boxed<Area{width: 370, padding: 4, radius: 5, color: tint}, Computed<row_text_1, Label<Text{}>>>>,
-                    Tinted<row_color_2, Boxed<Area{width: 370, padding: 4, radius: 5, color: tint}, Computed<row_text_2, Label<Text{}>>>>,
-                    Tinted<row_color_3, Boxed<Area{width: 370, padding: 4, radius: 5, color: tint}, Computed<row_text_3, Label<Text{}>>>>
-                >>,
-                WithSizes<Sizes{font: 14, gap: 3}, Column<Computed<memory, Paragraph<370>>, Computed<news_shown, Field<"list", List<>>>>>
+                WithSizes<Sizes{gap: 5}, Computed<plaques, List<>>>,
+                Computed<fight_shown, FightLook>,
+                WithSizes<Sizes{font: 20, gap: 4}, Column<WithSizes<Sizes{color: Rgb{r: 176, g: 196, b: 184}}, Computed<memory, Paragraph<352>>>, Computed<news_shown, List<>>>>
             >
-        >
-    >
+        >,
+        Tooltip<"looked", ComputedFor<army_card, PictureOf<"cards/{}.webp", 280, 391>, Selected<"looked">>>
+    >>
+    Land -> LandLook
     Pile -> PileLook
-    Token -> TokenLook
+    Army -> TokenLook
     CardShown -> CardLook
-    NewsLine -> When<has_text, Field<"text", Label<Text{}>>>
+    Plaque -> PlaqueLook
+    ActionRow -> When<is_off, Filled<Rectangle{width: 173, height: 29, radius: 4, color: Rgb{r: 196, g: 178, b: 140, transparency: 28}}>, Boxed<Area{width: 173, height: 29}, Caption<"">>>
+    Standard -> When<stands, Picture<"screen/standard.webp", 17, 33>, Picture<"screen/standard-lost.webp", 17, 33>>
+    NewsLine -> NewsLook
+
+map simulation_events:
+    for<I> Table.armies[I] -> OnHover<Select<"looked">, I>

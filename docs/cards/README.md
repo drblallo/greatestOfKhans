@@ -5,7 +5,7 @@ First draft: 4 khans, 38 generals and 50 units from 13 origins, plus exhaustion 
 - [cards.csv](cards.csv) holds every card. It is the only file to edit.
 - [decks.csv](decks.csv) says which cards lie face down in each place, and with which cards each khan starts.
 - [list.md](list.md) shows them in a table, with the source of each one and what we made up about it.
-- `make_cards.py` draws `svg/` (cards of 63 by 88 mm) and `tokens/` (one for each general). `figures.py` has the people, horses and land. All is drawn from code, with no pictures made by AI:
+- `make_cards.py` draws `svg/` (cards of 63 by 88 mm), `tokens/` (one for each general), `hand/` (wide cards for the screen) and `screen/` (other parts of the screen, and the cover). `figures.py` has the people, horses and land. All is drawn from code, with no pictures made by AI:
 
 ```bash
 python make_cards.py ../../build/map-data

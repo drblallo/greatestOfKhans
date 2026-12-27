@@ -53,7 +53,23 @@ cls News:
     Int c
     Int d
 
+# The last fight, for the screen. Cards are kinds, or -1.
+cls Duel:
+    Int people
+    Int army
+    Int played
+    Int turned
+    Int power
+    Int foe_people
+    Int foe
+    Int foe_turned
+    Int guard
+    Bool forced
+
 cls Army:
+    # Which army this is, and the people of the warlord who has it, for the screen.
+    Int id
+    Int people
     Int owner
     Int region
     Bool hurt
@@ -83,7 +99,8 @@ cls Table:
     Hidden<Int>[160] order
     Army[29] armies
     Warlord[4] warlords
-    News[12] news
+    News[20] news
+    Duel duel
     Bool over
     Int winner
 
@@ -236,7 +253,7 @@ fun cards_of(Table t, Int player) -> Int:
     return count_in(t, spot_of(player, PILE)) + count_in(t, spot_of(player, HAND)) + count_in(t, spot_of(player, DISCARD))
 
 fun tell(Table t, Int what, Int player, Int a, Int b, Int c, Int d):
-    let i = 11
+    let i = 19
     while i != 0:
         t.news[i] = t.news[i - 1]
         i = i - 1
@@ -465,7 +482,9 @@ fun set_up(Table t, Int players):
     let i = 0
     while i != ARMIES:
         t.armies[i].owner = NOBODY + 0
+        t.armies[i].id = i + 0
         i = i + 1
+    t.duel.army = -1
     # Luck decides who leads which people. With three players, one people has no khan.
     let people : Int[4]
     i = 0
@@ -510,6 +529,7 @@ fun set_up(Table t, Int players):
                 put(t, i, spot_of(player, PILE))
                 if kind < ARMIES:
                     t.armies[kind].owner = player
+                    t.armies[kind].people = people[player] + 0
                     t.armies[kind].region = CARDS.home[start - 60] + 0
             else if CARDS.kind[kind] == KHAN:
                 put(t, i, GONE)
@@ -551,6 +571,7 @@ fun clear_turn(Table t):
         i = i + 1
 
 fun start_round(Table t):
+    t.duel.army = -1
     t.round = t.round + 1
     t.bo_orchu_used = false
     t.ho_elun_used = false
@@ -706,6 +727,7 @@ fun join(Table t, Int player, Int card, Int region, Bool hurt):
     let kind = kind_of(card)
     if kind < ARMIES:
         t.armies[kind].owner = player + 0
+        t.armies[kind].people = t.warlords[player].people + 0
         t.armies[kind].region = region + 0
         t.armies[kind].hurt = hurt
         t.armies[kind].fought = hurt
@@ -753,6 +775,7 @@ fun force(Table t):
     let turned = turn_over_card(t, t.turn)
     let power = own_strength(t, region) + strength_of(turned) + use_forge(t)
     let guard = strength_of(card) + strength_of(next)
+    show_duel(t, kind_of(card), NOBODY, turned, next, power, guard, true)
     if next != -1:
         put_at_bottom(t, next, region)
     if power > guard:
@@ -854,6 +877,24 @@ fun lose_standard(Table t, Int player):
     t.warlords[player].standards = t.warlords[player].standards - 1
 
 # Turns over the cards and compares. What the loser loses, apart from the general, is settled here.
+fun kind_or_none(Int card) -> Int:
+    if card == -1:
+        return -1
+    return kind_of(card)
+
+fun show_duel(Table t, Int foe, Int foe_people, Int turned, Int foe_turned, Int power, Int guard, Bool forced):
+    ref d = t.duel
+    d.people = t.warlords[t.turn].people + 0
+    d.army = t.army + 0
+    d.played = t.kind + 0
+    d.turned = kind_or_none(turned)
+    d.power = power + 0
+    d.foe_people = foe_people + 0
+    d.foe = foe + 0
+    d.foe_turned = kind_or_none(foe_turned)
+    d.guard = guard + 0
+    d.forced = forced
+
 fun fight(Table t):
     let mine = t.turn + 0
     let other = t.armies[t.foe].owner + 0
@@ -883,6 +924,7 @@ fun fight(Table t):
     t.armies[t.army].fought = true
     t.armies[t.foe].fought = true
     t.won = power > guard
+    show_duel(t, t.foe, t.warlords[other].people, turned, best, power, guard, false)
     if t.won:
         tell(t, NEWS_FIGHT_WON, mine, t.army, t.foe, power, guard)
         if best != -1:

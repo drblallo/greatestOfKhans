@@ -34,6 +34,15 @@
 
 A game took 12 rounds on average with 4 players, and 11 with 3.
 
+## The screen
+
+`src/ui.rl` lays it out on 1616 by 843 pixels, so that it fits a laptop. The question and its buttons are on top, then the map and the hand. The warlords, the last fight and the news are at the right.
+
+- `docs/cards/make_cards.py` also draws `hand/`, a wide version of each card with large actions, and `screen/`, the plaques, the frame of a fight and the cover. `tools/make_images.js` turns them into `images/`.
+- Regions where an army can go light up. Their outlines come from the map: `docs/map/outlines.json`, then `tools/make_board.py` writes `src/outlines.rl`.
+- The mouse shows the card of an army, and what an action does. Actions that can't be used are pale, and the tooltip says why. There is one function for each place in the hand, because only those know who looks.
+- The fonts in `images/fonts/` are Marcellus and Marcellus SC, under the SIL Open Font License.
+
 ## Browser
 
-`bash web/build.sh build/web` builds the page with `ziglang`, without Emscripten. `node tests/browser.js` then plays it. The fuzzers need `libclang-rt-18-dev`.
+`bash web/build.sh build/web` builds the page with `ziglang`, without Emscripten. `node tests/browser.js [folder] [width] [height]` then plays it. The fuzzers need `libclang-rt-18-dev`.

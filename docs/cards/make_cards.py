@@ -76,9 +76,27 @@ def finish(file, w, h):
     s = "".join(F.out); F.out.clear()
     with open(file, "w", encoding="utf-8") as f: f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><defs>{STYLE}</defs>{s}</svg>\n')
 
+HW, HH = 912, 696                                # a card in hand on the screen, at three times its size. src/ui.rl knows where its actions are
+def left(s, x, y, f, size, fill, most): text(s, x, y, f, size, fill, "start", most=most)
+def hand_card(q, acts, colour, people, picture):
+    dark = F.shade(colour, .55); unit = q["kind"] == "unit"
+    add(f'<rect width="{HW}" height="{HH}" rx="30" fill="{dark}"/><rect x="7" y="7" width="{HW-14}" height="{HH-14}" rx="24" fill="none" stroke="{GOLD}" stroke-width="5"/><rect x="18" y="18" width="{HW-36}" height="{HH-36}" rx="15" fill="url(#paper)"/><path d="M34 18H{HW-34}Q{HW-18} 18 {HW-18} 34V126H18V34Q18 18 34 18Z" fill="{colour}"/><path d="M18 126H{HW-18}" stroke="{GOLD}" stroke-width="5"/>')
+    add('<clipPath id="art"><rect width="318" height="376" rx="8"/></clipPath><g transform="translate(30 142)" clip-path="url(#art)"><g transform="translate(-119 0) scale(.99)">'); picture(562, 390); add("</g></g>")
+    add(f'<rect x="30" y="142" width="318" height="376" rx="8" fill="none" stroke="{INK}" stroke-width="3"/><rect x="18" y="18" width="{HW-36}" height="{HH-36}" rx="15" filter="url(#silk)" opacity=".5"/>')
+    oval(78, 78, 60, 60, GOLD, 3); oval(78, 78, 52, 52, dark, 2); text(q["bid"], 78, 104, CAPS, 78, "#f6e9c8")
+    left(q["name"], 156, 76, CAPS, 58, "#fbf1d6", 500); left({"exhaustion": "Goes back when you rest", "khan": "Your khan"}.get(q["kind"], ("Unit" if unit else "General") + " · " + people), 158, 112, ROMAN, 30, "#f0dfb4", 480)
+    if q["kind"] != "exhaustion": add('<g transform="translate(730 72) scale(1.45)">'); icon("strength", 0, 2); add("</g>"); text(q["strength"], 822, 104, CAPS, 86, "#fbf1d6")
+    for i, (k, v) in enumerate(acts):
+        y = 142 + i * 94; add(f'<rect x="364" y="{y}" width="518" height="86" rx="12" fill="#fbf0d0" stroke="{colour}" stroke-width="4"/>'); add(f'<g transform="translate(414 {y+43}) scale(1.35)">'); sign(k, 0, 0); add("</g>"); left(NAMES[k].format(v), 474, y + 60, CAPS, 50, INK, 392)
+    price = unit or q["kind"] == "general"; most = 690 if price else 840; words = q["ability"] or q["scene"]; f, size = (ROMAN, 39) if q["ability"] else (ITALIC, 35)
+    while len(r := wrap(words, f, size, most)) * size * 1.14 > 142: size -= 1
+    for i, row in enumerate(r): left(row, 36, 562 + (142 - len(r) * size * 1.14) / 2 + i * size * 1.14, f, size, INK if q["ability"] else "#5b3f22", most + 9)
+    if price: path("M744 540V664", "none", INK, 2, 'opacity=".35"'); add('<g transform="translate(788 604) scale(1.25)">'); icon("price", 0, 0); add("</g>"); text(q["price"], 854, 628, CAPS, 66)
+    finish(os.path.join(HERE, "hand", q["id"] + ".svg"), HW, HH)
+
 regions = {q["id"]: q for q in json.load(open(os.path.join(HERE, "../map/regions.json"), encoding="utf-8"))}
 rows = [q for q in csv.DictReader(open(os.path.join(HERE, "cards.csv"), encoding="utf-8")) if not sys.argv[2:] or q["id"] in sys.argv[2:]]
-for k in ("svg", "tokens"): os.makedirs(os.path.join(HERE, k), exist_ok=True)
+for k in ("svg", "tokens", "hand", "screen"): os.makedirs(os.path.join(HERE, k), exist_ok=True)
 for q in rows:
     general = q["kind"] == "general"; people, colour, chars = ORIGIN[q["origin"]]; place = regions[q["home"]]
     art = {a.partition("=")[0]: a.partition("=")[2] for a in q["art"].split()}
@@ -106,6 +124,7 @@ for q in rows:
     for x, k in ((92, "strength"), (W - 92, "price"))[:{"khan": 1, "exhaustion": 0}.get(q["kind"], 2)]: icon(k, x - 24, 800); text(q[k], x + 30, 817, CAPS, 48); text(dict(strength="Strength", price="Silver")[k], x, 847, ROMAN, 18, "#5b3f22")
     if q["kind"] != "exhaustion": text("Starts in" if q["kind"] == "khan" else "Met in", W / 2, 787, ROMAN, 18, "#5b3f22"); text(place["name"], W / 2, 818, CAPS, 28, colour, most=250)
     finish(os.path.join(HERE, "svg", q["id"] + ".svg"), W, H)
+    if q["actions"]: hand_card(q, acts, colour, people, picture)
     if general or q["kind"] == "khan":
         low = 52 if art.get("hat") == "boqta" else 0
         add(f'<clipPath id="art"><circle cx="150" cy="150" r="128"/></clipPath><clipPath id="disc"><circle cx="150" cy="150" r="147"/></clipPath>'); disc(150, 150, 146, colour); add(f'<g clip-path="url(#art)"><g transform="translate(-112 {-42 - low}) scale(.98)">'); picture(aw, 424); add("</g></g>"); oval(150, 150, 128, 128, "none", 3.4); add('<g clip-path="url(#disc)"><rect width="300" height="300" filter="url(#silk)" opacity=".62"/></g>')
@@ -118,6 +137,28 @@ for i in range(9):
         x, y = 71 + i * 61, 74 + j * 61
         if (i + j) % 2 == 0: path(f"M{x-20} {y+20}V{y-20}H{x+20}V{y+12}H{x-9}V{y-8}H{x+8}V{y+2}", "none", "#4f7263", 3.4)
 disc(W / 2, H / 2, 172, "#8a2f23"); oval(W / 2, H / 2, 146, 146, "#e9d3a0", 3); add(f'<clipPath id="art"><circle cx="{W/2}" cy="{H/2}" r="146"/></clipPath><g clip-path="url(#art)">'); F.banner(W / 2, H / 2 + 170, 270, "#8a2f23", "white"); add("</g>"); add(f'<clipPath id="card"><rect width="{W}" height="{H}" rx="30"/></clipPath><g clip-path="url(#card)"><rect width="{W}" height="{H}" filter="url(#silk)" opacity=".62"/></g>'); finish(os.path.join(HERE, "svg", "back.svg"), W, H)
+
+def silk(w, h, r=0, o=.5): add(f'<clipPath id="all"><rect width="{w}" height="{h}" rx="{r}"/></clipPath><g clip-path="url(#all)"><rect width="{w}" height="{h}" filter="url(#silk)" opacity="{o}"/></g>')
+def screen(name, w, h): finish(os.path.join(HERE, "screen", name + ".svg"), w, h)
+for k, name in (("mongol", "Mongols"), ("kereyit", "Kereyit"), ("naiman", "Naiman"), ("merkit", "Merkit")):       # a warlord's plaque
+    c = ORIGIN[k][1]; w, h = 1176, 192
+    add(f'<defs>{gradient("plaque", (0, F.shade(c, 1.12)), (1, F.shade(c, .58)))}</defs><rect width="{w}" height="{h}" rx="24" fill="{F.shade(c, .45)}"/><rect x="6" y="6" width="{w-12}" height="{h-12}" rx="19" fill="url(#plaque)" stroke="{GOLD}" stroke-width="5"/>'); silk(w, h, 24, .35)
+    add('<clipPath id="art"><circle cx="100" cy="96" r="74"/></clipPath>'); oval(100, 96, 80, 80, GOLD, 3); add('<g clip-path="url(#art)"><g transform="translate(-52 -8) scale(.54)">'); random.seed(5); F.scene(dict(khan="", robe=c), "plain", 562, 390, c); add("</g></g>")
+    left(name, 204, 84, CAPS, 70, "#fbf1d6", 420); seal(1130, 18, ORIGIN[k][2], F.shade(c, .5))
+    add('<g transform="translate(232 138) scale(1.2)">'); icon("price", 0, 0); add("</g>")
+    add('<g transform="translate(436 138) rotate(-8)">'); add(f'<rect x="-20" y="-28" width="40" height="56" rx="6" fill="#2f4a40" stroke="{GOLD}" stroke-width="4"/>'); add("</g>")
+    oval(640, 124, 13, 13, "#f0dfb4", 2); path("M614 166Q614 138 640 138Q666 138 666 166Z", "#f0dfb4", INK, 2); screen("plaque-" + k, w, h)
+for name, on in (("standard", True), ("standard-lost", False)):                                                        # a white standard, or its bare pole
+    path("M30 6V112", "none", "#3a2412", 6); path("M22 16L30 0L38 16Z", GOLD, INK, 2)
+    if on: path("M12 22H48L52 78Q46 70 42 84Q36 72 30 88Q24 72 18 84Q14 70 8 78Z", "#fbf6e8", INK, 2.4); path("M20 30V74M30 30V80M40 30V74", "none", "#b9ad92", 2)
+    screen(name, 60, 116)
+for i in range(3): add(f'<g transform="translate({12-i*6} {i*6})"><rect width="90" height="122" rx="10" fill="#22352e" stroke="{GOLD}" stroke-width="4"/><rect x="12" y="12" width="66" height="98" rx="5" fill="#3a5a4e"/>'); add("</g>")
+path("M24 48h42v42h-30v-22h16", "none", "#6f9583", 5); screen("pile", 108, 140)                                      # a face-down pile
+w, h = 1056, 822                                                                                                       # the place for the last fight
+add(f'<rect width="{w}" height="{h}" rx="24" fill="#1d2b26"/><rect x="6" y="6" width="{w-12}" height="{h-12}" rx="19" fill="url(#paper)" stroke="{GOLD}" stroke-width="6"/><path d="M12 92H{w-12}V30Q{w-12} 12 {w-30} 12H30Q12 12 12 30Z" fill="#8a2f23"/>'); silk(w, h, 24); path(f"M{w/2} 110V{h-120}", "none", INK, 3, 'opacity=".25"'); add(f'<g transform="translate({w/2} 200) scale(1.7)">'); icon("strength", 0, 0); add("</g>"); screen("duel", w, h)
+w, h = 1600, 1200                                                                                                      # the picture of the game on the website
+random.seed(11); add('<g transform="scale(2.24)">'); F.scene(dict(khan="", robe="#1f5a78"), "plain", 716, 536, "#1f5a78"); add("</g>")
+add(f'<defs>{gradient("top", (0, "#1a1008"), (1, "#1a1008"))}</defs><path d="M0 60H{w}V330H0Z" fill="#8a2f23"/><path d="M0 60H{w}M0 330H{w}" stroke="{GOLD}" stroke-width="12"/>'); silk(w, h, 0, .55); text("The Greatest of", w / 2, 165, CAPS, 104, "#f6e0a8"); text("Khans", w / 2, 306, CAPS, 172, "#fff3d0", track=16); add(f'<rect x="10" y="10" width="{w-20}" height="{h-20}" fill="none" stroke="{GOLD}" stroke-width="20"/>'); screen("cover", w, h)
 
 def table(kind):
     t = "| Card | Origin | Met in | Bid | Strength | Silver | Actions | Source | What we made up |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"

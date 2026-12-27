@@ -147,6 +147,14 @@ def spots(rows, lab, gx, gy, keep_off, names, measure, sea):
         out.append((name, (float(x[k]), float(y[k]))))
     return out
 
+def outlines(rows, arcs, free):
+    """The corners of each region, for the game to colour it."""
+    out = {}
+    for i, q in enumerate(rows):
+        shapes = [g for g in polygonize(unary_union([g for a, b, g in arcs if i in (a, b)])) if g.contains(Point(free[i][1]))]
+        g = max(shapes, key=lambda g: g.area).simplify(3); out[q["id"]] = [[round(x), round(y)] for x, y in g.exterior.coords[:-1]]
+    return out
+
 def describe(rows, found, path):
     """regions.md: what each region rests on, and what is made up."""
     text = """# The regions, and where they come from

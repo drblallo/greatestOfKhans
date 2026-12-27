@@ -1010,6 +1010,7 @@ if TEXTURE == "silk":
         text += out; on(whole)
         with open(os.path.join(M.HERE, "regions.json"), "w", encoding="utf-8") as f: json.dump(found, f, ensure_ascii=False, indent=1); f.write("\n")
         regions.describe(rows, found, os.path.join(M.HERE, "regions.md"))
+        with open(os.path.join(M.HERE, "outlines.json"), "w", encoding="utf-8") as f: json.dump(regions.outlines(rows, arcs, free), f); f.write("\n")
     out.extend(key); add('<g id="lettering">'); add("\n".join(text)); add("</g>")
 add("</svg>")
 LATER["@SHADOWS@"] = shadow_layer([unary_union(SHADOWS).difference(sea).intersection(WINDOW)]) if SHADOWS else ""

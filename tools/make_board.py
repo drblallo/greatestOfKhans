@@ -23,4 +23,10 @@ out = ["# Made by tools/make_board.py from docs/map/regions.json. Don't edit it 
        names("region_name", "The name of a region", lambda q: q["name"]),
        "".join(f"const {n} = {index[k]}\n" for n, k in (("KELUREN", "kelurun"), ("KEREYIT", "kereyit"), ("NAIMAN", "naiman"), ("TALQUN_ARAL", "talqun"), ("LAKE_BALJUNA", "baljuna"), ("TAIZHOU", "taizhou"), ("DENGZHOU", "dengzhou"), ("ZHONGDU", "zhongdu"), ("FUZHOU", "fuzhou")))]
 (root / "src/board_data.rl").write_text("\n".join(out), encoding="utf-8")
+CUT = dict(x=105, y=100, wide=2725, high=1190); WIDE = 1240      # the part of the map on the screen, as in tools/make_images.js, and its width there
+shapes = json.load(open(root / "docs/map/outlines.json")); on = lambda v, k: round(min(max(v - CUT[k], 0), CUT["wide" if k == "x" else "high"]) * WIDE / CUT["wide"])
+out = ["# Made by tools/make_board.py from docs/map/outlines.json. Don't edit it by hand.\n",
+       table("center_text", "Where armies stand on the screen, for each region: four digits for x and four for y", "".join(f"{on(q['army'][0], 'x'):04d}{on(q['army'][1], 'y'):04d}" for q in rows)),
+       "# The corners of each region of the steppe on the screen, in the same way\nfun outline_text(Int region) -> String:\n" + "".join(f'    if region == {i}:\n        return "{"".join(f"{on(x, "x"):04d}{on(y, "y"):04d}" for x, y in shapes[q["id"]])}"s\n' for i, q in enumerate(rows) if q["realm"] == "steppe") + '    return ""s\n']
+(root / "src/outlines.rl").write_text("\n".join(out), encoding="utf-8")
 print(N, "regions,", sum(len(q["borders"]) for q in rows) // 2, "borders;", {g: sum(q["ground"] == g for q in rows) for g in GROUND})
