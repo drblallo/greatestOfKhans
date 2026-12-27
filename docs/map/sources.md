@@ -11,7 +11,7 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 - **guess**: our own estimate.
 - **invented**: made for the game.
 
-Count by basis: 79 checked, 10 measured, 8 seen, 3 general, 2 guess, 10 invented.
+Count by basis: 84 checked, 10 measured, 8 seen, 3 general, 2 guess, 10 invented.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). The roads and the frame add three more: the *Yingzao Fashi* (1103), the *Embassy of 1125* and the *Journey to the West of Master Changchun* (1221). Links are in [the references](../references.md).
 
@@ -32,8 +32,8 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **Where mountains stand:** The number, size and grouping of the mountains.
 - **Coast and rivers:** The older shore of the Yellow River delta.
 - **An earth bank with a ditch and small forts:** The number, places and look of the forts.
-- **The northern wall, a row of broken mounds:** Showing it as a ruin, and where the gaps are.
-- **The outer wall, a row of low mounds:** The shape of the mounds.
+- **The northern wall, in broken stretches:** Showing it as a ruin, and where the gaps are.
+- **The outer wall, a low worn rampart:** Its look, and the small beacon mounds on it.
 - **The Jin border:** The stretch of border with Koryo is a line I drew by hand from the mouth of the Yalu to the east coast. The red colour is mine.
 - **The border of Western Xia:** The green colour.
 - **Road from Zhongdu to the Supreme Capital:** The exact course between the stops.
@@ -56,7 +56,12 @@ Everything here is our invention or guess, not history. The rest of this file gi
 - **Walled town:** The buildings. They are signs, not portraits.
 - **Mountain pass:** The gate.
 - **A small lake:** The sign.
-- **Horses:** Where the horses run.
+- **Horses on the Sa'ari Steppe:** The number of animals. The spot is only the nearest free ground, up to about 150 km away.
+- **Horses at Tüngge Stream:** The place of the stream. The number of animals. The spot is only the nearest free ground, up to about 150 km away.
+- **State herd near Fuzhou:** The number of animals. The spot is only the nearest free ground, up to about 150 km away.
+- **State herd near Wuping:** The number of animals. The spot is only the nearest free ground, up to about 150 km away.
+- **State herd near Linhuang:** The number of animals. The spot is only the nearest free ground, up to about 150 km away.
+- **State herd near Taizhou:** The number of animals. The spot is only the nearest free ground, up to about 150 km away.
 - **Woods:** Where the woods stand.
 - **Tall pines with drooping boughs:** Where the pines stand. The scroll shows them in China, not Mongolia.
 - **Grass:** All of it.
@@ -178,8 +183,8 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | --- | --- | --- | --- | --- |
 | The course of the main wall | measured | measured | Shelach-Lavi and others (2020), Figure 1 | Error of 10 to 30 km |
 | An earth bank with a ditch and small forts | checked | guess | History of Jin 11 and 93: walls and ditches of about 600 li on the northwest border had no parapets until they were finished in about 1200, with 750,000 days of work. Shelach-Lavi: an earthen wall, now up to 1 m high and 10 m wide, with a narrow ditch on its north side | Corrected. Earlier versions looked like brick. The paper's ditch belongs to the northern wall. The number and places of the forts are invented |
-| The northern wall, a row of broken mounds | measured | measured | Shelach-Lavi and others (2020), Figure 1, the northern line. The paper: built by the Liao or the Jin, and usually dated to the Liao (before 1125). It was more likely meant to control the movement of nomads than to stop armies | That it was a ruin by 1200 is my inference |
-| The outer wall, a row of low mounds | measured | measured | Shelach-Lavi and others (2020), Figure 1. The paper says the southern lines are usually given to the Jin | How it looked is not known. It is drawn lower than the main wall |
+| The northern wall, in broken stretches | measured | measured | Shelach-Lavi and others (2020), Figure 1, the northern line. The paper: built by the Liao or the Jin, and usually dated to the Liao (before 1125). It was more likely meant to control the movement of nomads than to stop armies | That it was a ruin by 1200 is my inference |
+| The outer wall, a low worn rampart | measured | measured | Shelach-Lavi and others (2020), Figure 1. The paper says the southern lines are usually given to the Jin | How it looked is not known. It is drawn lower than the main wall |
 
 ## Borders
 
@@ -218,11 +223,21 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | Mountain pass | invented |  | Secret History §247 says that the pass was held against Jebe | The present gate is later (general knowledge), so it was not copied |
 | A small lake | invented |  | A map sign |  |
 
+## Pastures
+
+| On the map | Basis | Position | What it rests on | Doubts and choices |
+| --- | --- | --- | --- | --- |
+| Horses on the Sa'ari Steppe | checked | measured | Secret History §128: the herd of Joči Darmala is stolen there. Position: de Rachewiltz, Map 1 | The text names horses only, so there are no sheep |
+| Horses at Tüngge Stream | checked | guess | Secret History §177: the grass is good and our geldings have gained strength, said just after the Onggirat submit | Map 1 does not mark the stream. It is put in the country of the Onggirat |
+| State herd near Fuzhou | checked | general | History of Jin 44: the state herds had 470,000 horses, 130,000 cattle, 870,000 sheep and 4,000 camels in 1188. One herd, Teman, was at Fuzhou. *History of Yuan* 1: in the winter of 1211 the Mongols raided the Jin herds and drove off the horses | That the raid struck this herd is not said |
+| State herd near Wuping | checked | general | History of Jin 44: the state herds had 470,000 horses, 130,000 cattle, 870,000 sheep and 4,000 camels in 1188. Others were in the lands of Wuping, Linhuang and Taizhou | Wuping is placed near Aohan from general knowledge |
+| State herd near Linhuang | checked | general | History of Jin 44: the state herds had 470,000 horses, 130,000 cattle, 870,000 sheep and 4,000 camels in 1188. Others were in the lands of Wuping, Linhuang and Taizhou |  |
+| State herd near Taizhou | checked | general | History of Jin 44: the state herds had 470,000 horses, 130,000 cattle, 870,000 sheep and 4,000 camels in 1188. Others were in the lands of Wuping, Linhuang and Taizhou. History of Jin 24: under the Liao, Taizhou was the pasture of twenty Khitan tribes | That sentence may mean the older Taizhou, before the move of 1198 |
+
 ## Scenery
 
 | On the map | Basis | Position | What it rests on | Doubts and choices |
 | --- | --- | --- | --- | --- |
-| Horses | checked | guess | Secret History §90: light-bay geldings and a chestnut horse. §106: a swift black horse | Their places are invented |
 | Woods | guess | guess | Secret History §239: the People of the Forest in the north. §164 and others: the Black Forest | Drawn by latitude and dryness, not from a map of old forests |
 | Tall pines with drooping boughs | seen | guess | The pines in *A Diplomatic Mission to the Jin* | Larch and birch are more usual in Mongolia (general knowledge) |
 | Grass | invented | guess | Decoration on land that is not dry |  |
@@ -234,7 +249,7 @@ Everything here is our invention or guess, not history. The rest of this file gi
 | On the map | Basis | Position | What it rests on | Doubts and choices |
 | --- | --- | --- | --- | --- |
 | Version C: long ridges, small trees along the crest, slanting strokes | seen |  | *A Diplomatic Mission to the Jin*, attributed to Yang Bangji, about the late 1150s, painted under the Jin. Seen in full | My drawing is far simpler than the painting |
-| Version A: crowds of rounded peaks, blue and green above and ochre below | seen |  | *A Thousand Li of Rivers and Mountains* by Wang Ximeng, 1113. Seen in a small copy | My drawing is far simpler than the painting. It was painted for the Song court, not under the Jin |
+| Version A: tall summits, falling ranges, domes, knolls and pale far hills, blue and green above and ochre below | seen |  | *A Thousand Li of Rivers and Mountains* by Wang Ximeng, 1113. Seen in a small copy | My drawing is far simpler than the painting. It was painted for the Song court, not under the Jin |
 | Version A: low green banks of land | seen | guess | *A Thousand Li of Rivers and Mountains* | In the painting they lie along water |
 | Borders shown as a coloured edge that grows deeper outward | invented |  | The graded steps follow the *Yingzao Fashi*, juan 14 | The colour marks only the edge, and mountains keep clear of it |
 | Curling bands of mist | seen |  | *A Diplomatic Mission to the Jin* |  |

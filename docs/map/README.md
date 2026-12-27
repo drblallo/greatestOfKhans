@@ -45,9 +45,10 @@ Town, pass and mountain coordinates were entered from general knowledge. Those w
 - **Borders:** only the edge of a realm is coloured, inside its border. The colour is drawn over the land, and the script lets no mountain or tree stand on it.
 - **Roads:** the stops come from the *History of Jin* and from travellers of 1125 and 1221 (see `sources.md`). The line between two stops is worked out as the easiest way over the land, so the exact course is a guess. White lines are roads. The dashed line is the way a traveller took over the steppe in 1221.
 - **Frame:** the winding water pattern (曲水), in the version called "incense seal" (香印), traced from a plate in the *Yingzao Fashi*, the Song building manual of 1103. The graded blue and green borders with a white line follow its chapter on painting. The pattern stands only near the corners, and the rest of the band is plain.
-- **Old walls:** the northern wall is a broken row of mounds and the outer one a row of low mounds, so that they are not taken for roads.
+- **Old walls:** the outer wall is a low worn rampart with beacon mounds, and the northern one is left in broken stretches.
 - **Seals and directions:** the large seal reads 可汗之汗, "khan of khans", and the small one 草原, "grassland". They are made for the game. The needle has 北東南西, north, east, south and west.
-- **Decoration:** trees, grass, dunes, mist, horses, and the number and kind of tents.
+- **Herds:** they graze only where the *History of Jin* or the *Secret History* mentions herds or good grass, on the nearest free ground.
+- **Decoration:** trees, grass, dunes, mist, and the number and kind of tents.
 - **Moved for legibility:** some symbols stand beside their true position, which a red dot marks when the shift is more than 12 km. Peoples' names are moved too.
 - **Great Assembly 1206:** the Secret History (§202) puts it at the source of the Onan. The exact point is my guess.
 - **For the program:** one unit is one kilometre. Each place is a group such as `place-zhongdu`, with `data-x`, `data-y`, `data-lon` and `data-lat`. The realms are `realm-jin` and `realm-western-xia`. They hold the coloured edge, not the whole area. The roads are groups such as `road-juyong`.
@@ -59,7 +60,7 @@ The same map in five styles. `sources.md` describes the chosen one. `styles.py` 
 | Style | File | After | How closely |
 | --- | --- | --- | --- |
 | C, `mist`, chosen for now | [illustrated-map.svg](illustrated-map.svg) | *A Diplomatic Mission to the Jin*, about the late 1150s | From a picture of the whole scroll |
-| A, `scroll` | [candidates/scroll.svg](candidates/scroll.svg) | *A Thousand Li of Rivers and Mountains*, 1113: crowds of blue and green peaks with ochre feet, and low green banks | From a small picture |
+| A, `scroll` | [candidates/scroll.svg](candidates/scroll.svg) | *A Thousand Li of Rivers and Mountains*, 1113: tall summits, falling ranges, domes, knolls and pale far hills, each drawn anew, and low green banks | From a small picture |
 | `ink` | [candidates/ink.svg](candidates/ink.svg) | *The Shu River*, 13th century | From detailed pictures |
 | `gold` | [candidates/gold.svg](candidates/gold.svg) | Sutras in gold and silver on indigo. Dated 12th century examples found so far are Japanese | From a Ming album in the Freer Gallery (F1917.132) with the same technique |
 | `stone` | [candidates/stone.svg](candidates/stone.svg) | Rubbings of the stone maps of 1136, *Hua yi tu* and *Yu ji tu*. Not a scroll | From descriptions. The squares are about 100 li (56 km), as on the *Yu ji tu* |

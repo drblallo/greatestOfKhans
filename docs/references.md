@@ -107,6 +107,14 @@ The map and everything it was made from are described in [map/README.md](map/REA
 
 These texts were read in uncorrected digital copies from the same library as the *History of Jin*.
 
+## Pastures and herds
+
+- **The Jin state herds.** *History of Jin* 44, **read:** in 1188 they held 470,000 horses, 130,000 cattle, 870,000 sheep and 4,000 camels. One herd, Teman, was at Fuzhou, and others "in the lands of Wuping, Linhuang and Taizhou". Such a pasture was called *mo* (抹), "a place without mosquitoes, with good water and grass".
+- **Taizhou** was the pasture of twenty Khitan tribes under the Liao (*History of Jin* 24).
+- **The raid of 1211.** *History of Yuan* 1, **read in part:** that winter the Mongols raided the Jin herds and drove off the horses.
+- **The steppe.** The *Secret History* names horses on the Sa'ari Steppe (§128) and good grass at Tüngge Stream (§177). It also mentions the grazing grounds on the Selengge (§219) and the many camels of Western Xia (§249).
+- **How many animals.** *A Full Record of the Mong-Da* (蒙韃備錄, 1221), **read in part:** whoever has one horse has six or seven sheep, so a hundred horses mean six or seven hundred sheep.
+
 ## Books and papers to consult
 
 **Summary only**: none of these has been read for this project.
