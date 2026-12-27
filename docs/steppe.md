@@ -49,7 +49,9 @@ A new card goes to your discard pile. **A new unit's disc goes to the region whe
 
 **A general has an order that only they can give. Some fit what the person did. The rest of the card is Buy, Recruit, Rest, Gain or Pillage**, in any one region where you have a disc. [orders.md](cards/orders.md) lists all 25.
 
-Fighting units don't Buy or Recruit any more, so generals matter. That is every unit with Strength 3 or more, except the Onggirat Riders. The Tayichi'ut lose their only other action by this, so they get Shoot +0. Your khan's card is Move 2, Attack +1, Buy 2, Pillage 1. It had Rest 2 instead of Pillage before.
+Fighting units don't Buy or Recruit any more, so generals matter. That is every unit with Strength 3 or more, except the Onggirat Riders. The Tayichi'ut lose their only other action by this, so they get Shoot +0. **Most units can pillage, and rest is rare.** Every unit with Strength 3 or more has Pillage 1, again except the Onggirat Riders. Only Reserve Horses, Camel Carts and Boroqul still have Rest, and Barchuq's order gives back exhaustion too. An exhaustion card always gives itself back when it is played.
+
+Your khan's card is Move 2, Attack +1, Buy 2, Pillage 1. It had Rest 2 instead of Pillage before.
 
 ## A fight
 
@@ -113,6 +115,7 @@ If more than one khan is left after round 40, the one with the most khan cards w
 - **Every number**, all orders, and all texts on units.
 - **The 5 silver** on top of the price, for a pillaged card and for a beaten unit.
 - **Pillage 1 instead of Rest 2 on the khan's card.** The Mongols and Kereyit had no unit at the start that could get silver.
+- **Who keeps Rest:** Reserve Horses, Camel Carts and Boroqul. The Smiths, the Uighur Scribes, Megüjin and Mother Hö'elün lost it and got nothing for it. The other generals have Pillage 1 instead.
 - **Exhaustion and the khan count for the pay**, it is paid without asking, and whoever can't pay keeps the silver.
 - **Whoever lacks most silver goes first**, so that one khan always remains.
 - **Three cards of the khan**, and which three weak units each people has. The rest of the old starting decks, with the four first generals, went into the pile of their home.

@@ -1,26 +1,26 @@
 id,order,text,actions,why,source,doubt
-bo-orchu,Win Back,Take a unit card from your discard pile. You may play it this turn.,buy2 rest1,He helped a stranger win back stolen horses,SH §90,
-muqali,Left Wing,Two of your units in the same region may each do Move 1 or Attack +0.,recruit1 rest1,A commander of many men,SH §202,That he led the left wing is from memory. We still have to check the passage
+bo-orchu,Win Back,Take a unit card from your discard pile. You may play it this turn.,buy2 pillage1,He helped a stranger win back stolen horses,SH §90,
+muqali,Left Wing,Two of your units in the same region may each do Move 1 or Attack +0.,recruit1 pillage1,A commander of many men,SH §202,That he led the left wing is from memory. We still have to check the passage
 jebe,The Arrow,"One of your units does Shoot +2, up to two regions away.",recruit1,"He shot Temüjin's horse from a ridge, and was named after an arrow",SH §147,
 sube-etei,Pursuit,"One of your units does Move 4, and gets no exhaustion.",recruit1,"Sent after the sons of the Merkit, however far they fled",SH §199,
 qasar,Bowshot,One of your units does Shoot +3.,buy1,An archer said to pierce ten or twenty men beyond a mountain,SH §195,
-jurchedei,Break the Wave,"One of your units does Attack +3. If it wins, it may do it once more.",rest1,Broke one Kereyit wave after another,SH §171,
-quyildar,First Charge,One of your units does Attack +5. Then this card leaves the game.,rest1,"Asked to charge first, and trusted his orphans to his friend",SH §171,
+jurchedei,Break the Wave,"One of your units does Attack +3. If it wins, it may do it once more.",pillage1,Broke one Kereyit wave after another,SH §171,
+quyildar,First Charge,One of your units does Attack +5. Then this card leaves the game.,pillage1,"Asked to charge first, and trusted his orphans to his friend",SH §171,
 boroqul,Tend the Wounded,"Until your next turn, the first unit you lose stays: move its disc to your khan and keep its card.",rest2 buy1,He sucked clean the neck wound of Ögödei,SH §173,
 dayir-usun,Make Peace,"Pay a khan 2 silver. Until your next turn, he can't attack you.",buy2 gain1,Took his daughter to Chinggis to make his peace,SH §197,
 qa-atai,Into the Woods,"One of your units does Move 2, and may pass through enemies.",recruit1,Said to flee into a dark forest at the sight of blowing weeds,SH §105,
 qudu,For the Father,"One of your units does Attack +1, or Attack +4 if you have lost a unit since your last turn.",pillage1,The sons could only save their father's head,SH §198,The revenge is ours. The source only has them flee
-megujin,Stockade,"Until your next turn, your units in one region have +2 Strength when attacked.",rest1 pillage1,Held out in a stockade until two armies broke it,SH §133,
+megujin,Stockade,"Until your next turn, your units in one region have +2 Strength when attacked.",pillage1,Held out in a stockade until two armies broke it,SH §133,
 yeke-cheren,Hidden Knives,"Until your next turn, a unit that beats one of yours loses a card too.",buy1 recruit1,Had every man hide a knife in his sleeve,SH §154,
 senggum,False Feast,"Buy off an enemy unit beside one of your discs: pay its price and 1 more. One card of it joins you.",buy2,"Invited Temüjin to a betrothal feast, to seize him there",SH §168,"The source has a trap for one man, not a bribe"
-qadaq,Three Days,"Your khan does Move 2, and may pass through enemies.",recruit1 rest1,Fought for three days so that his lord could escape,SH §185,
+qadaq,Three Days,"Your khan does Move 2, and may pass through enemies.",recruit1 pillage1,Fought for three days so that his lord could escape,SH §185,
 qori-shilemun,Last Wave,"One of your units does Attack +1, or Attack +3 if you have already attacked this turn.",recruit1,Led the khan's thousand bodyguards in the last wave,SH §170,
-kokse-u,Old Soldier,"Look at the top 3 cards of your deck, and put them back in any order.",recruit2 rest1,The veteran who told his khan to stop boasting,SH §189,
+kokse-u,Old Soldier,"Look at the top 3 cards of your deck, and put them back in any order.",recruit2 pillage1,The veteran who told his khan to stop boasting,SH §189,
 guchuluk,Go West,All your discs in one region do Move 2 together.,buy1 pillage1,"Would not submit, and fled west","SH §194, §237",
 terge-emel,Submit,"Until your next turn, nobody can attack your discs in one region.",buy3,"Submitted without a fight, and nothing of his was touched",SH §176,
-ho-elun,Turn Them Back,"Take the top card where you have a disc, if it is a unit. If not, it goes to the bottom.",buy2 rest2,Rode out alone and brought back half of those who had left,SH §73,
-alaqush,Warning,"Look at a khan's hand, and discard one card of it.",buy2 rest1,Warned Chinggis that the Naiman were coming,SH §190,Losing a card is ours
+ho-elun,Turn Them Back,"Take the top card where you have a disc, if it is a unit. If not, it goes to the bottom.",buy2,Rode out alone and brought back half of those who had left,SH §73,
+alaqush,Warning,"Look at a khan's hand, and discard one card of it.",buy2 pillage1,Warned Chinggis that the Naiman were coming,SH §190,Losing a card is ours
 quduqa,The Guide,"Two of your units each do Move 2, and get no exhaustion.",recruit1 buy1,Guided the army to his own kin,SH §239,
-botoqui,Forest Trail,A khan with a disc beside one of yours gets 2 exhaustion cards.,recruit1 rest1,General Boroqul fell on her forest trail,SH §240,
+botoqui,Forest Trail,A khan with a disc beside one of yours gets 2 exhaustion cards.,recruit1 pillage1,General Boroqul fell on her forest trail,SH §240,
 yedi-inal,White Falcons,Take 3 silver.,buy2,"Brought white gerfalcons, white geldings and black sables",SH §239,
 barchuq,Fifth Son,Put up to 2 exhaustion cards from your hand or discard pile back in the box. One of your units may move 1 region for each.,gain2,Asked to be the khan's fifth son. His men kept strict order,"SH §238, YS 122",
