@@ -956,10 +956,17 @@ for cx in (I + q, W - I - q):             # in the corners, a flower in the shap
         add(f'<circle r="{n(q*.13)}" fill="{GOLD}" stroke="{INK}" stroke-width=".8"/></g>')
 add("</g>")
 if TEXTURE == "silk":
-    # The key is lifted above the silk and stays clean. Everything else, names included, lies under it.
-    a = out.index('<g id="key">'); b = next(k for k in range(a, len(out)) if out[k].startswith('<g id="frame"')) - 1
-    assert out[b] == "</g></g>"; key = ['<g clip-path="url(#window)">', *out[a:b], "</g></g>"]; out[a:b + 1] = ["</g>"]
-    silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4)); out.extend(key)      # light, so that names stay easy to read
+    # The names and the whole key are lifted above the silk and stay clean. Everything drawn, the compass and the seals lie under it.
+    rest, text, i = [], [], 0
+    while i < len(out):
+        said = re.match('<g role="img" aria-label="([^"]*)"', out[i])
+        if not said or said[1] == "N" or said[1] in "北東南西可汗之草原": rest.append(out[i]); i += 1; continue
+        j = i
+        while not out[j].endswith("</g></g>"): j += 1
+        text += out[i:j + 1]; i = j + 1
+    a = rest.index('<g id="key">'); b = next(k for k in range(a, len(rest)) if rest[k].startswith('<g id="frame"')) - 1
+    assert rest[b] == "</g></g>"; key = ['<g clip-path="url(#window)">', *rest[a:b], "</g></g>"]; rest[a:b + 1] = ["</g>"]
+    on(rest); silk("silk-over", dict(stain=.22, weft=.3, gleam=.26, warp=.3, wear=.4)); out.extend(key); add('<g id="lettering">'); add("\n".join(text)); add("</g>")
 add("</svg>")
 LATER["@SHADOWS@"] = shadow_layer([unary_union(SHADOWS).difference(sea).intersection(WINDOW)]) if SHADOWS else ""
 svg = "\n".join(out)
