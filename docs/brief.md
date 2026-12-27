@@ -19,6 +19,7 @@ Status: concept. No rules have been agreed yet. Nothing under `src/` belongs to 
 - **Officials rise in rank**: each player who is eliminated becomes a higher-ranked official than the one before, and starts with better cards. The first one out holds the lowest rank.
 - The warlords the players control stay **unnamed** for now.
 - The map should be historically accurate. See [map/](map/README.md).
+- **Sources**: record where each historical claim comes from. Whatever we make up is listed and told to the designer. For the map, see [What we made up](map/sources.md#what-we-made-up).
 - The game needs plenty of military units of the time and area. The pool is in [units.md](units.md).
 
 ## Undecided

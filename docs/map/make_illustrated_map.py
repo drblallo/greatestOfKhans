@@ -640,6 +640,9 @@ if NAME == "mist":
     with open(os.path.join(M.HERE, "sources_intro.md"), encoding="utf-8") as f: md = f.read()
     count = {b: sum(q["basis"] == b for q in SOURCES.values()) for b in ("checked", "measured", "seen", "general", "guess", "invented")}
     md = md.replace("@COUNTS@", ", ".join(f"{v} {b}" for b, v in count.items()))
+    loose = [i for i, q in SOURCES.items() if (q["basis"] in ("guess", "invented") or q["position"] == "guess") and not q["made_up"] and i not in ("land-yellow-river",)]
+    if loose: sys.exit(f"sources.csv: say what is made up for {loose}")
+    md = md.replace("@MADEUP@", "\n".join(f"- **{q['shown']}:** {q['made_up']}." for q in SOURCES.values() if q["made_up"]))
     for g, t in GROUPS:
         md += f"\n## {t}\n\n| On the map | Basis | Position | What it rests on | Doubts and choices |\n| --- | --- | --- | --- | --- |\n"
         md += "".join(f"| {q['shown']} | {q['basis']} | {q['position']} | {q['source']} | {q['doubt']} |\n" for i, q in SOURCES.items() if i.split("-")[0] == g)

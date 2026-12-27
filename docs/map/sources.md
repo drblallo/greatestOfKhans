@@ -11,9 +11,52 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 - **guess**: our own estimate.
 - **invented**: made for the game.
 
-Count by basis: 69 checked, 9 measured, 5 seen, 4 general, 2 guess, 9 invented.
+Count by basis: 69 checked, 9 measured, 5 seen, 3 general, 2 guess, 10 invented.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). Links are in [the references](../references.md).
+
+## What we made up
+
+Everything here is our invention or guess, not history. The rest of this file gives the details.
+
+- **Taizhou:** The match with the ruin at Chengsijiazi, from general knowledge.
+- **Yehu Ridge, a battle:** Calling it a battle. The source says the commander did not dare to fight.
+- **Great Assembly 1206:** The exact spot.
+- **Ködö'e Aral, a gathering place:** Marking it as a gathering place for 1200. The assembly was later.
+- **Black Forest:** The exact spot.
+- **Khingan Range:** Extra mountains, added by hand.
+- **Yin Mountains:** Extra mountains, added by hand.
+- **Gobi:** The edge of the dry country.
+- **Where mountains stand:** The number, size and grouping of the mountains.
+- **Coast and rivers:** The older shore of the Yellow River delta.
+- **An earth bank with a ditch and small forts:** The number, places and look of the forts.
+- **The Jin border:** The stretch of border with Koryo is a line I drew by hand from the mouth of the Yalu to the east coast. The red colour is mine.
+- **The border of Western Xia:** The green colour.
+- **Round felt tents:** The coloured bands, and the exact shape.
+- **Pointed tents of the forest peoples:** Giving the forest peoples pointed tents, from general knowledge.
+- **A black covered cart:** The shape of the cart.
+- **A black banner at a gathering place:** Using this banner to mark a gathering place.
+- **A white standard with nine tails:** How the nine tails hang.
+- **Crossed swords for a battle:** The curved blades, and using them as a sign.
+- **Capital:** The buildings. They are signs, not portraits.
+- **Walled town:** The buildings. They are signs, not portraits.
+- **Mountain pass:** The gate.
+- **A small lake:** The sign.
+- **Horses:** Where the horses run.
+- **Woods:** Where the woods stand.
+- **Tall pines with drooping boughs:** Where the pines stand. The scroll shows them in China, not Mongolia.
+- **Grass:** All of it.
+- **Dunes:** All of them.
+- **The number of tents and carts:** How many tents and carts each people has. I judged who was strongest.
+- **Warm brown silk:** The lighter shade of the silk.
+- **Olive green mountains, green river banks:** The colours of names and borders, and the brighter greens.
+- **Frame of interlocking keys, with knots:** The whole frame: the key pattern, the knots and the colours.
+- **Seals 可汗之汗 (khan of khans) and 草原 (grassland):** Both seals, their wording and their place.
+- **A needle with 北東南西 (north, east, south, west):** The design of the dial. The needle comes from general knowledge, with no source checked.
+- **Lettering:** The choice of an English typeface.
+- **"About the year 1200":** "About the year 1200". The events cover about thirty years.
+
+**Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too.
 
 ## Places
 
@@ -70,8 +113,8 @@ The sources are *The Secret History of the Mongols* (translated by Igor de Rache
 | --- | --- | --- | --- | --- |
 | The Jin Empire | checked | measured | History of Jin 24. Position: see Borders |  |
 | Western Xia | checked | measured | History of Jin 17, as Xia (夏). Secret History §249: the Tang'ut. Position: see Borders | Western Xia is the later Chinese name |
-| Uighurs | checked | measured | Secret History §238. Position: de Rachewiltz, Map 1 |  |
-| Koryo | checked | general | History of Jin 3: the king of Koryo (高丽) declares himself a vassal in 1126 | No border is drawn for it |
+| Uighurs | checked | measured | Secret History §238. Position: de Rachewiltz, Map 1 | Figure 2 of Shelach-Lavi puts this country inside Western Liao (Qara Khitai), which the map does not show |
+| Koryo | checked | general | History of Jin 3: the king of Koryo (高丽) declares himself a vassal in 1126. History of Jin 135: its land | Its border is described under The Jin border |
 
 ## Waters
 
@@ -125,7 +168,7 @@ The sources are *The Secret History of the Mongols* (translated by Igor de Rache
 
 | On the map | Basis | Position | What it rests on | Doubts and choices |
 | --- | --- | --- | --- | --- |
-| The Jin border | measured | measured | Shelach-Lavi and others (2020), Figure 2. History of Jin 24: the border ran along Pulu's ditch at Taizhou, then past Linhuang and north of Huanzhou and Fuzhou | It follows the wall. Red is my choice of colour. The Jin chose Earth as their element in 1202 (History of Jin 11), and the colour of Earth is yellow |
+| The Jin border | measured | measured | West and north: Shelach-Lavi and others (2020), Figure 2, following the measured wall. History of Jin 24 describes it in words: from Pulu's ditch at Taizhou west past Linhuang, north of Huanzhou, Fuzhou and Jingzhou, round Dongsheng to Western Xia. Koryo side: History of Jin 135 puts Koryo east of the Yalu and south of the Helan Route | Red is my choice of colour. The Jin chose Earth as their element in 1202 (History of Jin 11), and the colour of Earth is yellow (general knowledge) |
 | The border of Western Xia | measured | measured | Shelach-Lavi and others (2020), Figure 2, which is generalized | Error of tens of km or more. Green is my choice |
 
 ## Symbols
@@ -162,7 +205,7 @@ The sources are *The Secret History of the Mongols* (translated by Igor de Rache
 | Curling bands of mist | seen |  | *A Diplomatic Mission to the Jin* |  |
 | Warm brown silk | seen |  | *A Diplomatic Mission to the Jin* | The painting is much darker. The map is lighter so that it can be read. Silk also darkens with age (general knowledge). Earlier versions had vertical stripes to suggest old silk. They were invented and are gone |
 | Olive green mountains, green river banks | seen |  | *A Diplomatic Mission to the Jin* | Greener and brighter than the painting. Border colours and red names are mine |
-| Frame of interlocking keys, with knots | general |  | General knowledge of Mongolian ornament | Not dated to 1200 |
+| Frame of interlocking keys, with knots | invented |  | None found. Fret patterns are very old in China (a Shang lid in the Freer Gallery, F1974.3, has one), but we found no dated Mongol or Jin example of this frame | Shops and travel sites call it the Mongolian hammer pattern and give no evidence for its age. The knots are undated too |
 | Seals 可汗之汗 (khan of khans) and 草原 (grassland) | invented |  | Made for the game. The painting carries collectors' seals | Not historical seals |
 | A needle with 北東南西 (north, east, south, west) | general |  | General knowledge: Song writers describe a needle that points south | Replaces a compass rose, which is European |
 | Lettering | invented |  | IM Fell English, a type of 17th century England | Chosen because it is easy to read |

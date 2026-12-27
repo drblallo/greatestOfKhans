@@ -14,3 +14,11 @@ This file is written by `make_illustrated_map.py` from [sources.csv](sources.csv
 Count by basis: @COUNTS@.
 
 The sources are *The Secret History of the Mongols* (translated by Igor de Rachewiltz, 2015; § is a section), the *History of Jin* (金史; the number is the juan, read in an uncorrected digital copy), and Shelach-Lavi and others (*Antiquity*, 2020). Links are in [the references](../references.md).
+
+## What we made up
+
+Everything here is our invention or guess, not history. The rest of this file gives the details.
+
+@MADEUP@
+
+**Left out:** Western Liao (Qara Khitai) ruled the far west of this map, by Figure 2 of Shelach-Lavi. The Buriyat, a forest people on Map 1, are missing too.
