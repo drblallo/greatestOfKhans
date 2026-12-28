@@ -355,48 +355,12 @@ fun beside(Vector<Effect> effects) -> Vector<Beside>:
         i = i + 1
     return shown
 
-# An animation belongs to one kind of move. The website stops compiling after 60 seconds, and each animation takes
-# about one, so only the moves that can show something have one. tests/effects.js checks that none is missing.
+# An animation belongs to one kind of move, so every move of a player has two: one on the map and one beside it.
 
 fun side_draw_cards(Game game, GameDrawCards action) -> Vector<Beside>:
     return beside(beside_round(game))
 
-fun map_play_card(Game game, GamePlayCard action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_buy_card(Game game, GameBuyCard action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_move_to(Game game, GameMoveTo action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_attack(Game game, GameAttack action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_buy_off(Game game, GameBuyOff action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_pick_region(Game game, GamePickRegion action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_retreat_to(Game game, GameRetreatTo action) -> Vector<Effect>:
-    let any : AnyGameAction
-    any = action
-    return on_map(game, any)
-
-fun map_keep_card(Game game, GameKeepCard action) -> Vector<Effect>:
+fun map_commit(Game game, GameCommit action) -> Vector<Effect>:
     let any : AnyGameAction
     any = action
     return on_map(game, any)
@@ -406,47 +370,162 @@ fun side_commit(Game game, GameCommit action) -> Vector<Beside>:
     any = action
     return beside(beside_map(game, any))
 
+fun map_play_card(Game game, GamePlayCard action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
 fun side_play_card(Game game, GamePlayCard action) -> Vector<Beside>:
     let any : AnyGameAction
     any = action
     return beside(beside_map(game, any))
 
-fun side_buy_card(Game game, GameBuyCard action) -> Vector<Beside>:
+fun map_end_turn(Game game, GameEndTurn action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_end_turn(Game game, GameEndTurn action) -> Vector<Beside>:
     let any : AnyGameAction
     any = action
     return beside(beside_map(game, any))
 
-fun side_attack(Game game, GameAttack action) -> Vector<Beside>:
+fun map_pick_region(Game game, GamePickRegion action) -> Vector<Effect>:
     let any : AnyGameAction
     any = action
-    return beside(beside_map(game, any))
-
-fun side_buy_off(Game game, GameBuyOff action) -> Vector<Beside>:
-    let any : AnyGameAction
-    any = action
-    return beside(beside_map(game, any))
+    return on_map(game, any)
 
 fun side_pick_region(Game game, GamePickRegion action) -> Vector<Beside>:
     let any : AnyGameAction
     any = action
     return beside(beside_map(game, any))
 
-fun side_keep_card(Game game, GameKeepCard action) -> Vector<Beside>:
+fun map_pick_warlord(Game game, GamePickWarlord action) -> Vector<Effect>:
     let any : AnyGameAction
     any = action
-    return beside(beside_map(game, any))
+    return on_map(game, any)
 
 fun side_pick_warlord(Game game, GamePickWarlord action) -> Vector<Beside>:
     let any : AnyGameAction
     any = action
     return beside(beside_map(game, any))
 
+fun map_discard_card(Game game, GameDiscardCard action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_discard_card(Game game, GameDiscardCard action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_buy_card(Game game, GameBuyCard action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_buy_card(Game game, GameBuyCard action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_buy_nothing(Game game, GameBuyNothing action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_buy_nothing(Game game, GameBuyNothing action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_recall_unit(Game game, GameRecallUnit action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_recall_unit(Game game, GameRecallUnit action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_buy_off(Game game, GameBuyOff action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_buy_off(Game game, GameBuyOff action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_put_back(Game game, GamePutBack action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_put_back(Game game, GamePutBack action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_use_disc(Game game, GameUseDisc action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_use_disc(Game game, GameUseDisc action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_stop(Game game, GameStop action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_stop(Game game, GameStop action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_move_to(Game game, GameMoveTo action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
 fun side_move_to(Game game, GameMoveTo action) -> Vector<Beside>:
     let any : AnyGameAction
     any = action
     return beside(beside_map(game, any))
 
-fun side_retreat_to(Game game, GameRetreatTo action) -> Vector<Beside>:
+fun map_attack(Game game, GameAttack action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_attack(Game game, GameAttack action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_stop_attacking(Game game, GameStopAttacking action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_stop_attacking(Game game, GameStopAttacking action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_keep_card(Game game, GameKeepCard action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_keep_card(Game game, GameKeepCard action) -> Vector<Beside>:
     let any : AnyGameAction
     any = action
     return beside(beside_map(game, any))
@@ -456,7 +535,37 @@ fun map_keep_no_more(Game game, GameKeepNoMore action) -> Vector<Effect>:
     any = action
     return on_map(game, any)
 
-fun map_recall_unit(Game game, GameRecallUnit action) -> Vector<Effect>:
+fun side_keep_no_more(Game game, GameKeepNoMore action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_retreat_to(Game game, GameRetreatTo action) -> Vector<Effect>:
     let any : AnyGameAction
     any = action
     return on_map(game, any)
+
+fun side_retreat_to(Game game, GameRetreatTo action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_scout(Game game, GameScout action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_scout(Game game, GameScout action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
+
+fun map_scout_nowhere(Game game, GameScoutNowhere action) -> Vector<Effect>:
+    let any : AnyGameAction
+    any = action
+    return on_map(game, any)
+
+fun side_scout_nowhere(Game game, GameScoutNowhere action) -> Vector<Beside>:
+    let any : AnyGameAction
+    any = action
+    return beside(beside_map(game, any))
