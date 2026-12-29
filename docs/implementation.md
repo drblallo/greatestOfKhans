@@ -69,7 +69,7 @@ With 4 players:
 
 `src/effects.rl` says what is shown for a moment after a move, and `src/ui.rl` how it looks. It makes the move on a copy of the game and shows what differs, so the rules know nothing about it, and new rules that move discs or silver are shown without more work. Nothing waits for it, and it can be clicked through. Everything is over after 2.6 seconds. What the end of a round did, paying the hordes, is shown when the next round begins, apart from the last move.
 
-Every move of a player has its animations. That needs Rulebook 0.5.10: before it, the screen took more than the 60 seconds that the website allows.
+Every move of a player has its animations. That needs Rulebook 0.5.10 or newer: before it, the screen took more than the 60 seconds that the website allows.
 
 | What happened | What is shown |
 | --- | --- |

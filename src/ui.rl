@@ -75,7 +75,7 @@ fun pile_at(Game game, Int region) -> Pixel { game.t.players != 0, count_in(game
 # The number is in the middle of the top card, which is a bit left of the middle of the picture.
 using PileLook = Layers<
     Picture<"screen/pile.webp", 32, 42>,
-    Boxed<Area{width: 27, height: 44, centered: true}, Boxed<Area{width: 20, height: 18, radius: 9, centered: true, color: Rgb{r: 26, g: 38, b: 33}}, WithSizes<Sizes{font: 20, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<"count", Label<Text{}>>>>>
+    Boxed<Area{width: 27, height: 44, centered: true}, Boxed<Area{width: 20, height: 18, radius: 9, centered: true, color: Rgb{r: 26, g: 38, b: 33}}, WithSizes<Sizes{font: 20, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<Pile.count, Label<Text{}>>>>>
 >
 
 # ---- discs
@@ -116,7 +116,7 @@ fun edge_color(Piece disc) -> Rgb:
     return rgb(243, 234, 210)
 
 # How many cards the unit has
-using CountMark = Boxed<Area{width: 40, height: 40}, Row<Boxed<Area{width: 16, height: 10}, Caption<"">>, Boxed<Area{width: 17, height: 17, centered: true, radius: 8, color: Rgb{r: 20, g: 24, b: 22}}, WithSizes<Sizes{font: 18, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 226, b: 110}}, Field<"count", Label<Text{}>>>>>>
+using CountMark = Boxed<Area{width: 40, height: 40}, Row<Boxed<Area{width: 16, height: 10}, Caption<"">>, Boxed<Area{width: 17, height: 17, centered: true, radius: 8, color: Rgb{r: 20, g: 24, b: 22}}, WithSizes<Sizes{font: 18, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 226, b: 110}}, Field<Piece.count, Label<Text{}>>>>>>
 # The ring has the color of the warlord.
 using DiscLook = Tinted<edge_color, Disc<disc_edge, Circle{color: tint}, Tinted<disc_color, Disc<disc_radius, Circle{color: tint}, Layers<Face, When<has_more, CountMark, Unseen>>>>>>
 
@@ -222,7 +222,7 @@ using LookedMark = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r
 fun is_off(ActionRow row) -> Bool:
     return row.off
 
-using RowShades = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Field<"rows", Grid<1>>>>>>
+using RowShades = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Field<CardShown.rows, Grid<1>>>>>>
 using CardLook = When<has_card, InputBlocking<Layers<CardPicture, RowShades, When<is_playable, Unseen, Shade>, When<is_looked, LookedMark, Unseen>>>, EmptyPlace>
 
 # ---- what an action does, shown while the mouse is on it. Places count from 0 to 15, four for each card.
@@ -263,9 +263,9 @@ fun has_reason(Tip tip) -> Bool:
     return tip.why_not.size() != 0
 
 using TipLook = Boxed<Area{width: 320, padding: 12, radius: 9, color: Rgb{r: 246, g: 231, b: 192}, border: Rgb{r: 200, g: 150, b: 46}, shadow: 10}, WithSizes<Sizes{gap: 5, font: 24, font_name: "fonts/alegreya.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Column<
-    WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"title", Label<Text{}>>>,
-    Field<"text", Paragraph<296>>,
-    When<has_reason, WithSizes<Sizes{color: Rgb{r: 176, g: 56, b: 38}}, Field<"why_not", Paragraph<296>>>, Unseen>
+    WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<Tip.title, Label<Text{}>>>,
+    Field<Tip.text, Paragraph<296>>,
+    When<has_reason, WithSizes<Sizes{color: Rgb{r: 176, g: 56, b: 38}}, Field<Tip.why_not, Paragraph<296>>>, Unseen>
 >>>
 # One for each place, because only a function of this kind knows who looks. Nobody can read the cards of others this way.
 fun tip_0(Game game, Int viewer) -> Tip { has_tip(game, 0, viewer) }:
@@ -425,11 +425,11 @@ fun tip_bid(Plaque p) -> Tip:
 
 # The last layer has nothing to see but tooltips.
 using PlaqueLook = Layers<
-    Field<"picture", PictureOf<"screen/plaque-{}.webp", 352, 57>>,
-    WithSizes<Sizes{gap: 0, font: 26, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 32}, Caption<"">>, Row<Boxed<Area{width: 84, height: 10}, Caption<"">>, Boxed<Area{width: 58, height: 20}, Field<"silver", Label<Text{}>>>, Boxed<Area{width: 61, height: 20}, Field<"cards", Label<Text{}>>>, Boxed<Area{width: 24, height: 20}, Field<"generals", Label<Text{}>>>>>>,
-    WithSizes<Sizes{gap: 0}, Row<Boxed<Area{width: 224, height: 10}, Caption<"">>, Column<Boxed<Area{width: 4, height: 28}, Caption<"">>, Computed<cards_of_khan, Field<"list", Grid<3>>>>>>,
-    WithSizes<Sizes{gap: 0, font: 24, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Column<Boxed<Area{width: 10, height: 30}, Caption<"">>, Row<Boxed<Area{width: 288, height: 10}, Caption<"">>, Field<"bid", Label<Text{}>>>>>,
-    WithSizes<Sizes{gap: 0, font: 18, font_name: "fonts/alegreya.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 8}, Caption<"">>, Row<Boxed<Area{width: 274, height: 10}, Caption<"">>, Field<"pay", Label<Text{}>>>>>,
+    Field<Plaque.picture, PictureOf<"screen/plaque-{}.webp", 352, 57>>,
+    WithSizes<Sizes{gap: 0, font: 26, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 32}, Caption<"">>, Row<Boxed<Area{width: 84, height: 10}, Caption<"">>, Boxed<Area{width: 58, height: 20}, Field<Plaque.silver, Label<Text{}>>>, Boxed<Area{width: 61, height: 20}, Field<Plaque.cards, Label<Text{}>>>, Boxed<Area{width: 24, height: 20}, Field<Plaque.generals, Label<Text{}>>>>>>,
+    WithSizes<Sizes{gap: 0}, Row<Boxed<Area{width: 224, height: 10}, Caption<"">>, Column<Boxed<Area{width: 4, height: 28}, Caption<"">>, Computed<cards_of_khan, Field<KhanCards.list, Grid<3>>>>>>,
+    WithSizes<Sizes{gap: 0, font: 24, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Column<Boxed<Area{width: 10, height: 30}, Caption<"">>, Row<Boxed<Area{width: 288, height: 10}, Caption<"">>, Field<Plaque.bid, Label<Text{}>>>>>,
+    WithSizes<Sizes{gap: 0, font: 18, font_name: "fonts/alegreya.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Column<Boxed<Area{width: 10, height: 8}, Caption<"">>, Row<Boxed<Area{width: 274, height: 10}, Caption<"">>, Field<Plaque.pay, Label<Text{}>>>>>,
     When<is_out, Boxed<Area{width: 352, height: 57, radius: 7, centered: true, color: Rgb{r: 20, g: 24, b: 22, transparency: 10}}, WithSizes<Sizes{font: 28, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Caption<"Out of the game">>>, Unseen>,
     When<is_now, Boxed<Area{width: 352, height: 57, radius: 7, border: Rgb{r: 255, g: 206, b: 84}}, Boxed<Area{width: 348, height: 53, radius: 6, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>>, Unseen>,
     WithSizes<Sizes{gap: 0}, Row<
@@ -491,14 +491,14 @@ fun discarded_file(Discarded card) -> String:
 fun is_repeated(Discarded card) -> Bool:
     return card.count > 1
 
-using DiscardTab = Boxed<Area{width: 352, height: 34, centered: true, radius: 7, color: Rgb{r: 60, g: 74, b: 66}, border: Rgb{r: 200, g: 150, b: 46}}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<"title", Label<Text{}>>>>
+using DiscardTab = Boxed<Area{width: 352, height: 34, centered: true, radius: 7, color: Rgb{r: 60, g: 74, b: 66}, border: Rgb{r: 200, g: 150, b: 46}}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<DiscardPile.title, Label<Text{}>>>>
 using DiscardedLook = Layers<
     Computed<discarded_file, PictureOf<"hand/{}.webp", 228, 174>>,
-    When<is_repeated, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 98}, Caption<"">>, Row<Boxed<Area{width: 8, height: 10}, Caption<"">>, Boxed<Area{width: 30, height: 30, centered: true, radius: 15, color: Rgb{r: 20, g: 24, b: 22}}, WithSizes<Sizes{font: 28, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 226, b: 110}}, Field<"count", Label<Text{}>>>>>>>, Unseen>
+    When<is_repeated, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 98}, Caption<"">>, Row<Boxed<Area{width: 8, height: 10}, Caption<"">>, Boxed<Area{width: 30, height: 30, centered: true, radius: 15, color: Rgb{r: 20, g: 24, b: 22}}, WithSizes<Sizes{font: 28, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 226, b: 110}}, Field<Discarded.count, Label<Text{}>>>>>>>, Unseen>
 >
 using DiscardLook = Boxed<Area{width: 200, padding: 12, radius: 9, color: Rgb{r: 246, g: 231, b: 192}, border: Rgb{r: 200, g: 150, b: 46}, shadow: 10}, WithSizes<Sizes{gap: 8, font: 24, font_name: "fonts/alegreya.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Column<
-    WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"title", Label<Text{}>>>,
-    When<no_discards, Caption<"Nothing yet. Cards come here when they are played.">, Wrap<940, Field<"cards", List<>>>>
+    WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<DiscardPile.title, Label<Text{}>>>,
+    When<no_discards, Caption<"Nothing yet. Cards come here when they are played.">, Wrap<940, Field<DiscardPile.cards, List<>>>>
 >>>
 
 # ---- the cards of a fallen khan, for the winner to choose from
@@ -569,27 +569,27 @@ fun chosen_at(Effect e, Int progress) -> Pixel { action_of(e.card, e.choice) != 
     let middle = effect_at(e, progress)
     return pixel(middle.x + 42, middle.y - 41 + ((e.choice * 47) / 2) + 17)
 
-using NoteLook = Tinted<effect_tone, Boxed<Area{width: 30, height: 28, padding: 5, radius: 8, centered: true, color: tint, border: Rgb{r: 248, g: 237, b: 208}, shadow: 6}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 250, b: 232}}, Field<"text", Label<Text{}>>>>>
-using BigNoteLook = Boxed<Area{width: 200, height: 70, padding: 18, radius: 12, centered: true, color: Rgb{r: 24, g: 35, b: 31, transparency: 12}, border: Rgb{r: 255, g: 206, b: 84}, shadow: 14}, WithSizes<Sizes{font: 58, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<"text", Label<Text{}>>>>
+using NoteLook = Tinted<effect_tone, Boxed<Area{width: 30, height: 28, padding: 5, radius: 8, centered: true, color: tint, border: Rgb{r: 248, g: 237, b: 208}, shadow: 6}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 250, b: 232}}, Field<Effect.text, Label<Text{}>>>>>
+using BigNoteLook = Boxed<Area{width: 200, height: 70, padding: 18, radius: 12, centered: true, color: Rgb{r: 24, g: 35, b: 31, transparency: 12}, border: Rgb{r: 255, g: 206, b: 84}, shadow: 14}, WithSizes<Sizes{font: 58, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<Effect.text, Label<Text{}>>>>
 using TurnedUpLook = WithSizes<Sizes{gap: 3}, Column<Computed<effect_file, PictureOf<"hand/{}.webp", 190, 145>>, NoteLook>>
 using PlayedLook = WithSizes<Sizes{gap: 0}, Column<
-    Tinted<effect_people, Boxed<Area{width: 228, height: 32, radius: 7, centered: true, color: tint, border: Rgb{r: 255, g: 206, b: 84}}, WithSizes<Sizes{font: 27, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 250, b: 232}}, Field<"text", Label<Text{}>>>>>,
+    Tinted<effect_people, Boxed<Area{width: 228, height: 32, radius: 7, centered: true, color: tint, border: Rgb{r: 255, g: 206, b: 84}}, WithSizes<Sizes{font: 27, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 250, b: 232}}, Field<Effect.text, Label<Text{}>>>>>,
     Computed<effect_file, PictureOf<"hand/{}.webp", 228, 174>>
 >>
 using ChosenFrame = Boxed<Area{width: 136, height: 28, padding: 2, radius: 5, border: Rgb{r: 236, g: 100, b: 20}}, Boxed<Area{width: 132, height: 24, radius: 4, border: Rgb{r: 236, g: 100, b: 20}}, Caption<"">>>
 using ClashLook = Layers<
-    Delayed<450, Lasts<380, Expands<"end", Circle{radius: 40, width: 9, color: Rgb{r: 255, g: 206, b: 84}}>>>,
-    Delayed<520, Lasts<420, Expands<"end", Circle{radius: 52, width: 5, color: Rgb{r: 214, g: 58, b: 30}}>>>
+    Delayed<450, Lasts<380, Expands<Effect.end, Circle{radius: 40, width: 9, color: Rgb{r: 255, g: 206, b: 84}}>>>,
+    Delayed<520, Lasts<420, Expands<Effect.end, Circle{radius: 52, width: 5, color: Rgb{r: 214, g: 58, b: 30}}>>>
 >
 # On the map, where it is zoomed with it
 using EffectLook = Lasts<2600,
-    When<is_disc, Follows<effect_at, Field<"disc">>,
+    When<is_disc, Follows<effect_at, Field<Effect.disc>>,
     When<is_trail, Follows<effect_at, Tinted<effect_people, Ring<Circle{radius: 5, color: tint}>>>,
     When<is_note, Follows<effect_at, NoteLook>,
     When<is_clash, ClashLook,
     When<is_arrival, Layers<
-        Lasts<600, Expands<"end", Circle{radius: 40, width: 6, color: Rgb{r: 255, g: 244, b: 190}}>>,
-        Delayed<350, Lasts<600, Expands<"end", Circle{radius: 40, width: 4, color: Rgb{r: 255, g: 206, b: 84}}>>>
+        Lasts<600, Expands<Effect.end, Circle{radius: 40, width: 6, color: Rgb{r: 255, g: 244, b: 190}}>>,
+        Delayed<350, Lasts<600, Expands<Effect.end, Circle{radius: 40, width: 4, color: Rgb{r: 255, g: 206, b: 84}}>>>
     >,
     When<is_arrow, Follows<effect_at, Layers<Ring<Circle{radius: 6, color: Rgb{r: 40, g: 26, b: 16}}>, Ring<Circle{radius: 4, color: Rgb{r: 255, g: 226, b: 110}}>>>,
     Follows<effect_at, TurnedUpLook>>>>>>>
@@ -695,11 +695,11 @@ fun fight_shown(Game game) -> Fight { game.t.players != 0, game.t.duel.mine != -
 using FightLook = Layers<
     Picture<"screen/duel.webp", 352, 274>,
     WithSizes<Sizes{gap: 0}, Column<
-        Boxed<Area{width: 352, height: 32, centered: true}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<"title", Label<Text{}>>>>,
+        Boxed<Area{width: 352, height: 32, centered: true}, WithSizes<Sizes{font: 25, font_name: "fonts/marcellus.ttf", color: Rgb{r: 248, g: 237, b: 208}}, Field<Fight.title, Label<Text{}>>>>,
         Boxed<Area{width: 10, height: 8}, Caption<"">>,
-        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Field<"mine", PictureOf<"cards/{}.webp", 90, 126>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"my_power", Label<Text{}>>>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/marcellus.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Field<"their_power", Label<Text{}>>>>, Field<"theirs", PictureOf<"cards/{}.webp", 90, 126>>>,
-        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Boxed<Area{width: 166, height: 40}, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<"my_turned", Paragraph<158>>>>>, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<"their_turned", Paragraph<158>>>>>,
-        Boxed<Area{width: 352, height: 36, centered: true}, WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<"result", Label<Text{}>>>>
+        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Field<Fight.mine, PictureOf<"cards/{}.webp", 90, 126>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<Fight.my_power, Label<Text{}>>>>, Boxed<Area{width: 72, height: 150, centered: true}, WithSizes<Sizes{font: 62, font_name: "fonts/marcellus.ttf", color: Rgb{r: 48, g: 32, b: 20}}, Field<Fight.their_power, Label<Text{}>>>>, Field<Fight.theirs, PictureOf<"cards/{}.webp", 90, 126>>>,
+        Row<Boxed<Area{width: 14, height: 10}, Caption<"">>, Boxed<Area{width: 166, height: 40}, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<Fight.my_turned, Paragraph<158>>>>>, WithSizes<Sizes{font: 20, gap: 0, color: Rgb{r: 48, g: 32, b: 20}}, Column<WithSizes<Sizes{color: Rgb{r: 120, g: 90, b: 60}}, Caption<"turned over">>, Field<Fight.their_turned, Paragraph<158>>>>>,
+        Boxed<Area{width: 352, height: 36, centered: true}, WithSizes<Sizes{font: 32, font_name: "fonts/marcellus.ttf", color: Rgb{r: 138, g: 47, b: 35}}, Field<Fight.result, Label<Text{}>>>>
     >>
 >
 
@@ -739,8 +739,8 @@ fun line_color(NewsLine line) -> Rgb:
     return people_color(line.people)
 
 using NewsLook = When<is_round,
-    WithSizes<Sizes{font: 22, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<"text", Label<Text{}>>>,
-    WithSizes<Sizes{gap: 6}, Row<Tinted<line_color, Filled<Rectangle{width: 5, height: 18, radius: 2, color: tint}>>, Field<"text", Paragraph<336>>>>>
+    WithSizes<Sizes{font: 22, font_name: "fonts/marcellus.ttf", color: Rgb{r: 255, g: 206, b: 84}}, Field<NewsLine.text, Label<Text{}>>>,
+    WithSizes<Sizes{gap: 6}, Row<Tinted<line_color, Filled<Rectangle{width: 5, height: 18, radius: 2, color: tint}>>, Field<NewsLine.text, Paragraph<336>>>>>
 
 # ---- the screen
 
@@ -770,8 +770,8 @@ using Choices = Row<LegalButtons<GameEndTurn, GameBuyNothing, GameStop, GameStop
 using MapWindow = Viewport<View{width: 1600, height: 827, max_zoom: 400}, Layers<
     Boxed<Area{width: 1600, height: 827}, Picture<"steppe.jpg", 1371, 827>>,
     When<may_choose, Computed<lands_open, Stacked<PlacedAt<map_corner>>>, Unseen>,
-    Computed<piles_shown, Field<"list", PlacedAt<pile_at>>>,
-    Unmarked<Field<"t", Field<"discs", Glides<450, PlacedAt<disc_at>>>>>,
+    Computed<piles_shown, Field<Piles.list, PlacedAt<pile_at>>>,
+    Unmarked<Field<Game.t, Field<Table.discs, Glides<450, PlacedAt<disc_at>>>>>,
     When<may_choose, Layers<
         ActionSpotsAt<GameMoveTo, region_spot, Spot>,
         ActionSpotsAt<GameRetreatTo, region_spot, Spot>,
@@ -803,7 +803,7 @@ map button_content:
 map to_scene:
     Game -> WithSizes<Sizes{font: 23, gap: 8, font_name: "fonts/alegreya.ttf"}, Layers<
         MapWindow,
-        Computed<fallen_shown, Layers<FallenPanel, Field<"list", PlacedAt<fallen_at>>>>,
+        Computed<fallen_shown, Layers<FallenPanel, Field<FallenCards.list, PlacedAt<fallen_at>>>>,
         When<may_choose, ActionSpotsAt<GameKeepCard, fallen_at, KeepFrame>, Unseen>,
         InputBlocking<Boxed<Area{width: 1600, height: 40, color: Rgb{r: 24, g: 35, b: 31, transparency: 14}},
                 Row<
@@ -829,7 +829,7 @@ map to_scene:
             Boxed<Area{width: 10, height: 595}, Caption<"">>,
             WithSizes<Sizes{gap: 8},
                     Layers<
-                        Computed<hand_shown, Field<"list", Grid<4>>>,
+                        Computed<hand_shown, Field<CardsShown.list, Grid<4>>>,
                         Unmarked<Row<TipCard0, TipCard1, TipCard2, TipCard3>>,
                         Layers<
                 Tooltip<"action0", Computed<tip_0, TipLook>>,
@@ -869,9 +869,9 @@ map to_scene:
     Plaque -> PlaqueLook
     Discarded -> DiscardedLook
     Effect -> EffectLook
-    Beside -> Field<"effect", BesideLook>
+    Beside -> Field<Beside.effect, BesideLook>
     ActionRow -> When<is_off, Filled<Rectangle{width: 173, height: 29, radius: 4, color: Rgb{r: 196, g: 178, b: 140, transparency: 28}}>, Boxed<Area{width: 173, height: 29}, Caption<"">>>
-    KhanCard -> When<card_left, Field<"file", PictureOf<"tokens/{}.webp", 20, 20>>, Boxed<Area{width: 20, height: 20, radius: 10, border: Rgb{r: 200, g: 185, b: 150}}, Caption<"">>>
+    KhanCard -> When<card_left, Field<KhanCard.file, PictureOf<"tokens/{}.webp", 20, 20>>, Boxed<Area{width: 20, height: 20, radius: 10, border: Rgb{r: 200, g: 185, b: 150}}, Caption<"">>>
     NewsLine -> NewsLook
 
 map simulation_events:
