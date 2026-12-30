@@ -55,7 +55,7 @@ def play(view, root):
 if __name__ == "__main__":
     pygame.font.init()
     source = str(Path(__file__).with_name("cards.rl"))
-    root = generate_module("cards", [source, stdlib_file("ui/pygame_entry.rl")], "emit_ui").build()
+    root = generate_module("cards", [source], "pygame").build()
     with compile([source]) as game:
         state = game.start()
         view = Hotseat(state, Context(Theme(), state))

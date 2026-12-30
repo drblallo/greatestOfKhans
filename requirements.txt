@@ -1,5 +1,6 @@
-rl_language>=0.6.1
+rl_language>=0.6.3
 pygame==2.6.1
+ziglang==0.17.1
 cmake>=3.24,<5
 ninja>=1.11
 # For the scripts that draw the maps and cards: cmake --build build --target images

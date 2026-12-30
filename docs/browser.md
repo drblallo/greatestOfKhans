@@ -20,9 +20,9 @@ modules and WebAssembly. A static host must serve .wasm as
 `application/wasm`.
 
 [build.sh](../web/build.sh) generates the canvas panel from `src/ui.rl`
-and `ui/canvas_entry.rl`. It compiles the same game with `learn.rl` to a
+with `rlc --interpret=canvas`. It compiles the same game with `--entry=learn` to a
 JavaScript wrapper and a WebAssembly object. Emscripten links that object
-with [Rulebook's runtime](../web/runtime/Runtime.c) and supplies memory,
+with [Rulebook's runtime](../.venv/include/rlc/runtime/Runtime.c) and supplies memory,
 allocation, standard C functions and startup. The script also copies the
 canvas library, and the pictures in `images/`. Keep these outputs together.
 
@@ -37,6 +37,4 @@ WebAssembly loader must provide all module imports and run
 `__wasm_call_ctors` once before using the game. Do not call it again after
 Emscripten startup.
 
-The runtime C file and header are snapshots of
-[Rulebook 0.5.1](https://github.com/drblallo/rlc/tree/53ce8b2b41798d4a3a50b01ba1cd65529154d4b8/lib/runtime)
-under [Apache 2.0](../examples/LICENSE.TXT). Refresh both on upgrades.
+The runtime comes with the Rulebook package, so it always fits the compiler.

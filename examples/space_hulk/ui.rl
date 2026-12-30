@@ -20,13 +20,13 @@ import ui.scene
 
 # what each square of the map holds: nothing, a wall, a spawn point, an
 # open door and a closed door
-using Tile = Cell<[
-    Face{},
-    Face{color: Rgb{70, 70, 80}},
-    Face{text: "S", color: Rgb{230, 200, 120}},
-    Face{text: "/", color: Rgb{190, 160, 110}},
-    Face{text: "#", color: Rgb{140, 100, 60}}
-]>
+using Tile = Switch<
+    Square<Style{}>,
+    Square<Style{color: Rgb{70, 70, 80}}>,
+    Square<Style{text: "S", color: Rgb{230, 200, 120}}>,
+    Square<Style{text: "/", color: Rgb{190, 160, 110}}>,
+    Square<Style{text: "#", color: Rgb{140, 100, 60}}>
+>
 
 # The number play gives to the spawn point on a square of the map, or -1.
 fun spawn_index(Game game, Int x, Int y) -> Int:
@@ -43,22 +43,30 @@ fun spawn_index(Game game, Int x, Int y) -> Int:
     return -1
 
 # a unit, by its kind: genestealer, marine or blip
-using Piece = Cell<[
-    Face{text: "G", color: Rgb{190, 120, 220}},
-    Face{text: "M", color: Rgb{110, 150, 240}},
-    Face{text: "?", color: Rgb{240, 170, 90}}
-]>
+using Piece = Switch<
+    Square<Style{text: "G", color: Rgb{190, 120, 220}}>,
+    Square<Style{text: "M", color: Rgb{110, 150, 240}}>,
+    Square<Style{text: "?", color: Rgb{240, 170, 90}}>
+>
 
 # the units over the squares of the map, which are small enough for its
 # 28 rows of 29 squares
-using Map = Style<
-    Sizes{cell: 22, font: 20, gap: 1},
-    Layers<Field<"map">, Field<"units">>
+using Map = WithSizes<
+    Sizes{square: 22, font: 20, gap: 1},
+    Layers<Field<Board.map>, Field<Board.units>>
+>
+
+# All the units, in rows. Blips can be placed on the same spawn point, and then the map
+# only shows the last one.
+using AllUnits = WithSizes<
+    Sizes{square: 22, font: 20, gap: 1},
+    Wrap<500, Field<Board.units, List>>
 >
 
 # the state of the game and the orders for the selected unit
 using Controls = Column<
-    NamedFields<["turn_count", "current_player", "marine_killed", "gsc_killed"]>,
+    NamedFields<Board.turn_count, Board.current_player, Board.marine_killed, Board.gsc_killed>,
+    AllUnits,
     ActionButtons<GameBeginMove, GameAssault, GameOverwatch, GameGuard>,
     ActionButtons<GameToggleDoor, GameClearJamming>,
     ActionButtons<GameTurn>,
@@ -68,16 +76,16 @@ using Controls = Column<
     ActionButtons<GameGuardReroll, GameFaceAttacker>
 >
 
-map input:
+map argument:
     UnitArgType -> Selected<"unit">
 
 map to_scene:
-    Game -> Field<"board">
+    Game -> Field<Game.board>
     Board -> Row<Map, Controls>
     Board.map -> Grid2D
     Board.map[Int][Int] -> Tile
-    Board.units -> Scatter<"x", "y">
-    Unit -> Field<"kind">
+    Board.units -> Scatter<Unit.x, Unit.y>
+    Unit -> Field<Unit.kind>
     UnitKind -> Piece
 
 map simulation_events:
