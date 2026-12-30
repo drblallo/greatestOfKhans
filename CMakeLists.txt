@@ -154,5 +154,5 @@ picture_step(fonts COMMENT "Unpacking the fonts of the screen" AFTER map-scroll-
   COMMAND "${CMAKE_COMMAND}" -E copy "${map_data}/${marcellus}" "${root}/images/fonts/marcellus.ttf"
   COMMAND "${CMAKE_COMMAND}" -E copy "${map_data}/${alegreya}" "${root}/images/fonts/alegreya.ttf")
 picture_step(pictures COMMENT "Turning the drawings into the pictures of the game" AFTER map-scroll-silk-regions cards data
-  DEPENDS "${root}/tools/make_images.js" RUN node tools/make_images.js)
+  DEPENDS "${root}/tools/make_images.py" RUN "${bin}/python" tools/make_images.py)
 add_custom_target(images DEPENDS ${illustrated} "${stamps}/fonts.stamp" "${stamps}/pictures.stamp")

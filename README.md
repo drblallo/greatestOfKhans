@@ -115,8 +115,7 @@ Rulebook uses the Clang on your PATH to locate sanitizer libraries. If they are 
 Every map, card, disc and the cover of *The greatest of Khans* is drawn by scripts in this repository, with no pictures made by AI. After the [setup](#install-once), this makes all of them again from nothing:
 
 ```bash
-npm install --no-save playwright
-npx playwright install chromium
+python -m playwright install chromium
 cmake --build build --target images
 ```
 
@@ -128,7 +127,7 @@ It downloads open map data (Natural Earth, and the Terrain Tiles on AWS) and the
 | `docs/map/make_illustrated_map.py` | The same, with `sources.csv`, `regions.csv`, `styles.py` | The painted map, both boards, the candidates, `regions.json` and `outlines.json` |
 | `docs/cards/make_cards.py` | `cards.csv`, `orders.csv`, `figures.py`, `cover.py` | The cards, discs, parts of the screen and the cover, as SVG |
 | `tools/make_board.py`, `make_cards.py`, `make_orders.py` | The files above | `src/board_data.rl`, `outlines.rl`, `cards_data.rl`, and `docs/cards/orders.md` |
-| `tools/make_images.js` | The SVG files | `images/`, which the game shows |
+| `tools/make_images.py` | The SVG files | `images/`, which the game shows |
 
 `docs/last-lantern.png` belongs to the starter, not to this game.
 

@@ -8,7 +8,7 @@
 | 59 cards of the steppe and exhaustion, with 168 copies | `src/cards.rl`, and `src/cards_data.rl` made by `tools/make_cards.py` from `docs/cards` | `tests/invariants.rl`: every copy is always in exactly one place that makes sense |
 | The rules, with 25 orders and the texts of units | `src/table.rl` does things, `src/game.rl` asks the players | `tests/rules.rl` for setup, order, fights, khans, piles, moves and orders. River Hunters, Smiths, Storm Callers and Oyirat Guides only ran in whole games |
 | Two bots, `warlord` and `gatherer` | `src/bot.rl` | `tests/bots.rl`: 60 whole games, each played again from its moves |
-| The screen | `src/ui.rl`, `src/places.rl`, `src/effects.rl`, `src/texts.rl`, pictures from `tools/make_images.js` | `tests/browser.js` plays a whole game in Chromium with the mouse |
+| The screen | `src/ui.rl`, `src/places.rl`, `src/effects.rl`, `src/texts.rl`, pictures from `tools/make_images.py` | `tests/browser.js` plays a whole game in Chromium with the mouse |
 
 ## Choices made while building
 
@@ -55,7 +55,7 @@ With 4 players:
 
 `src/ui.rl` lays it out on 1616 by 843 pixels, so that it fits a laptop. The question and its buttons are on top, then the map and the hand. The warlords, the last fight and the news are at the right.
 
-- `docs/cards/make_cards.py` also draws `hand/`, a wide version of each card with large actions, and `screen/`, the plaques, the frame of a fight and the cover. `tools/make_images.js` turns them into `images/`.
+- `docs/cards/make_cards.py` also draws `hand/`, a wide version of each card with large actions, and `screen/`, the plaques, the frame of a fight and the cover. `tools/make_images.py` turns them into `images/`.
 - The map is the bottom layer and fills the window; the bar, the panel and the cards lie on it. It is in a `Viewport`, and zooms to four times its size. So `images/steppe.jpg` is 5484 pixels wide, and discs and piles are drawn that large too.
 - At first all land in play is clear of the cards and the panel. When zoomed in, land under them can be dragged out.
 - The bar, the panel and the cards are in an `InputBlocking`, new in Rulebook 0.5.8. It keeps clicks, tooltips, dragging and the wheel from the map behind them.

@@ -54,7 +54,7 @@ No hexes lie under the key. `hexes.py` holds the rules for all this. They are ma
 
 `make_illustrated_map.py ../../build/map-data scroll silk regions` draws the other version of the board, with 58 regions in place of hexes. It writes three files:
 
-- `board-regions.svg`: the picture. `tools/make_images.js` makes `images/board.jpg` and `images/steppe.jpg` from it.
+- `board-regions.svg`: the picture. `tools/make_images.py` makes `images/board.jpg` and `images/steppe.jpg` from it.
 - `regions.json`: what each region holds, its neighbours, and what lies between them (wall, old wall, river, road, trail). `tools/make_board.py` turns it into `src/board_data.rl`.
 - [regions.md](regions.md): the source of each region, and what we made up. It comes from `regions.csv`, which is the file to edit.
 

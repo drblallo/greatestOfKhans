@@ -6,7 +6,7 @@ import effects
 import ui.scene
 
 # The screen is 1616 by 822 pixels: the question and its buttons on top, the map, the hand under it, and at the right the
-# warlords, the last fight and the news. The pictures come from docs/cards/make_cards.py and tools/make_images.js.
+# warlords, the last fight and the news. The pictures come from docs/cards/make_cards.py and tools/make_images.py.
 
 
 # ---- the regions where the player can go
