@@ -4,7 +4,7 @@ Everything is vector and made by this script. Land, water, walls, places and peo
 from the same data as make_map.py, and the mountains stand where the elevation data has
 rugged country. Trees, grass, dunes, clouds, camps and horses are decoration.
 
-    build/map-env/bin/python docs/map/make_illustrated_map.py [folder for downloaded data] [style]
+    python docs/map/make_illustrated_map.py [folder for downloaded data] [style]
 
 The style "mist" is illustrated-map.svg; the others go to the folder candidates.
 

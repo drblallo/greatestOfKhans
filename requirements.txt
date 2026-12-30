@@ -2,3 +2,12 @@ rl_language>=0.6.1
 pygame==2.6.1
 cmake>=3.24,<5
 ninja>=1.11
+# For the scripts that draw the maps and cards: cmake --build build --target images
+contourpy>=1.3.2
+matplotlib>=3.10
+numpy>=2.2
+pillow>=12
+pyproj>=3.7
+scikit-image>=0.25
+scipy>=1.15
+shapely>=2.1

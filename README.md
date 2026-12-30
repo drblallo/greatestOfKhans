@@ -120,7 +120,7 @@ npx playwright install chromium
 cmake --build build --target images
 ```
 
-It downloads open map data (Natural Earth, and the Terrain Tiles on AWS) and the fonts, installs the packages of [docs/map/requirements.txt](docs/map/requirements.txt) in `build/map-env`, and writes over the files in the repository. `git status` then shows what came out different. Run it again after a change, and it repeats only the steps that the change touches. Another version of Chromium can give slightly different JPG and WebP files.
+It downloads open map data (Natural Earth, and the Terrain Tiles on AWS) and the fonts and writes over the files in the repository. `git status` then shows what came out different. Run it again after a change, and it repeats only the steps that the change touches. The Python packages come from [requirements.txt](requirements.txt). Other versions of them or of Chromium can give slightly different files, with no difference that you can see.
 
 | Step | From | To |
 | --- | --- | --- |

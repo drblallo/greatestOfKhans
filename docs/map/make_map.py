@@ -1,8 +1,7 @@
 """Draw the maps in this folder.
 
-    python -m venv build/map-env
-    build/map-env/bin/pip install -r docs/map/requirements.txt
-    build/map-env/bin/python docs/map/make_map.py [folder for downloaded data]
+    python -m pip install -r requirements.txt
+    python docs/map/make_map.py [folder for downloaded data]
 
 Open data is downloaded once: Natural Earth (rivers, lakes, coast), the Terrain Tiles
 on AWS (elevation) and the EB Garamond font. See README.md for the sources of the history.
