@@ -102,3 +102,62 @@ add_custom_target(check-privacy
   COMMAND ${tools} SDL_VIDEODRIVER=dummy "${bin}/python" "${CMAKE_CURRENT_SOURCE_DIR}/examples/hotseat/play.py" --check
   VERBATIM)
 add_dependencies(examples-check check-privacy)
+
+# Every picture of the game, drawn again from nothing: see "Make the pictures" in README.md. Each step leaves a stamp in
+# build/images, so a second run only repeats the steps whose inputs changed. The results go to docs, images and src.
+set(root "${CMAKE_CURRENT_SOURCE_DIR}")
+set(stamps "${CMAKE_CURRENT_BINARY_DIR}/images")
+set(map_env "${CMAKE_CURRENT_BINARY_DIR}/map-env")
+set(map_data "${CMAKE_CURRENT_BINARY_DIR}/map-data")      # downloaded map data and fonts
+set(map_python "${map_env}/bin/python")
+set(maps "${root}/docs/map")
+set(cards "${root}/docs/cards")
+function(picture_step name)
+  cmake_parse_arguments(PARSE_ARGV 1 step "" "COMMENT" "RUN;DEPENDS;AFTER")
+  list(TRANSFORM step_AFTER REPLACE "(.+)" "${stamps}/\\1.stamp")
+  add_custom_command(OUTPUT "${stamps}/${name}.stamp"
+    COMMAND ${step_RUN}
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${stamps}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${stamps}/${name}.stamp"
+    DEPENDS ${step_DEPENDS} ${step_AFTER} WORKING_DIRECTORY "${root}" COMMENT "${step_COMMENT}" VERBATIM)
+endfunction()
+
+picture_step(env COMMENT "Installing what the drawing scripts need" DEPENDS "${maps}/requirements.txt"
+  RUN "${bin}/python" -m venv "${map_env}"
+  COMMAND "${map_python}" -m pip install -q --disable-pip-version-check -r "${maps}/requirements.txt")
+set(map_inputs "${maps}/make_map.py" "${maps}/lines.json" "${maps}/places.csv" "${maps}/peoples.csv")
+picture_step(map COMMENT "Drawing the reference map" AFTER env DEPENDS ${map_inputs}
+  RUN "${map_python}" docs/map/make_map.py "${map_data}")
+
+# The board with regions, the painting, the board with hexes, and the candidates
+set(illustrated)
+foreach(look IN ITEMS "scroll silk regions" "scroll silk" "scroll silk hex" "scroll plain" ink stone mist gold)
+  string(REPLACE " " "-" name "map-${look}")
+  string(REPLACE " " ";" look_args "${look}")
+  picture_step(${name} COMMENT "Drawing the painted map: ${look}" AFTER map
+    DEPENDS ${map_inputs} "${maps}/make_illustrated_map.py" "${maps}/styles.py" "${maps}/hexes.py" "${maps}/regions.py"
+      "${maps}/regions.csv" "${maps}/sources.csv" "${maps}/sources_intro.md"
+    RUN "${map_python}" docs/map/make_illustrated_map.py "${map_data}" ${look_args})
+  list(APPEND illustrated "${stamps}/${name}.stamp")
+endforeach()
+
+picture_step(cards COMMENT "Drawing the cards, the discs and the cover" AFTER map-scroll-silk-regions
+  DEPENDS "${cards}/make_cards.py" "${cards}/figures.py" "${cards}/cover.py" "${cards}/cards.csv" "${cards}/orders.csv"
+  RUN "${map_python}" docs/cards/make_cards.py "${map_data}")
+picture_step(data COMMENT "Writing what the rules read from the maps and the cards" AFTER map-scroll-silk-regions
+  DEPENDS "${root}/tools/make_board.py" "${root}/tools/make_cards.py" "${root}/tools/make_orders.py"
+    "${cards}/cards.csv" "${cards}/orders.csv" "${cards}/decks.csv"
+  RUN "${map_python}" tools/make_board.py
+  COMMAND "${map_python}" tools/make_cards.py
+  COMMAND "${map_python}" tools/make_orders.py)
+# The fonts of the screen, from the packages that the map script downloaded. Their licences lie next to them.
+set(marcellus package/400Regular/Marcellus_400Regular.ttf)
+set(alegreya package/500Medium/Alegreya_500Medium.ttf)
+picture_step(fonts COMMENT "Unpacking the fonts of the screen" AFTER map-scroll-silk-regions
+  RUN "${CMAKE_COMMAND}" -E chdir "${map_data}" "${CMAKE_COMMAND}" -E tar xzf marcellus.tgz -- ${marcellus}
+  COMMAND "${CMAKE_COMMAND}" -E chdir "${map_data}" "${CMAKE_COMMAND}" -E tar xzf alegreya.tgz -- ${alegreya}
+  COMMAND "${CMAKE_COMMAND}" -E copy "${map_data}/${marcellus}" "${root}/images/fonts/marcellus.ttf"
+  COMMAND "${CMAKE_COMMAND}" -E copy "${map_data}/${alegreya}" "${root}/images/fonts/alegreya.ttf")
+picture_step(pictures COMMENT "Turning the drawings into the pictures of the game" AFTER map-scroll-silk-regions cards data
+  DEPENDS "${root}/tools/make_images.js" RUN node tools/make_images.js)
+add_custom_target(images DEPENDS ${illustrated} "${stamps}/fonts.stamp" "${stamps}/pictures.stamp")

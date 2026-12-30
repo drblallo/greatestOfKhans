@@ -66,6 +66,7 @@ Run these commands yourself or ask the agent to run them in order. Each target r
 | `cmake --build build --target play` | Open the game for human players. |
 | `cmake --build build --target play-bot` | Play against the bot. |
 | `cmake --build build --target zip` | Pack the game for the website into `build/game.zip`. |
+| `cmake --build build --target images` | [Draw every picture again](#make-the-pictures): maps, cards, discs and the cover. |
 | `cmake --build build --target check-scores` | Check player IDs and rewards for both winners before training. |
 | `cmake --build build --target train` | Train a player for 8,192 decisions. This replaces `build/agent.pt`. |
 | `cmake --build build --target evaluate` | Use that checkpoint for five games and inspect moves and scores in `build/games.log`. |
@@ -108,6 +109,28 @@ build/fuzz-legal-fuzzer build/crash-HASH
 Use `build/fuzz-raw-fuzzer` or `build/fuzz-audit-fuzzer` for the other modes. Raw inputs encode actions. Guided inputs select positions in the legal list, so a change to the order can change a replay. Ask the agent to turn the failing sequence into a permanent test before editing the rules.
 
 Rulebook uses the Clang on your PATH to locate sanitizer libraries. If they are missing, install matching Clang and compiler-rt packages. To select a specific compiler, run `cmake -S . -B build -DRLC_CLANG=/absolute/path/to/clang`.
+
+## Make the pictures
+
+Every map, card, disc and the cover of *The greatest of Khans* is drawn by scripts in this repository, with no pictures made by AI. After the [setup](#install-once), this makes all of them again from nothing:
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+cmake --build build --target images
+```
+
+It downloads open map data (Natural Earth, and the Terrain Tiles on AWS) and the fonts, installs the packages of [docs/map/requirements.txt](docs/map/requirements.txt) in `build/map-env`, and writes over the files in the repository. `git status` then shows what came out different. Run it again after a change, and it repeats only the steps that the change touches. Another version of Chromium can give slightly different JPG and WebP files.
+
+| Step | From | To |
+| --- | --- | --- |
+| `docs/map/make_map.py` | `places.csv`, `peoples.csv`, `lines.json` | The reference map, `steppe-and-jin.jpg` |
+| `docs/map/make_illustrated_map.py` | The same, with `sources.csv`, `regions.csv`, `styles.py` | The painted map, both boards, the candidates, `regions.json` and `outlines.json` |
+| `docs/cards/make_cards.py` | `cards.csv`, `orders.csv`, `figures.py`, `cover.py` | The cards, discs, parts of the screen and the cover, as SVG |
+| `tools/make_board.py`, `make_cards.py`, `make_orders.py` | The files above | `src/board_data.rl`, `outlines.rl`, `cards_data.rl`, and `docs/cards/orders.md` |
+| `tools/make_images.js` | The SVG files | `images/`, which the game shows |
+
+`docs/last-lantern.png` belongs to the starter, not to this game.
 
 ## Put it on the website
 

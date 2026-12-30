@@ -102,7 +102,8 @@ def font(pkg, part, version="0.4.0"):
     with tarfile.open(tgz) as t:
         m = next(m for m in t.getmembers() if m.name.endswith(".ttf") and part in m.name)
         p = os.path.join(M.DATA, os.path.basename(m.name))
-        with open(p, "wb") as f: f.write(t.extractfile(m).read())
+        with open(f"{p}.{os.getpid()}", "wb") as f: f.write(t.extractfile(m).read())
+        os.replace(f.name, p)
     return M.fm.FontProperties(fname=p)
 CAPS, ROMAN, ITALIC = font("marcellus-sc", "_400Regular.ttf", "0.4.1"), font("marcellus", "_400Regular.ttf", "0.4.1"), font("alegreya", "_500Medium_Italic.ttf", "0.4.2")
 KAI = font("lxgw-wenkai-tc", "_700Bold.ttf")

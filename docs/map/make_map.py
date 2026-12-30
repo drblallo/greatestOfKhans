@@ -1,7 +1,7 @@
 """Draw the maps in this folder.
 
     python -m venv build/map-env
-    build/map-env/bin/pip install numpy scipy pillow shapely pyproj matplotlib scikit-image
+    build/map-env/bin/pip install -r docs/map/requirements.txt
     build/map-env/bin/python docs/map/make_map.py [folder for downloaded data]
 
 Open data is downloaded once: Natural Earth (rivers, lakes, coast), the Terrain Tiles
@@ -31,7 +31,8 @@ def fetch(url, name):
     path = os.path.join(DATA, name)
     if not os.path.exists(path):
         data = urllib.request.urlopen(url, timeout=90).read()
-        with open(path, "wb") as f: f.write(data)
+        with open(f"{path}.{os.getpid()}", "wb") as f: f.write(data)
+        os.replace(f.name, path)          # several maps may be drawn at the same time
     return path
 
 def layer(name):
