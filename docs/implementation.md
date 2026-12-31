@@ -62,7 +62,7 @@ With 4 players:
 - The log shows only as much as fits. A longer one would make the whole screen higher.
 - Regions where a disc can go light up. Their outlines come from the map: `docs/map/outlines.json`, then `tools/make_board.py` writes `src/outlines.rl`.
 - Discs show their Strength, and how many cards they stand for. The ring has the colour of the warlord, and khans have a golden edge.
-- The mouse shows the card of a disc, and what an action does. Actions that can't be used are pale, and the tooltip says why. There is one function for each place in the hand, because only those know who looks.
+- The mouse shows the card of a disc, and what an action does. Actions that can't be used are pale, and the tooltip says why. One tooltip shows all of the places in the hand. `tip_at` gets the place under the mouse, and who looks.
 - Titles and numbers are in Marcellus, other text in Alegreya, from `images/fonts`. Both are under the SIL Open Font License, which is there too.
 
 ### What moves

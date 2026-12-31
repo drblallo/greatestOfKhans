@@ -219,10 +219,13 @@ using CardPicture = Computed<shown_file, PictureOf<"hand/{}.webp", 304, 232>>
 using EmptyPlace = Boxed<Area{width: 304, height: 232}, Caption<"">>
 using Shade = Filled<Rectangle{width: 304, height: 232, radius: 10, color: Rgb{r: 20, g: 30, b: 26, transparency: 45}}>
 using LookedMark = Boxed<Area{width: 304, height: 232, radius: 10, border: Rgb{r: 255, g: 206, b: 84}}, Caption<"">>
-fun is_off(ActionRow row) -> Bool:
-    return row.off
+# Pale over an action that can't be used now, and invisible over the others
+fun shade_of(ActionRow row) -> Rgb:
+    if row.off:
+        return rgb(196, 178, 140, 28)
+    return rgb(0, 0, 0, 100)
 
-using RowShades = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Field<CardShown.rows, Grid<1>>>>>>
+using RowShades = WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Unmarked<Field<CardShown.rows, Grid<1>>>>>>>
 using CardLook = When<has_card, InputBlocking<Layers<CardPicture, RowShades, When<is_playable, Unseen, Shade>, When<is_looked, LookedMark, Unseen>>>, EmptyPlace>
 
 # ---- what an action does, shown while the mouse is on it. Places count from 0 to 15, four for each card.
@@ -267,44 +270,12 @@ using TipLook = Boxed<Area{width: 320, padding: 12, radius: 9, color: Rgb{r: 246
     Field<Tip.text, Paragraph<296>>,
     When<has_reason, WithSizes<Sizes{color: Rgb{r: 176, g: 56, b: 38}}, Field<Tip.why_not, Paragraph<296>>>, Unseen>
 >>>
-# One for each place, because only a function of this kind knows who looks. Nobody can read the cards of others this way.
-fun tip_0(Game game, Int viewer) -> Tip { has_tip(game, 0, viewer) }:
-    return action_tip(game, 0, viewer)
-fun tip_1(Game game, Int viewer) -> Tip { has_tip(game, 1, viewer) }:
-    return action_tip(game, 1, viewer)
-fun tip_2(Game game, Int viewer) -> Tip { has_tip(game, 2, viewer) }:
-    return action_tip(game, 2, viewer)
-fun tip_3(Game game, Int viewer) -> Tip { has_tip(game, 3, viewer) }:
-    return action_tip(game, 3, viewer)
-fun tip_4(Game game, Int viewer) -> Tip { has_tip(game, 4, viewer) }:
-    return action_tip(game, 4, viewer)
-fun tip_5(Game game, Int viewer) -> Tip { has_tip(game, 5, viewer) }:
-    return action_tip(game, 5, viewer)
-fun tip_6(Game game, Int viewer) -> Tip { has_tip(game, 6, viewer) }:
-    return action_tip(game, 6, viewer)
-fun tip_7(Game game, Int viewer) -> Tip { has_tip(game, 7, viewer) }:
-    return action_tip(game, 7, viewer)
-fun tip_8(Game game, Int viewer) -> Tip { has_tip(game, 8, viewer) }:
-    return action_tip(game, 8, viewer)
-fun tip_9(Game game, Int viewer) -> Tip { has_tip(game, 9, viewer) }:
-    return action_tip(game, 9, viewer)
-fun tip_10(Game game, Int viewer) -> Tip { has_tip(game, 10, viewer) }:
-    return action_tip(game, 10, viewer)
-fun tip_11(Game game, Int viewer) -> Tip { has_tip(game, 11, viewer) }:
-    return action_tip(game, 11, viewer)
-fun tip_12(Game game, Int viewer) -> Tip { has_tip(game, 12, viewer) }:
-    return action_tip(game, 12, viewer)
-fun tip_13(Game game, Int viewer) -> Tip { has_tip(game, 13, viewer) }:
-    return action_tip(game, 13, viewer)
-fun tip_14(Game game, Int viewer) -> Tip { has_tip(game, 14, viewer) }:
-    return action_tip(game, 14, viewer)
-fun tip_15(Game game, Int viewer) -> Tip { has_tip(game, 15, viewer) }:
-    return action_tip(game, 15, viewer)
+# It knows who looks, so nobody can read the cards of others this way.
+fun tip_at(Game game, Int place, Int viewer) -> Tip { place >= 0, place < 16, has_tip(game, place, viewer) }:
+    return action_tip(game, place, viewer)
 
-using TipCard0 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action0">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action1">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action2">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action3">, Constant<0>>>>>>>>>
-using TipCard1 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action4">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action5">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action6">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action7">, Constant<0>>>>>>>>>
-using TipCard2 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action8">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action9">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action10">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action11">, Constant<0>>>>>>>>>
-using TipCard3 = Boxed<Area{width: 304, height: 232}, WithSizes<Sizes{gap: 0}, Column<Boxed<Area{width: 10, height: 47}, Caption<"">>, Row<Boxed<Area{width: 121, height: 10}, Caption<"">>, WithSizes<Sizes{gap: 2}, Column<WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action12">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action13">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action14">, Constant<0>>>, WithEvents<Filled<Rectangle{width: 173, height: 29, color: Rgb{r: 0, g: 0, b: 0, transparency: 100}}>, OnHover<Select<"action15">, Constant<0>>>>>>>>>
+fun place_of(Game game, Int slot, Int row) -> Int:
+    return (slot * 4) + row
 
 # ---- the warlords
 
@@ -830,25 +801,7 @@ map to_scene:
             WithSizes<Sizes{gap: 8},
                     Layers<
                         Computed<hand_shown, Field<CardsShown.list, Grid<4>>>,
-                        Unmarked<Row<TipCard0, TipCard1, TipCard2, TipCard3>>,
-                        Layers<
-                Tooltip<"action0", Computed<tip_0, TipLook>>,
-                Tooltip<"action1", Computed<tip_1, TipLook>>,
-                Tooltip<"action2", Computed<tip_2, TipLook>>,
-                Tooltip<"action3", Computed<tip_3, TipLook>>,
-                Tooltip<"action4", Computed<tip_4, TipLook>>,
-                Tooltip<"action5", Computed<tip_5, TipLook>>,
-                Tooltip<"action6", Computed<tip_6, TipLook>>,
-                Tooltip<"action7", Computed<tip_7, TipLook>>,
-                Tooltip<"action8", Computed<tip_8, TipLook>>,
-                Tooltip<"action9", Computed<tip_9, TipLook>>,
-                Tooltip<"action10", Computed<tip_10, TipLook>>,
-                Tooltip<"action11", Computed<tip_11, TipLook>>,
-                Tooltip<"action12", Computed<tip_12, TipLook>>,
-                Tooltip<"action13", Computed<tip_13, TipLook>>,
-                Tooltip<"action14", Computed<tip_14, TipLook>>,
-                Tooltip<"action15", Computed<tip_15, TipLook>>
-                        >,
+                        Tooltip<"action", ComputedFor<tip_at, TipLook, Selected<"action">>>,
                         When<may_choose, Layers<
                             ActionSpotsAt<GameCommit, commit_at, CardFrame>,
                             ActionSpotsAt<GameBuyCard, buy_at, CardFrame>,
@@ -870,9 +823,10 @@ map to_scene:
     Discarded -> DiscardedLook
     Effect -> EffectLook
     Beside -> Field<Beside.effect, BesideLook>
-    ActionRow -> When<is_off, Filled<Rectangle{width: 173, height: 29, radius: 4, color: Rgb{r: 196, g: 178, b: 140, transparency: 28}}>, Boxed<Area{width: 173, height: 29}, Caption<"">>>
+    ActionRow -> Tinted<shade_of, Filled<Rectangle{width: 173, height: 29, radius: 4, color: tint}>>
     KhanCard -> When<card_left, Field<KhanCard.file, PictureOf<"tokens/{}.webp", 20, 20>>, Boxed<Area{width: 20, height: 20, radius: 10, border: Rgb{r: 200, g: 185, b: 150}}, Caption<"">>>
     NewsLine -> NewsLook
 
 map simulation_events:
     for<I> Table.discs[I] -> OnHover<Select<"looked">, I>
+    for<I, Y> CardsShown.list[I].rows[Y] -> OnHover<Select<"action">, Call<place_of, I, Y>>
